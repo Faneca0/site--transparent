@@ -1,0 +1,27 @@
+<script>
+        async function runAudit() {
+            const texto = localStorage.getItem('contrato_texto') || "Contrato não detetado.";
+
+            try {
+                // AGORA CHAMAMOS A NOSSA API INTERNA, SEM EXPOR CHAVES
+                const response = await fetch('/api/analisar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texto: texto })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) throw new Error();
+
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                document.getElementById('report-text').innerText = data.choices[0].message.content;
+            } catch (e) {
+                document.getElementById('loader').innerText = "Erro ao contactar a equipa técnica.";
+            }
+        }
+        window.onload = runAudit;
+    </script>
+</body>
+</html>
