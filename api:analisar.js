@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
     // A Vercel vai buscar a chave ao "cofre" (Environment Variables)
-    const apiKey = process.env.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;
+    const apiKey = process.env.OPENAI_API_KEY;
 
     if (!req.body.texto) {
         return res.status(400).json({ error: "Texto não enviado." });
