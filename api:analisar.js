@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-    // A Vercel vai buscar a chave ao "cofre" (Environment Variables)
+    // Aqui chamamos o NOME da variável que criaste na Vercel
     const apiKey = process.env.OPENAI_API_KEY;
 
     if (!req.body.texto) {
