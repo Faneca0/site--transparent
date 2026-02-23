@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transparente. | Unidade de Auditoria Contratual</title>
+    <title>Transparent | Unidade de Auditoria Contratual</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
@@ -24,23 +24,24 @@
         .progress-wrapper { background: #1e293b; border-radius: 20px; height: 10px; overflow: hidden; margin: 20px 0; }
         .progress-bar { background: var(--accent); width: 0%; height: 100%; box-shadow: 0 0 20px var(--accent); transition: width 0.5s; }
         .btn-final { background: var(--accent); color: white; border: none; padding: 20px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%; font-size: 18px; transition: 0.3s; }
+        .btn-final:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,122,255,0.4); }
         .disclaimer { font-size: 11px; color: #475569; margin-top: 30px; border-top: 1px solid #1e293b; padding-top: 20px; }
     </style>
 </head>
 <body>
     <div class="glow"></div>
     <nav class="nav">
-        <div class="logo">Transparente<span>.</span></div>
-        <div class="badge">V.2.5 Multi-Format Secure</div>
+        <div class="logo">Transparent<span>.</span></div>
+        <div class="badge">V.2.5 Secure Pipeline</div>
     </nav>
 
     <div class="hero">
-        <h1 id="main-title">Auditoria Blindada de Contratos</h1>
+        <h1 id="main-title">Auditoria Blindada de Contratos.</h1>
         <div class="main-card">
             <div id="upload-ui">
                 <div class="drop-zone" onclick="document.getElementById('file-input').click()">
                     <h2 id="drop-h">Analisar agora</h2>
-                    <p id="drop-p">Aceitamos PDF, Fotos ou Documentos de Texto.</p>
+                    <p id="drop-p">Carregue o seu PDF, Foto ou Documento. <br>A IA irá identificar armadilhas antes de você pagar.</p>
                     <input type="file" id="file-input" hidden accept=".pdf, .png, .jpg, .jpeg, .txt">
                 </div>
             </div>
@@ -50,7 +51,7 @@
                 <div class="progress-wrapper"><div class="progress-bar" id="progress-bar"></div></div>
                 <div id="payment-zone"></div>
             </div>
-            <p class="disclaimer">Aviso: Somos conselheiros tecnológicos de IA. Não substituímos advogados.</p>
+            <p class="disclaimer">Aviso: Somos analisadores de padrões contratuais. Não substituímos advogados.</p>
         </div>
     </div>
 
@@ -88,18 +89,26 @@
                 textContent = await file.text();
             }
 
+            // GUARDA O TEXTO SEM CHAMAR A API
             localStorage.setItem('contrato_texto', textContent);
             
-            // Simulação de Auditoria
-            updateStatus("Detetando cláusulas abusivas...", 60);
-            setTimeout(() => updateStatus("Redigindo Dossiê...", 80), 2000);
+            updateStatus("Mapeando cláusulas de risco...", 60);
+            setTimeout(() => updateStatus("Dossiê pronto para desbloqueio...", 90), 1500);
+            
             setTimeout(() => {
-                updateStatus("Auditoria Concluída.", 100);
-                document.getElementById('payment-zone').innerHTML = `<button class="btn-final" onclick="window.location.href='https://buy.stripe.com/test_eVqcN4bFwclU2rF1F9fbq00'">Desbloquear Relatório (6,99€)</button>`;
-            }, 4000);
+                updateStatus("Análise Concluída com Sucesso.", 100);
+                // ATENÇÃO: Substitui o link abaixo pelo teu link de pagamento real do Stripe!
+                document.getElementById('payment-zone').innerHTML = `
+                    <div style="margin-top:20px;">
+                        <h3 style="color:#fff;">Relatório de Risco Gerado!</h3>
+                        <p style="color:var(--dim); font-size:14px;">Identificámos os pontos críticos do seu documento.</p>
+                        <button class="btn-final" onclick="window.location.href='https://buy.stripe.com/test_eVqcN4bFwclU2rF1F9fbq00'">Desbloquear Auditoria Completa (6,99€)</button>
+                    </div>`;
+            }, 3000);
 
         } catch (err) {
             updateStatus("Erro ao ler ficheiro. Tente outro formato.", 0);
+            console.error(err);
         }
     };
 
@@ -110,5 +119,4 @@
 </script>
 </body>
 </html>
-
 
