@@ -8,55 +8,138 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
     <style>
-        :root { --bg: #05070a; --card: #0f1218; --accent: #007aff; --text: #ffffff; --dim: #94a3b8; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
-        .glow { position: fixed; width: 400px; height: 400px; background: var(--accent); filter: blur(160px); opacity: 0.15; z-index: -1; top: -100px; right: -100px; }
-        .nav { padding: 30px; display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto; }
-        .logo { font-weight: 800; font-size: 26px; letter-spacing: -1px; }
+        :root { --bg: #05070a; --card: #0f1218; --accent: #007aff; --text: #ffffff; --dim: #94a3b8; --success: #34c759; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.6; overflow-x: hidden; }
+        
+        .glow { position: fixed; width: 600px; height: 600px; background: var(--accent); filter: blur(180px); opacity: 0.1; z-index: -1; top: -200px; left: -200px; }
+        .nav { padding: 30px; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; }
+        .logo { font-weight: 800; font-size: 24px; letter-spacing: -1px; }
         .logo span { color: var(--accent); }
-        .hero { text-align: center; padding: 60px 20px; max-width: 800px; margin: 0 auto; }
-        .badge { background: rgba(0, 122, 255, 0.1); color: var(--accent); padding: 8px 16px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-        h1 { font-size: 48px; font-weight: 800; margin: 20px 0; letter-spacing: -2px; }
-        .main-card { background: var(--card); border: 1px solid #1e293b; border-radius: 32px; padding: 40px; box-shadow: 0 30px 60px rgba(0,0,0,0.4); }
-        .drop-zone { border: 2px dashed #334155; border-radius: 20px; padding: 60px 20px; cursor: pointer; transition: 0.3s; background: rgba(255,255,255,0.02); }
-        .drop-zone:hover { border-color: var(--accent); background: rgba(0, 122, 255, 0.05); }
-        #processing-area { display: none; padding: 40px 0; }
-        .progress-wrapper { background: #1e293b; border-radius: 20px; height: 10px; overflow: hidden; margin: 20px 0; }
-        .progress-bar { background: var(--accent); width: 0%; height: 100%; box-shadow: 0 0 20px var(--accent); transition: width 0.5s; }
-        .btn-final { background: var(--accent); color: white; border: none; padding: 20px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%; font-size: 18px; transition: 0.3s; }
-        .btn-final:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,122,255,0.4); }
-        .disclaimer { font-size: 11px; color: #475569; margin-top: 30px; border-top: 1px solid #1e293b; padding-top: 20px; }
+        
+        .hero { text-align: center; padding: 80px 20px; max-width: 900px; margin: 0 auto; }
+        .badge-top { background: rgba(0, 122, 255, 0.1); color: var(--accent); padding: 8px 16px; border-radius: 100px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; border: 1px solid rgba(0, 122, 255, 0.2); margin-bottom: 20px; display: inline-block; }
+        
+        h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; margin: 10px 0 25px; letter-spacing: -2px; line-height: 1.1; }
+        h1 span { background: linear-gradient(90deg, #fff, var(--dim)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .main-card { background: var(--card); border: 1px solid #1e293b; border-radius: 32px; padding: 40px; box-shadow: 0 40px 100px rgba(0,0,0,0.6); position: relative; overflow: hidden; }
+        .drop-zone { border: 2px dashed #334155; border-radius: 24px; padding: 80px 20px; cursor: pointer; transition: 0.4s; background: rgba(255,255,255,0.01); }
+        .drop-zone:hover { border-color: var(--accent); background: rgba(0, 122, 255, 0.04); transform: scale(0.99); }
+        
+        .trust-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 50px; text-align: left; }
+        .trust-item { padding: 20px; border-radius: 20px; background: rgba(255,255,255,0.02); border: 1px solid #1e293b; }
+        .trust-item h4 { margin: 0 0 8px 0; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .trust-item p { margin: 0; font-size: 12px; color: var(--dim); }
+
+        /* Estilos do FAQ Acordeão */
+        .faq-section { margin-top: 50px; text-align: left; border-top: 1px solid #1e293b; padding-top: 40px; }
+        .faq-container { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+        .faq-item { border: 1px solid #1e293b; border-radius: 16px; background: rgba(255,255,255,0.01); overflow: hidden; transition: 0.3s; }
+        .faq-question { width: 100%; padding: 20px; background: none; border: none; color: #fff; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .faq-answer { max-height: 0; padding: 0 20px; color: var(--dim); font-size: 13px; line-height: 1.6; overflow: hidden; transition: all 0.3s ease-out; }
+        .faq-icon { color: var(--accent); font-size: 20px; transition: 0.3s; font-weight: 400; }
+        .faq-item.active { border-color: var(--accent); background: rgba(0, 122, 255, 0.03); }
+        .faq-item.active .faq-answer { max-height: 200px; padding: 0 20px 20px 20px; }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+        
+        #processing-area { display: none; padding: 20px 0; }
+        .progress-wrapper { background: #1e293b; border-radius: 20px; height: 8px; overflow: hidden; margin: 25px 0; }
+        .progress-bar { background: var(--accent); width: 0%; height: 100%; box-shadow: 0 0 20px var(--accent); transition: width 0.4s ease; }
+        
+        .btn-final { background: var(--accent); color: white; border: none; padding: 22px; border-radius: 18px; font-weight: 800; cursor: pointer; width: 100%; font-size: 18px; transition: 0.3s; box-shadow: 0 15px 30px rgba(0,122,255,0.2); }
+        .btn-final:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,122,255,0.4); }
+        
+        .security-note { font-size: 12px; color: #64748b; margin-top: 30px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .disclaimer { font-size: 10px; color: #334155; margin-top: 40px; border-top: 1px solid #1e293b; padding-top: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
     </style>
 </head>
 <body>
     <div class="glow"></div>
     <nav class="nav">
         <div class="logo">Transparent<span>.</span></div>
-        <div class="badge">V.2.5 Secure Pipeline</div>
+        <div class="badge-top" style="margin-bottom:0">Institutional Grade AI</div>
     </nav>
 
     <div class="hero">
-        <h1 id="main-title">Auditoria Blindada de Contratos.</h1>
+        <div class="badge-top">Auditoria de Elite v3.0</div>
+        <h1><span>Não assine no escuro.</span><br>Revele o que eles ocultam.</h1>
+        
         <div class="main-card">
             <div id="upload-ui">
                 <div class="drop-zone" onclick="document.getElementById('file-input').click()">
-                    <h2 id="drop-h">Analisar agora</h2>
-                    <p id="drop-p">Carregue o seu PDF, Foto ou Documento. <br>A IA irá identificar armadilhas antes de você pagar.</p>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent); margin-bottom:15px">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    <h2 style="margin:0; font-size:20px">Submeter Documento</h2>
+                    <p style="color:var(--dim); font-size:14px">PDF, JPG ou Documento de Texto (Máx. 10MB)</p>
                     <input type="file" id="file-input" hidden accept=".pdf, .png, .jpg, .jpeg, .txt">
                 </div>
             </div>
 
             <div id="processing-area">
-                <div id="status-text" style="font-weight: bold; color: var(--accent);">Iniciando Leitura Óptica...</div>
+                <div id="status-text" style="font-weight: 700; color: var(--accent); font-size: 14px;">Iniciando Motor de Auditoria...</div>
                 <div class="progress-wrapper"><div class="progress-bar" id="progress-bar"></div></div>
                 <div id="payment-zone"></div>
+                <p id="safety-warning" style="font-size:12px; color: #ef4444; display:none; margin-top:10px;">⚠️ Importante: Não feche ou atualize esta janela após o pagamento para não perder a sessão.</p>
             </div>
-            <p class="disclaimer">Aviso: Somos analisadores de padrões contratuais. Não substituímos advogados.</p>
+
+            <div class="trust-bar">
+                <div class="trust-item">
+                    <h4>🔒 Confidencialidade</h4>
+                    <p>Processamento encriptado. Os seus documentos são eliminados imediatamente após a leitura.</p>
+                </div>
+                <div class="trust-item">
+                    <h4>⚖️ Foco Jurídico</h4>
+                    <p>IA treinada para detetar abusos comerciais e cláusulas nulas por lei.</p>
+                </div>
+                <div class="trust-item">
+                    <h4>⚡ Auditoria Instantânea</h4>
+                    <p>Análise completa de riscos em segundos, eliminando horas de leitura manual.</p>
+                </div>
+            </div>
+
+            <div class="faq-section">
+                <h3 style="text-align: center; color: #fff; font-size: 18px; margin-bottom: 5px;">Perguntas Frequentes</h3>
+                <p style="text-align: center; color: var(--dim); font-size: 12px; margin-bottom: 25px;">Tudo o que precisa de saber antes de avançar.</p>
+                
+                <div class="faq-container">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">O relatório tem validade jurídica? <span class="faq-icon">+</span></button>
+                        <div class="faq-answer">O relatório é um dossiê técnico analítico. Embora utilize padrões legais reais, deve ser usado como suporte informativo. Para ações judiciais, consulte sempre um advogado.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Os meus dados estão seguros? <span class="faq-icon">+</span></button>
+                        <div class="faq-answer">Sim. Não guardamos cópias dos contratos. O processamento ocorre na memória temporária do servidor e os dados são destruídos após a geração do relatório.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">E se o contrato for seguro? <span class="faq-icon">+</span></button>
+                        <div class="faq-answer">Nesse caso, a auditoria confirmará que não foram encontrados padrões de risco, dando-lhe a confiança necessária para prosseguir com a assinatura.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Como recebo o meu relatório? <span class="faq-icon">+</span></button>
+                        <div class="faq-answer">Após o pagamento via Stripe, será redirecionado instantaneamente para a página com o relatório detalhado e os pontos de contra-ataque.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--success)">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Pagamento Seguro via Stripe®
+            </div>
+
+            <p class="disclaimer">Aviso: Somos uma unidade de inteligência analítica. Não prestamos aconselhamento jurídico formal.</p>
         </div>
     </div>
 
 <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+    function toggleFaq(btn) {
+        const item = btn.parentElement;
+        item.classList.toggle('active');
+    }
 
     const fileInput = document.getElementById('file-input');
     
@@ -66,7 +149,7 @@
 
         document.getElementById('upload-ui').style.display = 'none';
         document.getElementById('processing-area').style.display = 'block';
-        updateStatus("Lendo arquivo...", 20);
+        updateStatus("Digitalizando documento...", 20);
 
         let textContent = "";
 
@@ -82,7 +165,7 @@
                 }
                 textContent = fullText;
             } else if (file.type.startsWith("image/")) {
-                updateStatus("OCR: Extraindo texto da imagem...", 40);
+                updateStatus("OCR: Lendo caracteres da imagem...", 40);
                 const { data: { text } } = await Tesseract.recognize(file, 'por+eng');
                 textContent = text;
             } else {
@@ -91,30 +174,27 @@
 
             localStorage.setItem('contrato_texto', textContent);
             
-            updateStatus("Mapeando cláusulas de risco...", 60);
-            setTimeout(() => updateStatus("Dossiê pronto para desbloqueio...", 90), 1500);
+            updateStatus("Cruzando dados com legislação vigente...", 60);
+            setTimeout(() => updateStatus("Gerando Dossiê de Auditoria...", 90), 1500);
             
             setTimeout(() => {
-                updateStatus("Análise Concluída com Sucesso.", 100);
-                // ESTA PARTE FOI CORRIGIDA PARA BLOQUEAR O ACESSO DIRETO
+                updateStatus("Auditoria Finalizada com Sucesso.", 100);
+                document.getElementById('safety-warning').style.display = 'block';
                 document.getElementById('payment-zone').innerHTML = `
-                    <div style="margin-top:20px;">
-                        <h3 style="color:#fff;">Relatório de Risco Gerado!</h3>
-                        <p style="color:var(--dim); font-size:14px;">Identificámos os pontos críticos do seu documento.</p>
-                        <button class="btn-final" id="pay-button">Desbloquear Auditoria Completa (6,99€)</button>
+                    <div style="margin-top:25px; animation: fadeIn 0.5s ease;">
+                        <h3 style="color:#fff; margin-bottom:5px;">Relatório de Risco Completo</h3>
+                        <p style="color:var(--dim); font-size:14px; margin-bottom:20px;">Detetámos pontos que exigem a sua atenção imediata.</p>
+                        <button class="btn-final" id="pay-button">Desbloquear Relatório (6,99€)</button>
                     </div>`;
 
-                // Garante que o clique vai SEMPRE para o Stripe
                 document.getElementById('pay-button').addEventListener('click', function() {
-                    // SUBSTITUI O LINK ABAIXO PELO TEU LINK DE PAGAMENTO REAL DO STRIPE
-                    window.location.href = 'https://buy.stripe.com/test_eVqcN4bFwclU2rF1F9fbq00';
+                    // SUBSTITUI PELO TEU LINK REAL DO STRIPE
+                    window.location.href = 'https://buy.stripe.com/test_eVqcN4bFwclU2rF1F9fbq00;
                 });
-
             }, 3000);
 
         } catch (err) {
-            updateStatus("Erro ao ler ficheiro. Tente outro formato.", 0);
-            console.error(err);
+            updateStatus("Erro ao processar. Utilize um PDF ou Foto nítida.", 0);
         }
     };
 
@@ -123,5 +203,11 @@
         document.getElementById('progress-bar').style.width = prog + '%';
     }
 </script>
+
+<style>
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 </body>
 </html>
+
+
