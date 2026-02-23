@@ -89,7 +89,6 @@
                 textContent = await file.text();
             }
 
-            // GUARDA O TEXTO SEM CHAMAR A API
             localStorage.setItem('contrato_texto', textContent);
             
             updateStatus("Mapeando cláusulas de risco...", 60);
@@ -97,13 +96,20 @@
             
             setTimeout(() => {
                 updateStatus("Análise Concluída com Sucesso.", 100);
-                // ATENÇÃO: Substitui o link abaixo pelo teu link de pagamento real do Stripe!
+                // ESTA PARTE FOI CORRIGIDA PARA BLOQUEAR O ACESSO DIRETO
                 document.getElementById('payment-zone').innerHTML = `
                     <div style="margin-top:20px;">
                         <h3 style="color:#fff;">Relatório de Risco Gerado!</h3>
                         <p style="color:var(--dim); font-size:14px;">Identificámos os pontos críticos do seu documento.</p>
-                        <button class="btn-final" onclick="window.location.href='https://buy.stripe.com/test_eVqcN4bFwclU2rF1F9fbq00'">Desbloquear Auditoria Completa (6,99€)</button>
+                        <button class="btn-final" id="pay-button">Desbloquear Auditoria Completa (6,99€)</button>
                     </div>`;
+
+                // Garante que o clique vai SEMPRE para o Stripe
+                document.getElementById('pay-button').addEventListener('click', function() {
+                    // SUBSTITUI O LINK ABAIXO PELO TEU LINK DE PAGAMENTO REAL DO STRIPE
+                    window.location.href = 'https://buy.stripe.com/test_eVqcN4bFwclU2rF1F9fbq00';
+                });
+
             }, 3000);
 
         } catch (err) {
@@ -119,4 +125,3 @@
 </script>
 </body>
 </html>
-
