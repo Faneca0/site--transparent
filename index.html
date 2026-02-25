@@ -78,7 +78,7 @@
 </head>
 <body>
     <div id="promo-bar" class="promo-banner">
-        OFERTA DE LANÇAMENTO: <span id="old-price">19,99€</span> <span id="new-price" style="text-decoration:none; opacity:1">6,99€</span> <b id="promo-tag">POUPE 65%</b>
+        <span id="promo-text">OFERTA DE LANÇAMENTO:</span> <span id="old-price">19,99€</span> <span id="new-price" style="text-decoration:none; opacity:1">6,99€</span> <b id="promo-tag">POUPE 65%</b>
     </div>
 
     <div class="glow"></div>
@@ -87,7 +87,7 @@
             <div class="logo">Transparent<span>.</span></div>
             <div id="nav-status" style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--success); font-weight: 800; letter-spacing: 1px;">
                 <span style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success);"></span>
-                SISTEMA OPERACIONAL
+                <span id="sys-status">SISTEMA OPERACIONAL</span>
             </div>
         </nav>
 
@@ -162,9 +162,9 @@
 
     <footer>
         <div class="footer-links" id="footer-links">
-            <a href="#">Privacidade</a>
-            <a href="#">Termos de Serviço</a>
-            <a href="#">Contacto</a>
+            <a href="#" id="f-priv">Privacidade</a>
+            <a href="#" id="f-term">Termos de Serviço</a>
+            <a href="#" id="f-cont">Contacto</a>
         </div>
         <p id="footer-copy">© 2026 Transparent Intelligence Unit. Todos os direitos reservados.</p>
         <p id="footer-safe" style="opacity: 0.4; margin-top: 5px;">A segurança dos dados é a nossa prioridade absoluta.</p>
@@ -173,7 +173,8 @@
 <script>
     const translations = {
         pt: { promo: "OFERTA DE LANÇAMENTO:", oldP: "19,99€", newP: "6,99€", save: "POUPE 65%", logo: "Transparent", sys: "SISTEMA OPERACIONAL", bTech: "Tecnologia Analítica v4.0", h1: "<span>Assine com Certeza.</span><br>Nós lemos as entrelinhas.", dropH: "Submeter Contrato para Auditoria", dropP: "Arraste ou clique para carregar (PDF, PNG, JPG)", t1h: "🔒 Encriptação Militar", t1p: "O seu documento é processado em ambiente isolado e eliminado após a análise.", t2h: "⚖️ Rigor Legislativo", t2p: "Cruzamento de dados com o Código Civil e leis de proteção ao consumidor.", t3h: "⚡ Resposta Imediata", t3p: "Receba o dossiê de riscos e contra-argumentos em tempo real.", faqT: "Centro de Apoio ao Utilizador", q1: "O relatório substitui um advogado? <span>+</span>", a1: "Não. Fornecemos uma auditoria técnica de padrões de risco. O dossiê serve para o munir de factos antes de consultar um profissional ou assinar.", q2: "Como é processado o pagamento? <span>+</span>", a2: "Todos os pagamentos são processados pela Stripe®, a plataforma líder mundial em segurança financeira. Aceitamos MBWAY, Cartão e Apple Pay.", payS: "💳 Pagamento Seguro: MBWAY | VISA | MASTERCARD", secC: "✓ Certificação SSL & Encriptação de Ponta-a-Ponta", disc: "AVISO LEGAL: A Transparent é uma plataforma de Inteligência Analítica independente. Os relatórios gerados não constituem aconselhamento jurídico profissional.", fPriv: "Privacidade", fTerm: "Termos de Serviço", fCont: "Contacto", fCopy: "© 2026 Transparent Intelligence Unit. Todos os direitos reservados.", fSafe: "A segurança dos dados é a nossa prioridade absoluta.", st1: "A estabelecer ligação encriptada...", st2: "OCR: A extrair dados do documento...", st3: "Auditoria de Padrões Concluída.", resH: "Dossiê de Risco Gerado", resP: "Identificámos os pontos críticos que requerem a sua atenção.", resB: "Desbloquear Auditoria Completa (6,99€)", warn: "⚠️ PROTOCOLO ATIVO: Após o pagamento, aguarde o redirecionamento automático para o relatório.", countSuffix: "contratos analisados hoje" },
-        en: { promo: "LAUNCH OFFER:", oldP: "$19.99", newP: "$6.99", save: "SAVE 65%", logo: "Transparent", sys: "OPERATIONAL SYSTEM", bTech: "Analytical Tech v4.0", h1: "<span>Sign with Confidence.</span><br>We read the fine print.", dropH: "Submit Contract for Audit", dropP: "Drag or click to upload (PDF, PNG, JPG)", t1h: "🔒 Military Encryption", t1p: "Your document is processed in an isolated environment and deleted after analysis.", t2h: "⚖️ Legislative Rigor", t2p: "Data cross-referencing with Civil Code and consumer protection laws.", t3h: "⚡ Immediate Response", t3p: "Receive the risk dossier and counter-arguments in real-time.", faqT: "User Support Center", q1: "Does the report replace a lawyer? <span>+</span>", a1: "No. We provide a technical audit of risk patterns. The dossier serves to arm you with facts before consulting a professional.", q2: "How is payment processed? <span>+</span>", a2: "All payments are processed by Stripe®. We accept Card and Apple Pay.", payS: "💳 Secure Payment: VISA | MASTERCARD | APPLE PAY", secC: "✓ SSL Certification & End-to-End Encryption", disc: "LEGAL DISCLAIMER: Transparent is an independent Analytical Intelligence platform. Reports do not constitute professional legal advice.", fPriv: "Privacy", fTerm: "Terms of Service", fCont: "Contact", fCopy: "© 2026 Transparent Intelligence Unit. All rights reserved.", fSafe: "Data security is our absolute priority.", st1: "Establishing encrypted connection...", st2: "OCR: Extracting document data...", st3: "Pattern Audit Completed.", resH: "Risk Dossier Generated", resP: "We identified critical points that require your attention.", resB: "Unlock Full Audit ($6.99)", warn: "⚠️ PROTOCOL ACTIVE: After payment, wait for automatic redirection to the report.", countSuffix: "contracts analyzed today" }
+        en: { promo: "LAUNCH OFFER:", oldP: "$19.99", newP: "$6.99", save: "SAVE 65%", logo: "Transparent", sys: "OPERATIONAL SYSTEM", bTech: "Analytical Tech v4.0", h1: "<span>Sign with Confidence.</span><br>We read the fine print.", dropH: "Submit Contract for Audit", dropP: "Drag or click to upload (PDF, PNG, JPG)", t1h: "🔒 Military Encryption", t1p: "Your document is processed in an isolated environment and deleted after analysis.", t2h: "⚖️ Legislative Rigor", t2p: "Data cross-referencing with Civil Code and consumer protection laws.", t3h: "⚡ Immediate Response", t3p: "Receive the risk dossier and counter-arguments in real-time.", faqT: "User Support Center", q1: "Does the report replace a lawyer? <span>+</span>", a1: "No. We provide a technical audit of risk patterns. The dossier serves to arm you with facts before consulting a professional.", q2: "How is payment processed? <span>+</span>", a2: "All payments are processed by Stripe®. We accept Card and Apple Pay.", payS: "💳 Secure Payment: VISA | MASTERCARD | APPLE PAY", secC: "✓ SSL Certification & End-to-End Encryption", disc: "LEGAL DISCLAIMER: Transparent is an independent Analytical Intelligence platform. Reports do not constitute professional legal advice.", fPriv: "Privacy", fTerm: "Terms of Service", fCont: "Contact", fCopy: "© 2026 Transparent Intelligence Unit. All rights reserved.", fSafe: "Data security is our absolute priority.", st1: "Establishing encrypted connection...", st2: "OCR: Extracting document data...", st3: "Pattern Audit Completed.", resH: "Risk Dossier Generated", resP: "We identified critical points that require your attention.", resB: "Unlock Full Audit ($6.99)", warn: "⚠️ PROTOCOL ACTIVE: After payment, wait for automatic redirection to the report.", countSuffix: "contracts analyzed today" },
+        es: { promo: "OFERTA DE LANZAMIENTO:", oldP: "19,99€", newP: "6,99€", save: "AHORRA 65%", logo: "Transparent", sys: "SISTEMA OPERATIVO", bTech: "Tecnología Analítica v4.0", h1: "<span>Firme con Confianza.</span><br>Leemos la letra pequeña.", dropH: "Enviar Contrato para Auditoría", dropP: "Arrastre o haga clic para cargar", t1h: "🔒 Encriptación Militar", t1p: "Su documento se procesa en un entorno aislado y se elimina tras el análisis.", t2h: "⚖️ Rigor Legislativo", t2p: "Cruce de datos con el Código Civil y leyes de protección al consumidor.", t3h: "⚡ Respuesta Inmediata", t3p: "Reciba el dossier de riesgos en tiempo real.", faqT: "Centro de Apoyo al Usuario", q1: "¿El informe sustituye a un abogado? <span>+</span>", a1: "No. Ofrecemos una auditoría técnica de patrones de riesgo para armarlo con hechos antes de firmar.", q2: "¿Cómo se procesa el pago? <span>+</span>", a2: "Todos los pagos son procesados por Stripe®, líder mundial en seguridad financiera.", payS: "💳 Pago Seguro: VISA | MASTERCARD", secC: "✓ Certificación SSL y Encriptación de Punta a Punta", disc: "AVISO LEGAL: Transparent es una plataforma analítica independiente. Los informes no constituyen asesoría legal profesional.", fPriv: "Privacidad", fTerm: "Términos", fCont: "Contacto", fCopy: "© 2026 Transparent Intelligence Unit. Reservados todos los derechos.", fSafe: "La seguridad de los datos es nuestra prioridad absoluta.", st1: "Estableciendo conexión encriptada...", st2: "OCR: Extrayendo datos...", st3: "Auditoría Completada.", resH: "Dossier de Riesgo Generado", resP: "Identificamos los puntos críticos.", resB: "Desbloquear Auditoría (6,99€)", warn: "⚠️ PROTOCOLO ACTIVO: Tras el pago, espere el redireccionamiento.", countSuffix: "contratos analizados hoy" }
     };
 
     let currentLang = 'pt';
@@ -182,13 +183,12 @@
         currentLang = translations[lang] ? lang : 'en';
         const t = translations[currentLang];
         
-        document.getElementById('promo-bar').childNodes[0].textContent = t.promo + " ";
+        document.getElementById('promo-text').innerText = t.promo;
         document.getElementById('old-price').innerText = t.oldP;
         document.getElementById('new-price').innerText = t.newP;
         document.getElementById('promo-tag').innerText = t.save;
-
         document.querySelector('.logo').innerHTML = `${t.logo}<span>.</span>`;
-        document.getElementById('nav-status').childNodes[2].textContent = t.sys;
+        document.getElementById('sys-status').innerText = t.sys;
         document.getElementById('badge-tech').innerText = t.bTech;
         document.getElementById('hero-title').innerHTML = t.h1;
         document.getElementById('drop-h2').innerText = t.dropH;
@@ -207,31 +207,41 @@
         document.getElementById('pay-secure-text').innerText = t.payS;
         document.getElementById('security-cert').innerText = t.secC;
         document.getElementById('disclaimer-text').innerText = t.disc;
-        document.getElementById('footer-links').children[0].innerText = t.fPriv;
-        document.getElementById('footer-links').children[1].innerText = t.fTerm;
-        document.getElementById('footer-links').children[2].innerText = t.fCont;
+        document.getElementById('f-priv').innerText = t.fPriv;
+        document.getElementById('f-term').innerText = t.fTerm;
+        document.getElementById('f-cont').innerText = t.fCont;
         document.getElementById('footer-copy').innerText = t.fCopy;
         document.getElementById('footer-safe').innerText = t.fSafe;
         
         initCounter();
     }
 
-    // Lógica do Contador Aleatório Dinâmico
     function initCounter() {
-        let count = parseInt(localStorage.getItem('transparent_audit_count')) || Math.floor(Math.random() * (145 - 115) + 115);
+        const now = new Date();
+        const today = now.toDateString();
+        const lastDate = localStorage.getItem('transparent_last_date');
+        let count;
+
+        if (lastDate !== today) {
+            count = Math.floor(Math.random() * (145 - 115) + 115);
+            localStorage.setItem('transparent_last_date', today);
+            localStorage.setItem('transparent_audit_count', count);
+        } else {
+            count = parseInt(localStorage.getItem('transparent_audit_count')) || 115;
+        }
         
-        const updateCounterDisplay = () => {
+        const updateDisplay = () => {
             const t = translations[currentLang];
             document.getElementById('counter-text').innerText = `${count} ${t.countSuffix}`;
         };
 
-        updateCounterDisplay();
-
-        // Incrementa a cada 7.5 minutos (450000ms)
+        updateDisplay();
         setInterval(() => {
-            count += Math.floor(Math.random() * 2) + 1;
-            localStorage.setItem('transparent_audit_count', count);
-            updateCounterDisplay();
+            if (count < 400) {
+                count += Math.floor(Math.random() * 2) + 1;
+                localStorage.setItem('transparent_audit_count', count);
+                updateDisplay();
+            }
         }, 450000);
     }
 
@@ -248,8 +258,6 @@
         const t = translations[currentLang];
         document.getElementById('upload-ui').style.display = 'none';
         document.getElementById('processing-area').style.display = 'block';
-        
-        // Ativa animação de laser
         document.getElementById('laser').style.display = 'block';
         
         updateStatus(t.st1, 20);
@@ -274,9 +282,7 @@
             updateStatus(t.st3, 100);
             
             setTimeout(() => {
-                // Desliga animação de laser
                 document.getElementById('laser').style.display = 'none';
-                
                 document.getElementById('payment-zone').innerHTML = `
                     <div style="padding: 20px; border: 1px solid var(--accent); border-radius: 20px; background: rgba(0,122,255,0.05); margin-top:20px;">
                         <h3 style="color:#fff; margin-top:0;">${t.resH}</h3>
