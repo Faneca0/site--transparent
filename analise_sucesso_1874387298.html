@@ -24,12 +24,10 @@
         h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 800; margin: 0 0 10px 0; color: #fff; letter-spacing: -1.5px; }
         .subtitle { color: #64748b; font-size: 14px; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
         
-        /* Ajuste para Cartões Premium */
         #report-content { line-height: 1.8; color: #e2e8f0; font-size: 16px; margin-top: 30px; }
         .analysis-card { background: rgba(255,255,255,0.03); border-left: 4px solid var(--accent); padding: 25px; margin-bottom: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
         .analysis-card:hover { background: rgba(255,255,255,0.05); transform: translateX(5px); }
 
-        /* Semáforo de Risco */
         .risk-meter-wrap { background: rgba(255,255,255,0.02); border-radius: 20px; padding: 20px; margin-bottom: 30px; border: 1px solid #1e293b; text-align: center; }
         .risk-bar-bg { height: 12px; width: 100%; background: #1e293b; border-radius: 10px; overflow: hidden; margin: 15px 0; display: flex; }
         .risk-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #34c759, #ffcc00, #ff3b30); transition: 2s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -86,9 +84,8 @@
 
     <script>
         const translations = {
-            pt: { logo: "Transparent", badge: "Acesso Restrito", loadH: "Validando Dossiê Jurídico...", loadP: "Cruzando cláusulas com protocolos de proteção ao consumidor.", ref: "Ref: Auditoria Interna #", resH: "Relatório de Defesa Contratual", resP: "A análise detalhada dos termos submetidos revelou os seguintes pontos de atenção prioritária:", btn: "Emitir Cópia do Dossiê (PDF)", foot: "Este documento contém informações sensíveis. Os dados de análise são destruídos permanentemente após o encerramento da sessão para garantir a sua total privacidade.", water: "CONFIDENCIAL", risk: "RISCO DETETADO", err: "Sessão expirada. Por favor, reinicie o processo de auditoria.", errApi: "Ocorreu uma falha técnica na ligação aos nossos servidores. Tente novamente." },
-            en: { logo: "Transparent", badge: "Restricted Access", loadH: "Validating Legal Dossier...", loadP: "Cross-referencing clauses with consumer protection protocols.", ref: "Ref: Internal Audit #", resH: "Contract Defense Report", resP: "The detailed analysis of the submitted terms revealed the following priority points:", btn: "Issue Dossier Copy (PDF)", foot: "This document contains sensitive information. Analysis data is permanently destroyed after the session ends to ensure your total privacy.", water: "CONFIDENTIAL", risk: "RISK DETECTED", err: "Session expired. Please restart the audit process.", errApi: "A technical failure occurred connecting to our servers. Please try again." }
-            // ... (Espanhol e outros idiomas seguem o mesmo padrão)
+            pt: { logo: "Transparent", badge: "Acesso Restrito", loadH: "Validando Dossiê Jurídico...", loadP: "Verificando pagamento e cruzando cláusulas...", ref: "Ref: Auditoria Interna #", resH: "Relatório de Defesa Contratual", resP: "A análise detalhada dos termos submetidos revelou os seguintes pontos de atenção prioritária:", btn: "Emitir Cópia do Dossiê (PDF)", foot: "Este documento contém informações sensíveis. Os dados de análise são destruídos permanentemente após o encerramento da sessão para garantir a sua total privacidade.", water: "CONFIDENCIAL", risk: "RISCO DETETADO", err: "Acesso inválido. Por favor, complete o pagamento.", errApi: "Ocorreu uma falha técnica. Tente novamente ou contacte o suporte." },
+            en: { logo: "Transparent", badge: "Restricted Access", loadH: "Validating Legal Dossier...", loadP: "Verifying payment and cross-referencing clauses...", ref: "Ref: Internal Audit #", resH: "Contract Defense Report", resP: "The detailed analysis of the submitted terms revealed the following priority points:", btn: "Issue Dossier Copy (PDF)", foot: "This document contains sensitive information. Analysis data is permanently destroyed after the session ends to ensure your total privacy.", water: "CONFIDENTIAL", risk: "RISK DETECTED", err: "Invalid access. Please complete the payment.", errApi: "A technical failure occurred. Please try again or contact support." }
         };
 
         let currentLang = 'pt';
@@ -110,22 +107,12 @@
         document.getElementById('audit-id').innerText = Math.floor(100000 + Math.random() * 900000);
 
         function formatReport(text) {
-            // Divide o texto por pontos numerados ou quebras de linha duplas
             const points = text.split(/\n\d\./);
             let formattedHtml = "";
-            
             points.forEach((point, i) => {
                 if(point.trim().length < 10) return;
-                
-                // Transforma **texto** em bold com a cor de destaque
                 let cleanedPoint = point.replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--accent)">$1</strong>');
-                
-                formattedHtml += `
-                    <div class="analysis-card">
-                        <div style="font-size:10px; color:var(--dim); font-weight:800; margin-bottom:8px;">PONTO DE ANÁLISE #${i+1}</div>
-                        <div style="line-height:1.6;">${cleanedPoint}</div>
-                    </div>
-                `;
+                formattedHtml += `<div class="analysis-card"><div style="font-size:10px; color:var(--dim); font-weight:800; margin-bottom:8px;">PONTO DE ANÁLISE #${i+1}</div><div style="line-height:1.6;">${cleanedPoint}</div></div>`;
             });
             return formattedHtml;
         }
@@ -133,10 +120,14 @@
         async function fetchAnalysis() {
             applyLang();
             const t = translations[currentLang];
-            const contractText = localStorage.getItem('contrato_texto');
             const errorBox = document.getElementById('error-box');
+            const contractText = localStorage.getItem('contrato_texto');
+            
+            // 1. VERIFICAÇÃO DE SEGURANÇA: Existe session_id na URL?
+            const urlParams = new URLSearchParams(window.location.search);
+            const sessionId = urlParams.get('session_id');
 
-            if (!contractText) {
+            if (!sessionId || !contractText) {
                 document.getElementById('loader').style.display = 'none';
                 errorBox.style.display = 'block';
                 errorBox.innerText = t.err;
@@ -144,6 +135,15 @@
             }
 
             try {
+                // 2. CHAMADA AO TEU NOVO ENDPOINT DE VERIFICAÇÃO
+                const checkResponse = await fetch(`/api/verificar?session_id=${sessionId}`);
+                const paymentStatus = await checkResponse.json();
+
+                if (!paymentStatus.pago) {
+                    throw new Error("Não pago");
+                }
+
+                // 3. SE PAGO, PROCEDE PARA A ANALISE DA IA
                 const response = await fetch('/api/analisar', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -156,11 +156,8 @@
                 setTimeout(() => {
                     document.getElementById('loader').style.display = 'none';
                     document.getElementById('result').style.display = 'block';
-                    
-                    // Renderiza o conteúdo com o novo sistema de cartões
                     document.getElementById('report-content').innerHTML = formatReport(rawContent);
                     
-                    // Animação do Medidor de Risco (Exemplo: 75% fixo para impacto, ou extraído da IA)
                     setTimeout(() => {
                         document.getElementById('risk-bar').style.width = '78%'; 
                         document.getElementById('risk-label').innerText = t.risk + " (78%)";
