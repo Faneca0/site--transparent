@@ -8,7 +8,7 @@
   "theme_color": "#0758d5",
   "icons": [
     {
-      "src": "/assets/mark.svg",
+      "src": "/assets/mark-v51.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

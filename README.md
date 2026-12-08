@@ -61,3 +61,6 @@ The provisional T. loading symbol is displayed only while a page or internal nav
 
 ## 5.0 Electric glass identity
 System light/dark blue themes apply across public, analysis, report and admin pages. Original decorative contract and diamond illustrations are lightweight local SVGs; no external image, video or animation API. The current mark remains provisional until the final logo is supplied. Exported reports retain a readable white print layout. Versioned CSS and SVGs are cached; documents and reports are not cached. The homepage retains separate topic routes and a Premium banner with actual plan features and price.
+
+## 5.1 Original brand and opening
+Original uploaded logo retained as a proportionate, cropped transparent PNG. The artwork is black in light mode and white in dark mode via CSS, not redrawn. Favicon/app icon uses the signature cropped from the same artwork. The first regular homepage visit in each browser tab session shows the full logo for 1500 ms while the site loads normally, dismissible with Escape; subsequent navigation retains the actual loading indicator without forced delay. No document is retained by this feature; session storage contains only a one-bit opening flag. Print and downloaded HTML reports include the original logo; exported logo is embedded locally.
