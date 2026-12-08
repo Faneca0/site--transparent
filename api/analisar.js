@@ -11,6 +11,8 @@ export default async function handler(req,res){
   validateDocument(b.texto,metadata.document_hash);
   lock='lock:'+randomBytes(18).toString('hex');
   acquired=(await redis('SET',key,lock,'NX','EX',180))==='OK';if(!acquired)throw new HttpError(409,'analysis_in_progress');
+  const attempts=Number(await redis('EVAL',"local n=tonumber(redis.call('GET',KEYS[1]) or '0'); if n>=3 then return -1 end; n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n",1,'tr:v3:attempts:'+b.sessionId,RETENTION));
+  if(attempts<0)throw new HttpError(429,'analysis_limit');if(!Number.isInteger(attempts)||attempts<1||attempts>3)throw new HttpError(503,'storage_unavailable');
   const report=await generateReport(b.texto,metadata);
   const stored=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,'done:'+encryptReport({report,document:b.texto},b.proof),RETENTION);
   if(Number(stored)!==1)throw new HttpError(503,'storage_unavailable');
