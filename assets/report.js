@@ -18,6 +18,13 @@ const u=k=>v3(lang,k);$('save-warning').textContent=u('saveWarning');
 function renderExtras(root,report,data){const tier=data.tier;
  if(tier==='premium'){for(const k of ['comparison','contradictions','missingClauses'])list(root,k,report[k],u);if(report.negotiationDraft?.trim()){const group=element('section');group.append(element('h2',u('negotiationDraft')),element('p',report.negotiationDraft));root.append(group);}if(report.terminationCalculation?.description){const group=element('section');group.append(element('h2',u('terminationCalculation')),element('p',report.terminationCalculation.description),element('blockquote',report.terminationCalculation.evidence,'fact-quote'));root.append(group);}}
 
+ list(root,'attachments',report.attachments,u);
+ if(tier==='premium'){
+  if(report.rewrites?.length){const s=element('section');s.append(element('h2',u('rewrites')));for(const item of report.rewrites){const card=element('article',null,'finding');card.append(element('h3',item.description),element('blockquote',item.evidence),element('strong',u('proposedWording')),element('p',item.proposal));s.append(card);}root.append(s);}
+  if(report.actionDrafts?.length){const s=element('section');s.append(element('h2',u('actionDrafts')),element('p',u('draftNotice'),'muted small-text'));for(const item of report.actionDrafts){const card=element('article',null,'finding');card.append(element('h3',u('draft_'+item.kind)),element('blockquote',item.evidence),element('p',item.draft));s.append(card);}root.append(s);}
+  list(root,'negotiationPoints',report.negotiationPoints,u);
+ }
+
  const sources=element('section',null,'source-list');sources.append(element('h2',u('legalTitle')),element('p',u('legalNotice'),'muted small-text'));
  const refs=report.legalReferences||[],attempts=report.legalSources||[];
  if(!refs.length)sources.append(element('p',u('noLegalRefs'),'muted'));
@@ -39,6 +46,19 @@ function setupExtras(data){
  try{const result=await request('/api/chat',{...identity(),question:q});const answer=element('article',null,'chat-message operator-message');answer.append(element('strong',u('operatorReply')),element('p',result.answer));if(result.evidence)answer.append(element('blockquote',result.evidence));log.append(answer);}catch(e){log.append(element('p',e.message==='chat_limit'?u('chatLimit'):u('chatError'),'muted'));}finally{clearTimeout(timer);status.hidden=true;chat.removeAttribute('aria-busy');question.disabled=false;await refresh();}});refresh();
  }
 }
+function renderDecision(root,report){
+ const s=element('section',null,'decision-card');s.append(element('h2',u('beforeSigning')));
+ const groups=[['confirmedTerms',[...(report.obligations||[]),...(report.costs||[]),...(report.deadlines||[])].map(x=>x.description)],['clarifyTerms',[...(report.questions||[]),...(report.missingClauses||[])]],['priorityTerms',(report.findings||[]).filter(f=>['high','critical'].includes(f.risk)).map(f=>f.title)]];
+ for(const [key,items] of groups){if(!items.length)continue;const div=element('div',null,'decision-group');div.append(element('h3',u(key)));const ul=element('ul');for(const value of [...new Set(items)].slice(0,8))ul.append(element('li',value));div.append(ul);s.append(div);}
+ s.append(element('p',u('decisionNotice'),'muted small-text'));root.append(s);
+}
+function attachReader(root){
+ if(!draft?.texto)return;
+ let docs=[draft.texto];try{const d=JSON.parse(draft.texto);if(typeof d.documentA==='string'&&typeof d.documentB==='string')docs=[d.documentA,d.documentB];}catch{}
+ const reader=element('section',null,'document-reader no-print');reader.hidden=true;reader.append(element('h2',u('contractReader')),element('p',u('readerNotice'),'muted small-text'));
+ const excerpt=element('pre',null,'reader-text');excerpt.tabIndex=0;const close=element('button',u('closeHelp'),'button secondary');close.type='button';close.addEventListener('click',()=>{reader.hidden=true;excerpt.replaceChildren();});reader.append(excerpt,close);root.prepend(reader);
+ for(const quote of root.querySelectorAll('blockquote')){const q=quote.textContent.trim();if(q.length<12)continue;const doc=docs.find(d=>d.includes(q));if(!doc)continue;const locate=element('button',u('showInText'),'keyword-locate no-print');locate.type='button';locate.addEventListener('click',()=>{const i=doc.indexOf(q),start=Math.max(0,i-350),end=Math.min(doc.length,i+q.length+350);excerpt.replaceChildren(document.createTextNode((start?'…':'')+doc.slice(start,i)),element('mark',q),document.createTextNode(doc.slice(i+q.length,end)+(end<doc.length?'…':'')));reader.hidden=false;reader.scrollIntoView({block:'center'});excerpt.focus();});quote.after(locate);}
+}
 function render(report,data={}){
  $('report-type').textContent=report.documentType||'';
  const root=$('report-body');root.replaceChildren();
@@ -48,7 +68,7 @@ function render(report,data={}){
  for(const f of report.findings||[]){const card=element('article',null,'finding'),head=element('div',null,'finding-head');head.append(element('h3',f.title),pill(f.risk));card.append(head,element('p',f.explanation));
  if(f.evidenceVerified&&f.evidence){card.append(element('div',t('evidence'),'kicker'),element('blockquote',f.evidence));}else card.append(element('p',t('noEvidence'),'muted small-text'));
  if(f.action){const action=element('div',null,'action');action.append(element('strong',t('action')),element('p',f.action));card.append(action);}findings.append(card);}
- root.append(findings);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);setupExtras(data);
+ root.append(findings);renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data);
  $('loading').hidden=true;$('failure').hidden=true;$('report').hidden=false;
 }
 function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key);$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}
