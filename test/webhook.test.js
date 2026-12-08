@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {Readable} from 'node:stream';
+import webhook,{verifyStripeSignature,eventState} from '../api/stripe-webhook.js';
+const secret='whsec_test_only',id='cs_test_1234567890123456789';
+const sample={type:'checkout.session.completed',livemode:false,data:{object:{object:'checkout.session',id,mode:'payment',status:'complete',payment_status:'paid',currency:'eur',amount_total:699,metadata:{version:'2',tier:'standard',proof_hash:'a'.repeat(64),document_hash:'b'.repeat(64)}}}};
+function sign(raw,time=Math.floor(Date.now()/1000)){return 't='+time+',v1='+createHmac('sha256',secret).update(time+'.').update(raw).digest('hex');}
+test('Stripe signatures require original raw bytes, secret and fresh timestamp',()=>{const raw=Buffer.from(JSON.stringify(sample));assert.ok(verifyStripeSignature(raw,sign(raw),secret));assert.equal(verifyStripeSignature(Buffer.concat([raw,Buffer.from(' ')]),sign(raw),secret),false);assert.equal(verifyStripeSignature(raw,sign(raw,Math.floor(Date.now()/1000)-301),secret),false);assert.equal(verifyStripeSignature(raw,'t=1,v1=bad',secret),false);});
+test('paid events must match exact plan, currency, mode and expected environment',()=>{assert.deepEqual(eventState(sample,false),{id,state:'paid'});assert.equal(eventState(sample,true),null);assert.equal(eventState({...sample,data:{object:{...sample.data.object,amount_total:1}}},false),null);assert.deepEqual(eventState({...sample,data:{object:{...sample.data.object,payment_status:'unpaid'}}},false),{id,state:'pending'});assert.deepEqual(eventState({...sample,type:'checkout.session.async_payment_succeeded'},false),{id,state:'paid'});assert.deepEqual(eventState({...sample,type:'checkout.session.async_payment_failed'},false),{id,state:'failed'});});
+function req(raw,sig){const r=Readable.from([raw]);r.method='POST';r.headers={'stripe-signature':sig};return r;}
+function res(){return {code:200,body:null,setHeader(){},status(n){this.code=n;return this;},json(b){this.body=b;return this;}};}
+test('webhook ignores forged events and stores only an idempotent technical payment marker',async t=>{const old={...process.env};Object.assign(process.env,{STRIPE_WEBHOOK_SECRET:secret,STRIPE_SECRET_KEY:'sk_test_mock',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test-token'});t.after(()=>{for(const k of Object.keys(process.env))if(!(k in old))delete process.env[k];Object.assign(process.env,old);});
+ let writes=0,marker;const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{const a=JSON.parse(opts.body);assert.equal(a[0],'EVAL');assert.equal(a[3],'tr:v6:payment:'+id);assert.equal(a.length,6);if(marker!=='paid'&&!(a[4]==='pending'&&marker))marker=a[4];writes++;return new Response(JSON.stringify({result:1}));});
+ const raw=Buffer.from(JSON.stringify({...sample,data:{object:{...sample.data.object,customer_details:{email:'private@example.com'}}}}));const bad=res();await webhook(req(raw,'invalid'),bad);assert.equal(bad.code,400);assert.equal(writes,0);
+ for(let i=0;i<2;i++){const ok=res();await webhook(req(raw,sign(raw)),ok);assert.equal(ok.code,200);}
+ assert.equal(marker,'paid');const fail=Buffer.from(JSON.stringify({...sample,type:'checkout.session.async_payment_failed'}));const r=res();await webhook(req(fail,sign(fail)),r);assert.equal(r.code,200);assert.equal(marker,'paid');assert.equal(writes,3);});
