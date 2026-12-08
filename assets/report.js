@@ -11,15 +11,17 @@ function element(tag,value,cls){const node=document.createElement(tag);if(value!
 const riskNames=['low','medium','high','critical','indeterminate'];
 function risk(value){return riskNames.includes(value)?value:'indeterminate';}
 function pill(value){const r=risk(value);return element('span',t(r),'pill '+r);}
-function section(parent,title,body){const section=element('section');section.append(element('h2',t(title)),element('p',body));parent.append(section);}
-function list(parent,title,items){const group=element('section');group.append(element('h2',t(title)));if(Array.isArray(items)&&items.length){const ul=element('ul',null,'report-list');for(const item of items)ul.append(element('li',item));group.append(ul);}else group.append(element('p',t('notFound'),'muted'));parent.append(group);}
+function section(parent,title,body){if(typeof body!=='string'||!body.trim())return;const section=element('section');section.append(element('h2',t(title)),element('p',body));parent.append(section);}
+function list(parent,title,items,translator=t){if(!Array.isArray(items)||!items.length)return;const group=element('section');group.append(element('h2',translator(title)));const ul=element('ul',null,'report-list');for(const item of items){const li=element('li');if(typeof item==='string')li.textContent=item;else if(item&&typeof item.description==='string'){li.append(element('p',item.description));for(const key of ['evidence','evidenceA','evidenceB'])if(item[key])li.append(element('blockquote',item[key],'fact-quote'));}else continue;ul.append(li);}if(ul.children.length){group.append(ul);parent.append(group);}}
+
 const u=k=>v3(lang,k);$('save-warning').textContent=u('saveWarning');
 function renderExtras(root,report,data){const tier=data.tier;
- if(tier==='premium'){for(const k of ['comparison','contradictions','missingClauses']){const group=element('section');group.append(element('h2',u(k)));if(report[k]?.length){const ul=element('ul',null,'report-list');for(const item of report[k])ul.append(element('li',item));group.append(ul);}else group.append(element('p',t('notFound'),'muted'));root.append(group);}for(const k of ['negotiationDraft','terminationCalculation']){const group=element('section');group.append(element('h2',u(k)),element('p',report[k]||t('notFound')));root.append(group);}}
+ if(tier==='premium'){for(const k of ['comparison','contradictions','missingClauses'])list(root,k,report[k],u);if(report.negotiationDraft?.trim()){const group=element('section');group.append(element('h2',u('negotiationDraft')),element('p',report.negotiationDraft));root.append(group);}if(report.terminationCalculation?.description){const group=element('section');group.append(element('h2',u('terminationCalculation')),element('p',report.terminationCalculation.description),element('blockquote',report.terminationCalculation.evidence,'fact-quote'));root.append(group);}}
+
  const sources=element('section',null,'source-list');sources.append(element('h2',u('legalTitle')),element('p',u('legalNotice'),'muted small-text'));
  const refs=report.legalReferences||[],attempts=report.legalSources||[];
  if(!refs.length)sources.append(element('p',u('noLegalRefs'),'muted'));
- for(const ref of refs){const card=element('article',null,'finding'),a=element('a',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,element('p',u('consulted')+' '+new Date(ref.checkedAt).toLocaleString(lang),'muted small-text'),element('blockquote',ref.quote),element('p',ref.relevance));sources.append(card);}
+ for(const ref of refs){const card=element('article',null,'finding'),a=element('a',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,element('p',u('consulted')+' '+new Date(ref.checkedAt).toLocaleString(lang),'muted small-text'),element('blockquote',ref.quote),element('p',u('contractQuote'),'muted small-text'),element('blockquote',ref.contractQuote,'fact-quote'),element('p',ref.relevance));sources.append(card);}
  if(attempts.length){const list=element('ul');for(const src of attempts){const li=element('li'),a=element('a',src.title);a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,document.createTextNode(' — '+u(src.status==='retrieved'?'retrieved':'notRetrieved')));list.append(li);}sources.append(element('h3',u('checkedSources')),list);}else sources.append(element('p',u('unsupportedLaw'),'muted small-text'));
  root.append(sources);
 }
@@ -40,11 +42,11 @@ function render(report,data={}){
  const root=$('report-body');root.replaceChildren();
  const overall=element('div',null,'report-risk');overall.append(element('strong',t('overall')),pill(report.risk));root.append(overall,element('p',t('qualitative'),'muted small-text'));
  section(root,'summary',report.summary);
- const findings=element('section');findings.append(element('h2',t('findings')));if(!report.findings?.length)findings.append(element('p',t('notFound'),'muted'));
+ const findings=element('section');findings.append(element('h2',t('findings')));if(!report.findings?.length)findings.append(element('p',u('noGrounded'),'muted'));
  for(const f of report.findings||[]){const card=element('article',null,'finding'),head=element('div',null,'finding-head');head.append(element('h3',f.title),pill(f.risk));card.append(head,element('p',f.explanation));
  if(f.evidenceVerified&&f.evidence){card.append(element('div',t('evidence'),'kicker'),element('blockquote',f.evidence));}else card.append(element('p',t('noEvidence'),'muted small-text'));
  if(f.action){const action=element('div',null,'action');action.append(element('strong',t('action')),element('p',f.action));card.append(action);}findings.append(card);}
- root.append(findings);for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);setupExtras(data);
+ root.append(findings);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);setupExtras(data);
  $('loading').hidden=true;$('failure').hidden=true;$('report').hidden=false;
 }
 function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key);$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}

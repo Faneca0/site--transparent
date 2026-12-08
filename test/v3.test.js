@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {preAnalyse,redact,combineDocuments,reminderFile,estimate} from '../assets/local.js';
+import {preAnalyse,previewTopics,redact,combineDocuments,reminderFile,estimate} from '../assets/local.js';
 import {sha,checkPayment,planFor,validatePremium} from '../lib/server.js';
 import checkout from '../api/checkout.js';
 import chat from '../api/chat.js';
@@ -11,7 +11,7 @@ test('redaction masks common patterns without changing fees',()=>{const r=redact
 test('premium price is verified against Stripe, never a client-supplied amount',()=>{assert.equal(checkPayment(paid,proof).tier,'premium');assert.throws(()=>checkPayment({...paid,amount_total:699},proof));assert.equal(planFor('free'),null);assert.equal(planFor('__proto__'),null);assert.equal(planFor('premium').questions,8);});
 test('two contracts are combined without ambiguous separators',()=>{assert.deepEqual(JSON.parse(combineDocuments('A text','B text')),{documentA:'A text',documentB:'B text'});assert.equal(combineDocuments('A text',''),'A text');});
 test('calendar export and cost estimate',()=>{assert.match(reminderFile('2027-03-20','Renewal'),/DTSTART;VALUE=DATE:20270320/);assert.throws(()=>reminderFile('2027-02-31','x'));assert.equal(estimate(20,3,10),70);assert.throws(()=>estimate(-1,3,0));});
-test('premium report requires extra structured fields',()=>{assert.throws(()=>validatePremium({}));assert.doesNotThrow(()=>validatePremium({comparison:[],contradictions:[],missingClauses:[],negotiationDraft:'',terminationCalculation:''}));});
+test('premium report requires extra structured fields',()=>{assert.throws(()=>validatePremium({}));assert.doesNotThrow(()=>validatePremium({comparison:[],contradictions:[],missingClauses:[],negotiationDraft:'',terminationCalculation:{description:'',evidence:''}}));});
 const request=(body)=>({method:'POST',headers:{'content-type':'application/json'},body});
 const response=()=>({code:200,body:null,setHeader(){},status(n){this.code=n;return this;},json(x){this.body=x;return this;}});
 function fixture(t,session=paid){
@@ -33,3 +33,5 @@ test('premium chat has eight paid attempts, verified evidence, no ninth AI call'
 test('unpaid chat never reaches AI',async t=>{const f=fixture(t,{...paid,payment_status:'unpaid'});const r=response();await chat(request({sessionId:id,proof,question:'When does it renew?'}),r);assert.equal(r.code,402);assert.equal(f.ai(),0);});
 
 test('free preview only reports literal matching words and does not invent a theme',()=>{const text='Contrato de telecomunicações. O período de fidelização termina em breve. A renovação automática está prevista.';const r=preAnalyse(text);assert.ok(r.matches.some(m=>m.key==='commitment'&&m.term==='fidelização'));assert.ok(r.matches.some(m=>m.key==='renewal'&&m.term==='renovação automática'));assert.ok(r.matches.every(m=>text.includes(m.term)));assert.ok(!r.topics.includes('fees'));assert.ok(text.includes(r.categoryTerm));assert.equal(preAnalyse('A simple unrelated sentence without contractual terms.').matches.length,0);});
+
+test('paid preview follows actual matches, never a generic claim of fees',()=>{const r=preAnalyse('  Contrato de serviços que renova automaticamente por um período de doze meses.');assert.deepEqual(previewTopics(r),['renewal']);assert.equal(r.matches[0].term,'renova automaticamente');assert.equal('  Contrato de serviços que renova automaticamente por um período de doze meses.'.slice(r.matches[0].start,r.matches[0].end),r.matches[0].term);assert.deepEqual(previewTopics(preAnalyse('???')),[]);});

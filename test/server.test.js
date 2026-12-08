@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sha,checkPayment,validateDocument,verifyEvidence,PRICE,RETENTION,validSession} from '../lib/server.js';
+import {sha,checkPayment,validateDocument,verifyEvidence,groundReport,PRICE,RETENTION,validSession} from '../lib/server.js';
 const proof='a'.repeat(64),text='This agreement renews automatically every twelve months.';
 const now=1700000000;
 const session={mode:'payment',status:'complete',payment_status:'paid',amount_total:PRICE,currency:'eur',created:now,metadata:{version:'2',proof_hash:sha(proof),document_hash:sha(text)}};
@@ -9,3 +9,6 @@ test('document cannot be replaced after checkout',()=>{assert.doesNotThrow(()=>v
 
 test('quoted evidence is matched against source',()=>{const r=verifyEvidence({findings:[{evidence:'renews automatically'},{evidence:'invented clause'},{evidence:''}]},text);assert.deepEqual(r.findings.map(x=>x.evidenceVerified),[true,false,false]);});
 test('Stripe identifiers are constrained',()=>{assert.ok(validSession('cs_test_1234567890'));assert.ok(!validSession('../customers'));});
+
+test('paid findings and facts with invented excerpts are omitted, not shown as confirmed',()=>{const report={risk:'high',summary:'Unconfirmed claim.',conclusion:'Unconfirmed claim.',findings:[{title:'Renewal',risk:'medium',evidence:'renews automatically',explanation:'Review renewal.'},{title:'Fake fee',risk:'high',evidence:'invented penalty of 500 euros',explanation:'Pay 500 euros.'}],obligations:[],costs:[{description:'500 euros',evidence:'invented penalty of 500 euros'}],deadlines:[{description:'Twelve months',evidence:'every twelve months'}],questions:[],limitations:[]};const r=groundReport(report,text);assert.equal(r.findings.length,1);assert.equal(r.costs.length,0);assert.equal(r.deadlines.length,1);assert.equal(r.risk,'medium');assert.equal(r.omittedUnverified,2);assert.equal(r.summary,'');assert.equal(r.conclusion,'');});
+test('premium comparison must have matching evidence in each document',()=>{const a='Contract A charges 10 euros monthly.',b='Contract B charges 20 euros monthly.';const base={risk:'low',summary:'',conclusion:'',findings:[],obligations:[],costs:[],deadlines:[],comparison:[{description:'Correct',evidenceA:'charges 10 euros monthly',evidenceB:'charges 20 euros monthly'},{description:'Wrong',evidenceA:'charges 20 euros monthly',evidenceB:'charges 10 euros monthly'}],contradictions:[],missingClauses:[],negotiationDraft:'',terminationCalculation:{description:'',evidence:''}};const r=groundReport(base,JSON.stringify({documentA:a,documentB:b}),true);assert.equal(r.comparison.length,1);assert.equal(r.risk,'indeterminate');assert.equal(groundReport(base,a,true).comparison.length,0);});

@@ -1,6 +1,6 @@
 // No network calls, AI API keys or persistent document storage.
 const groups={
- telecom:/telecom|internet|fibra|banda larga|mobile plan|broadband|telefon[ií]a/i,
+ telecom:/\b(?:telecomunica[cç][õo]es|telecomunicaciones|telecommunications|telecom|internet|fibra|banda larga|mobile plan|broadband|telefon[ií]a)\b/iu,
  rental:/arrendamento|senhorio|inquilino|lease agreement|landlord|tenant|arrendamiento|alquiler/i,
  employment:/contrato de trabalho|empregador|employment agreement|employer|contrato de trabajo/i,
  credit:/cr[eé]dito|empr[eé]stimo|taeg|loan agreement|borrower|pr[eé]stamo/i,
@@ -19,17 +19,21 @@ const patterns={
  notice:/\b(?:aviso pr[eé]vio|anteced[eê]ncia|notice period|preaviso)\b/iu,
  changes:/\b(?:unilateral(?:mente)?|change of terms|changes to terms|modificar las condiciones)\b/iu,
  liability:/\b(?:responsabilidade|indemniza[cç][aã]o|liability|indemnity|responsabilidad)\b/iu,
+ duration:/\b(?:prazo de vig[eê]ncia|dura[cç][aã]o do contrato|dura[cç][aã]o inicial|contract duration|term of agreement|duraci[oó]n del contrato)\b/iu,
+ warranty:/\b(?:garantias?|warrant(?:y|ies)|garant[ií]as?)\b/iu,
+ privacy:/\b(?:dados pessoais|prote[cç][aã]o de dados|personal data|data protection|datos personales)\b/iu,
  payment:/\b(?:pagamentos?|mensalidades?|presta[cç][aã]o mensal|monthly fees?|payments?|cuotas?|pagos?)\b/iu
 };
 export function preAnalyse(text){
- const value=String(text||'').trim();
+ const raw=String(text||'');const value=raw.trim();const offset=raw.length-raw.trimStart().length;
  const categoryMatch=Object.entries(groups).map(([key,re])=>({key,match:value.match(re)})).filter(x=>x.match).sort((a,b)=>a.match.index-b.match.index)[0];
  const category=categoryMatch?.key||'auto';
- const matches=Object.entries(patterns).flatMap(([key,re])=>{const match=value.match(re);return match?[{key,term:match[0]}]:[];});
+ const matches=Object.entries(patterns).flatMap(([key,re])=>{const match=value.match(re);return match?[{key,term:match[0],start:offset+match.index,end:offset+match.index+match[0].length}]:[];});
  const topics=matches.map(x=>x.key);
  const readable=value.length>=40&&(value.match(/\p{L}/gu)||[]).length/value.length>=0.35;
- return {category,categoryTerm:categoryMatch?.match[0]||'',topics,matches,readable};
+ return {category,categoryTerm:categoryMatch?.match[0]||'',categoryStart:categoryMatch?offset+categoryMatch.match.index:null,topics,matches,readable};
 }
+export function previewTopics(screening){return screening.readable?screening.matches.map(m=>m.key):[];}
 export function redact(text){return String(text).replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,'[EMAIL]').replace(/\b[A-Z]{2}\d{2}(?:[ ]?\d){10,30}\b/gi,'[IBAN]').replace(/\b(?:NIF|NIPC|VAT|DNI|NIE)\s*[:#]?\s*[A-Z]?\d{7,10}[A-Z]?\b/gi,'[ID]').replace(/\b(?:\+351[ -]?)?9[1236](?:[ -]?\d){7}\b/g,'[PHONE]');}
 export function combineDocuments(a,b){return b.trim()?JSON.stringify({documentA:a,documentB:b}):a;}
 export function reminderFile(date,title){
