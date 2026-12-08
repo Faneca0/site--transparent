@@ -12,19 +12,23 @@ const groups={
  business:/fornecimento|fornecedor|supplier agreement|business agreement|proveedor/i
 };
 const patterns={
- renewal:/renova[cç][aã]o|renova automaticamente|automatic renewal|auto.renew|renovaci[oó]n/i,
- cancel:/rescis[aã]o|den[uú]ncia|cancelamento|termination|cancellation|rescisi[oó]n/i,
- fees:/penaliza[cç][aã]o|penalidade|taxa|comiss[aã]o|penalty|fee|surcharge|penalizaci[oó]n|comisi[oó]n/i,
- notice:/aviso pr[eé]vio|anteced[eê]ncia|notice period|preaviso/i,
- changes:/unilateral|alterar unilateralmente|change.*terms|modificar las condiciones/i,
- liability:/responsabilidade|indemniza[cç][aã]o|liability|indemnity|responsabilidad/i
+ commitment:/\b(?:fideliza[cç][aã]o|per[ií]odo de perman[eê]ncia|permanencia|minimum (?:contract )?term|commitment period)\b/iu,
+ renewal:/\b(?:renova automaticamente|renova[cç][aã]o autom[aá]tica|renova[cç][aã]o|automatic renewal|auto[- ]renew(?:al)?|renovaci[oó]n)\b/iu,
+ cancel:/\b(?:rescis[aã]o|den[uú]ncia|cancelamento|resolu[cç][aã]o do contrato|termination|cancellation|rescisi[oó]n|cancelaci[oó]n)\b/iu,
+ fees:/\b(?:penaliza[cç][aã]o|penalidades?|taxas?|comiss(?:[aã]o|[õo]es)|encargos?|penalt(?:y|ies)|fees?|surcharges?|penalizaci[oó]n|comisi[oó]n)\b/iu,
+ notice:/\b(?:aviso pr[eé]vio|anteced[eê]ncia|notice period|preaviso)\b/iu,
+ changes:/\b(?:unilateral(?:mente)?|change of terms|changes to terms|modificar las condiciones)\b/iu,
+ liability:/\b(?:responsabilidade|indemniza[cç][aã]o|liability|indemnity|responsabilidad)\b/iu,
+ payment:/\b(?:pagamentos?|mensalidades?|presta[cç][aã]o mensal|monthly fees?|payments?|cuotas?|pagos?)\b/iu
 };
 export function preAnalyse(text){
  const value=String(text||'').trim();
- const category=Object.keys(groups).find(k=>groups[k].test(value))||'auto';
- const topics=Object.keys(patterns).filter(k=>patterns[k].test(value));
+ const categoryMatch=Object.entries(groups).map(([key,re])=>({key,match:value.match(re)})).filter(x=>x.match).sort((a,b)=>a.match.index-b.match.index)[0];
+ const category=categoryMatch?.key||'auto';
+ const matches=Object.entries(patterns).flatMap(([key,re])=>{const match=value.match(re);return match?[{key,term:match[0]}]:[];});
+ const topics=matches.map(x=>x.key);
  const readable=value.length>=40&&(value.match(/\p{L}/gu)||[]).length/value.length>=0.35;
- return {category,topics,readable,characters:value.length,words:value?value.split(/\s+/).length:0};
+ return {category,categoryTerm:categoryMatch?.match[0]||'',topics,matches,readable};
 }
 export function redact(text){return String(text).replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,'[EMAIL]').replace(/\b[A-Z]{2}\d{2}(?:[ ]?\d){10,30}\b/gi,'[IBAN]').replace(/\b(?:NIF|NIPC|VAT|DNI|NIE)\s*[:#]?\s*[A-Z]?\d{7,10}[A-Z]?\b/gi,'[ID]').replace(/\b(?:\+351[ -]?)?9[1236](?:[ -]?\d){7}\b/g,'[PHONE]');}
 export function combineDocuments(a,b){return b.trim()?JSON.stringify({documentA:a,documentB:b}):a;}

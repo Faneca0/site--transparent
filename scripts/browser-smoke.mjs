@@ -32,7 +32,7 @@ try{
   await page.locator('#file-input').setInputFiles({name:'contrato.txt',mimeType:'text/plain',buffer:Buffer.from('Este contrato de serviços renova automaticamente por períodos de doze meses.')});
   await page.waitForFunction(()=>document.querySelector('#contract-text').value.includes('renova automaticamente'));
   await page.locator('#plan-select').selectOption('free');
-  await page.locator('#checkout-button').click();await page.locator('#free-result').waitFor({state:'visible'});assert.ok((await page.locator('#free-result').textContent()).includes('palavras'));assert.equal(checkoutCalls,0);assert.equal(analysisCalls,0);
+  await page.locator('#checkout-button').click();await page.locator('#free-result').waitFor({state:'visible'});assert.ok(await page.locator('#free-result mark').filter({hasText:'renova automaticamente'}).isVisible());assert.ok(await page.locator('.pricing-table').isVisible());await page.locator('[data-help="Law"]').click();assert.ok(await page.locator('#feature-dialog').isVisible());assert.match(await page.locator('#feature-dialog-text').textContent(),/fontes oficiais/);await page.locator('#feature-dialog-close').click();assert.ok(!await page.locator('#feature-dialog').isVisible());assert.equal(await page.locator('#local-ai').count(),0);assert.equal(checkoutCalls,0);assert.equal(analysisCalls,0);
   await page.locator('#plan-select').selectOption('premium');assert.ok(await page.locator('#second-contract').isVisible());assert.match(await page.locator('#checkout-button').textContent(),/12,99/);
   await page.locator('#plan-select').selectOption('standard');assert.ok(!await page.locator('#second-contract').isVisible());
   await page.locator('#jurisdiction').selectOption('PT');await page.locator('#consent').check();
