@@ -1,0 +1,13 @@
+{
+  "name": "transparent-contracts",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check api/checkout.js && node --check api/analisar.js && node --check api/verificar.js && node --check lib/server.js && node --check public/app.js && node --check public/report.js"
+  }
+}
