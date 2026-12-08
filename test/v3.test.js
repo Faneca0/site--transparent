@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {preAnalyse,redact,combineDocuments,reminderFile,estimate} from '../assets/local.js';
-import {sha,checkPayment,planFor,encryptReport,validatePremium} from '../lib/server.js';
+import {sha,checkPayment,planFor,validatePremium} from '../lib/server.js';
 import checkout from '../api/checkout.js';
 import chat from '../api/chat.js';
 const proof='a'.repeat(64),id='cs_test_1234567890123456789',doc='Contrato de arrendamento. O contrato renova automaticamente por doze meses.';

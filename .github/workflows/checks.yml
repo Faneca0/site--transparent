@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
       - run: npm run check
       - run: npm test
+      - name: Probe public legislation sources (no private data)
+        run: node scripts/legislation-probe.mjs
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser-smoke.mjs
