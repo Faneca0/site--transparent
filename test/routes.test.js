@@ -12,7 +12,7 @@ function req(body,method='POST'){return {method,headers:{'content-type':'applica
 function res(){return {code:200,headers:{},body:null,setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(b){this.body=b;return this}};}
 const json=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});
 function fixture(t,overrides={}){
- const old={...process.env};Object.assign(process.env,{STRIPE_SECRET_KEY:'test-key',OPENAI_API_KEY:'test-key',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test-token',SITE_URL:'https://transparent.example'});
+ const old={...process.env};Object.assign(process.env,{PAID_LAUNCH_APPROVED:'true',STRIPE_SECRET_KEY:'test-key',OPENAI_API_KEY:'test-key',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test-token',SITE_URL:'https://transparent.example'});
  const cache=new Map();let ai=0,checkoutParams;
  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
   if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'))return json({...session,...overrides});

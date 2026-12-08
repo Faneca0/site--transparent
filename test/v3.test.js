@@ -15,7 +15,7 @@ test('premium report requires extra structured fields',()=>{assert.throws(()=>va
 const request=(body)=>({method:'POST',headers:{'content-type':'application/json'},body});
 const response=()=>({code:200,body:null,setHeader(){},status(n){this.code=n;return this;},json(x){this.body=x;return this;}});
 function fixture(t,session=paid){
- const previous={...process.env};Object.assign(process.env,{STRIPE_SECRET_KEY:'test',OPENAI_API_KEY:'test',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test',SITE_URL:'https://transparent.example'});
+ const previous={...process.env};Object.assign(process.env,{PAID_LAUNCH_APPROVED:'true',STRIPE_SECRET_KEY:'test',OPENAI_API_KEY:'test',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test',SITE_URL:'https://transparent.example'});
  let used=0,ai=0,params;
  const cache='done';
  const json=x=>new Response(JSON.stringify(x),{status:200});
