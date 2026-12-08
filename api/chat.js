@@ -2,7 +2,7 @@ import {post,assertConfigured,paidSession,redis,validateDocument,respondError,Ht
 export default async function handler(req,res){try{
  const b=post(req,res);assertConfigured();const m=await paidSession(b.sessionId,b.proof);const limit=planFor(m.tier).questions;
  const value=await redis('GET','tr:v4:report:'+b.sessionId);
- if(value!=='done')throw new HttpError(409,'report_required');
+ if(value!=='done'&&!(typeof value==='string'&&value.startsWith('issued:')))throw new HttpError(409,'report_required');
  validateDocument(b.texto,m.document_hash);
  const key='tr:v3:chat:'+b.sessionId;
  if(b.status===true){const used=Number(await redis('GET',key)||0);return res.status(200).json({remaining:Math.max(0,limit-used)});}

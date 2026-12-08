@@ -83,8 +83,9 @@ async function run(){
   if(query.has('session_id'))history.replaceState(null,'',location.pathname);
   const data=await request('/api/analisar',{sessionId,proof:draft.proof,texto:draft.texto});
   if(!data.report)throw Error('invalid_report');
-  try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto');}catch{};delivered=true;
   render(data.report,data);
+  delivered=true;try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto');}catch{}
+  if(data.receipt)request('/api/analisar',{sessionId,proof:draft.proof,ack:data.receipt}).catch(()=>{});
  }catch(e){fail(e.message);}finally{running=false;}
 }
 $('retry').addEventListener('click',run);
