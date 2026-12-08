@@ -42,11 +42,11 @@ try{
   assert.ok(analysisBody.texto.includes('renova automaticamente'));assert.equal(analysisCalls,1);
   assert.equal(await page.locator('img[src="bad"]').count(),0);
   assert.ok(await page.getByText('Texto inerte <img src="bad">',{exact:true}).isVisible());
-  assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('transparent:v2:draft')).texto),undefined);
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('transparent:v2:draft')),null);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' report overflows');
   await page.screenshot({path:'browser-results/'+name+'-report.png',fullPage:true});
   if(name==='desktop'){const pdf=await page.pdf({path:'browser-results/report.pdf',format:'A4',printBackground:true});assert.equal(pdf.subarray(0,4).toString(),'%PDF');}
-  await page.reload();await page.locator('#report').waitFor({state:'visible'});assert.equal(analysisCalls,2);assert.equal(analysisBody.texto,undefined);
+  const downloadEvent=page.waitForEvent('download');await page.locator('#download').click();const downloaded=await downloadEvent;assert.equal(downloaded.suggestedFilename(),'transparent-relatorio.html');await downloaded.saveAs('browser-results/'+name+'-report.html');page.on('dialog',d=>d.accept());await page.reload();await page.locator('#failure').waitFor({state:'visible'});assert.equal(analysisCalls,1);
   assert.deepEqual(errors,[]);await context.close();console.log(name+' browser journey passed');
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));}

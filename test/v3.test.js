@@ -17,7 +17,7 @@ const response=()=>({code:200,body:null,setHeader(){},status(n){this.code=n;retu
 function fixture(t,session=paid){
  const previous={...process.env};Object.assign(process.env,{STRIPE_SECRET_KEY:'test',OPENAI_API_KEY:'test',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test',SITE_URL:'https://transparent.example'});
  let used=0,ai=0,params;
- const cache='done:'+encryptReport({report:{summary:'Test'},document:doc},proof);
+ const cache='done';
  const json=x=>new Response(JSON.stringify(x),{status:200});
  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
  if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'))return json(session);
@@ -29,5 +29,5 @@ function fixture(t,session=paid){
  return {ai:()=>ai,params:()=>params};
 }
 test('free checkout is rejected; premium checkout uses 1299 cents',async t=>{const f=fixture(t),b={documentHash:sha(doc),proofHash:sha(proof),jurisdiction:'PT',language:'pt',category:'rental'};const a=response();await checkout(request({...b,tier:'free'}),a);assert.equal(a.code,400);assert.equal(f.params(),undefined);const p=response();await checkout(request({...b,tier:'premium',price:1}),p);assert.equal(p.code,200);assert.equal(f.params().get('line_items[0][price_data][unit_amount]'),'1299');assert.equal(f.params().get('metadata[tier]'),'premium');});
-test('premium chat has eight paid attempts, verified evidence, no ninth AI call',async t=>{const f=fixture(t);const b={sessionId:id,proof,question:'When does it renew?'};const status=response();await chat(request({...b,status:true}),status);assert.equal(status.body.remaining,8);assert.equal(f.ai(),0);for(let i=0;i<8;i++){const r=response();await chat(request(b),r);assert.equal(r.code,200);assert.equal(r.body.evidence,'renova automaticamente');assert.equal(r.body.remaining,7-i);}const extra=response();await chat(request(b),extra);assert.equal(extra.code,429);assert.equal(f.ai(),8);});
+test('premium chat has eight paid attempts, verified evidence, no ninth AI call',async t=>{const f=fixture(t);const b={sessionId:id,proof,texto:doc,question:'When does it renew?'};const status=response();await chat(request({...b,status:true}),status);assert.equal(status.body.remaining,8);assert.equal(f.ai(),0);for(let i=0;i<8;i++){const r=response();await chat(request(b),r);assert.equal(r.code,200);assert.equal(r.body.evidence,'renova automaticamente');assert.equal(r.body.remaining,7-i);}const extra=response();await chat(request(b),extra);assert.equal(extra.code,429);assert.equal(f.ai(),8);});
 test('unpaid chat never reaches AI',async t=>{const f=fixture(t,{...paid,payment_status:'unpaid'});const r=response();await chat(request({sessionId:id,proof,question:'When does it renew?'}),r);assert.equal(r.code,402);assert.equal(f.ai(),0);});
