@@ -56,3 +56,5 @@ Delivery acknowledgement: only a random receipt marker is retained before acknow
 
 ## 4.1 Page-based navigation
 The homepage is a compact hub; analysis, plans, how it works, sample, guides, help, privacy and terms are separate HTML pages with real URL navigation. Pricing comparison is expandable. Old home hash URLs redirect to their corresponding pages. Plan links select the requested plan without triggering checkout. The wordmark remains provisional; no final logo selected. Existing report handling and payment gates are retained. The analysis page never loads a price table or guide content.
+
+The provisional T. loading symbol is displayed only while a page or internal navigation actually remains pending. Fast transitions are not delayed. The homepage contains about 6.7 KB of HTML, down from about 30 KB; public topic pages use one versioned stylesheet, cached by the browser. Actual network time on the live domain must be measured independently. The loading indicator cannot appear before the first HTML/CSS reaches the browser.

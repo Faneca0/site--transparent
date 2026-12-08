@@ -3,7 +3,7 @@ let timer,expiry;
 const loader=()=>document.getElementById('navigation-loader');
 function hide(){clearTimeout(timer);clearTimeout(expiry);document.documentElement.classList.remove('initial-loading');const el=loader();if(el)el.hidden=true;}
 function pending(){clearTimeout(timer);clearTimeout(expiry);timer=setTimeout(()=>{const el=loader();if(el)el.hidden=false;},180);expiry=setTimeout(hide,12000);}
-document.documentElement.classList.add('initial-loading');expiry=setTimeout(hide,4000);
+if(document.readyState==='loading'){document.documentElement.classList.add('initial-loading');expiry=setTimeout(hide,4000);}else hide();
 window.addEventListener('pageshow',hide);
 window.addEventListener('pagehide',hide);
 document.addEventListener('DOMContentLoaded',hide,{once:true});
