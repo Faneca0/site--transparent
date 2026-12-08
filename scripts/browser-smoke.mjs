@@ -1,0 +1,48 @@
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import assert from 'node:assert/strict';
+const root=process.cwd();
+const config=JSON.parse(await readFile('vercel.json','utf8'));
+const server=createServer(async(req,res)=>{
+ try{
+  const path=new URL(req.url,'http://127.0.0.1').pathname;
+  const file=resolve(root,'.'+(path==='/'?'/index.html':path));if(!file.startsWith(root+sep)){res.writeHead(403);res.end();return;}
+  const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+  const data=await readFile(file);for(const h of config.headers[0].headers)res.setHeader(h.key,h.value);res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(data);
+ }catch{res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true});await mkdir('browser-results',{recursive:true});
+try{
+ for(const [name,viewport] of Object.entries({desktop:{width:1440,height:1000},mobile:{width:390,height:844}})){
+  const context=await browser.newContext({viewport,locale:'pt-PT',isMobile:name==='mobile',hasTouch:name==='mobile'});
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  let checkoutBody,analysisBody,analysisCalls=0;
+  await context.route('**/api/checkout',async route=>{checkoutBody=route.request().postDataJSON();await route.fulfill({json:{url:'https://checkout.stripe.com/c/pay/mock'}});});
+  await context.route('https://checkout.stripe.com/**',route=>route.fulfill({status:302,headers:{location:origin+'/analise_sucesso_1874387298.html?session_id=cs_test_1234567890123456789'}}));
+  await context.route('**/api/analisar',async route=>{analysisBody=route.request().postDataJSON();analysisCalls++;await route.fulfill({json:{report:{language:'pt',risk:'high',summary:'Rever o prazo de renovação.',documentType:'Contrato de teste',obligations:['Pagar a mensalidade.'],costs:[],deadlines:['12 meses'],findings:[{title:'Renovação',risk:'high',evidence:'renova automaticamente',evidenceVerified:true,explanation:'Texto inerte <img src="bad">',action:'Confirmar prazo.'}],questions:['Qual o prazo?'],limitations:['Exemplo de teste.'],conclusion:'Rever antes de assinar.'}}});});
+  await page.goto(origin);await page.locator('#ui-language').selectOption('pt');
+  await page.locator('h1').waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' has horizontal overflow');
+  await page.screenshot({path:'browser-results/'+name+'-landing.png',fullPage:true});
+  await page.locator('#ui-language').selectOption('en');assert.equal(await page.locator('h1').textContent(),"Know what you're signing.");
+  await page.locator('#ui-language').selectOption('pt');
+  await page.locator('#file-input').setInputFiles({name:'contrato.txt',mimeType:'text/plain',buffer:Buffer.from('Este contrato de serviços renova automaticamente por períodos de doze meses.')});
+  await page.waitForFunction(()=>document.querySelector('#contract-text').value.includes('renova automaticamente'));
+  await page.locator('#jurisdiction').selectOption('PT');await page.locator('#consent').check();
+  await page.locator('#checkout-button').click();
+  await page.locator('#report').waitFor({state:'visible',timeout:15000});
+  assert.equal(checkoutBody.jurisdiction,'PT');assert.equal(checkoutBody.documentHash.length,64);assert.ok(!('texto' in checkoutBody));
+  assert.ok(analysisBody.texto.includes('renova automaticamente'));assert.equal(analysisCalls,1);
+  assert.equal(await page.locator('img[src="bad"]').count(),0);
+  assert.ok(await page.getByText('Texto inerte <img src="bad">',{exact:true}).isVisible());
+  assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('transparent:v2:draft')).texto),undefined);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' report overflows');
+  await page.screenshot({path:'browser-results/'+name+'-report.png',fullPage:true});
+  if(name==='desktop'){const pdf=await page.pdf({path:'browser-results/report.pdf',format:'A4',printBackground:true});assert.equal(pdf.subarray(0,4).toString(),'%PDF');}
+  await page.reload();await page.locator('#report').waitFor({state:'visible'});assert.equal(analysisCalls,2);assert.equal(analysisBody.texto,undefined);
+  assert.deepEqual(errors,[]);await context.close();console.log(name+' browser journey passed');
+ }
+}finally{await browser.close();await new Promise(r=>server.close(r));}
