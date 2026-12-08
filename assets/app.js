@@ -45,5 +45,6 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending)ret
  }catch(e){const key=e.message;showError(copy.pt[key]?key:'checkoutError');pending=false;state();}
 });
 function restore(){try{const draft=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(draft?.texto&&draft?.proof&&!draft.sessionId){text.value=draft.primary??draft.texto;$('second-contract').value=draft.secondary||'';$('plan-select').value=draft.tier||'standard';$('category').value=draft.category||'auto';$('jurisdiction').value=draft.jurisdiction||'unknown';$('report-language').value=draft.language||'auto';status.textContent=t('restored');updateCount();}}catch{}}
+$('recover-form').addEventListener('submit',e=>{e.preventDefault();const error=$('recovery-error');error.hidden=true;try{const r=JSON.parse($('recovery-key').value);if(!/^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(r.sessionId)||!/^[a-f0-9]{64}$/.test(r.proof))throw Error();sessionStorage.setItem(SESSION_KEY,JSON.stringify({sessionId:r.sessionId,proof:r.proof,uiLanguage:lang}));location.assign('/analise_sucesso_1874387298.html');}catch{error.textContent=v3(lang,'badRecovery');error.hidden=false;}});
 setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});setLang(lang);restore();updateUpgrade(lang);state();
 window.addEventListener('pageshow',()=>{pending=false;state();});
