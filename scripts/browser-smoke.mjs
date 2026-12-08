@@ -19,8 +19,8 @@ try{
  for(const [name,viewport] of Object.entries({desktop:{width:1440,height:1000},mobile:{width:390,height:844}})){
   const context=await browser.newContext({viewport,locale:'pt-PT',isMobile:name==='mobile',hasTouch:name==='mobile'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  let checkoutBody,analysisBody,analysisCalls=0;
-  await context.route('**/api/checkout',async route=>{checkoutBody=route.request().postDataJSON();await route.fulfill({json:{url:'https://checkout.stripe.com/c/pay/mock'}});});
+  let checkoutBody,analysisBody,analysisCalls=0,checkoutCalls=0;
+  await context.route('**/api/checkout',async route=>{checkoutCalls++;checkoutBody=route.request().postDataJSON();await route.fulfill({json:{url:'https://checkout.stripe.com/c/pay/mock'}});});
   await context.route('https://checkout.stripe.com/**',route=>route.fulfill({status:302,headers:{location:origin+'/analise_sucesso_1874387298.html?session_id=cs_test_1234567890123456789'}}));
   await context.route('**/api/analisar',async route=>{analysisBody=route.request().postDataJSON();analysisCalls++;await route.fulfill({json:{report:{language:'pt',risk:'high',summary:'Rever o prazo de renovação.',documentType:'Contrato de teste',obligations:['Pagar a mensalidade.'],costs:[],deadlines:['12 meses'],findings:[{title:'Renovação',risk:'high',evidence:'renova automaticamente',evidenceVerified:true,explanation:'Texto inerte <img src="bad">',action:'Confirmar prazo.'}],questions:['Qual o prazo?'],limitations:['Exemplo de teste.'],conclusion:'Rever antes de assinar.'}}});});
   await page.goto(origin);await page.locator('#ui-language').selectOption('pt');
@@ -31,10 +31,14 @@ try{
   await page.locator('#ui-language').selectOption('pt');
   await page.locator('#file-input').setInputFiles({name:'contrato.txt',mimeType:'text/plain',buffer:Buffer.from('Este contrato de serviços renova automaticamente por períodos de doze meses.')});
   await page.waitForFunction(()=>document.querySelector('#contract-text').value.includes('renova automaticamente'));
+  await page.locator('#plan-select').selectOption('free');
+  await page.locator('#checkout-button').click();await page.locator('#free-result').waitFor({state:'visible'});assert.ok((await page.locator('#free-result').textContent()).includes('palavras'));assert.equal(checkoutCalls,0);assert.equal(analysisCalls,0);
+  await page.locator('#plan-select').selectOption('premium');assert.ok(await page.locator('#second-contract').isVisible());assert.match(await page.locator('#checkout-button').textContent(),/12,99/);
+  await page.locator('#plan-select').selectOption('standard');assert.ok(!await page.locator('#second-contract').isVisible());
   await page.locator('#jurisdiction').selectOption('PT');await page.locator('#consent').check();
   await page.locator('#checkout-button').click();
   await page.locator('#report').waitFor({state:'visible',timeout:15000});
-  assert.equal(checkoutBody.jurisdiction,'PT');assert.equal(checkoutBody.documentHash.length,64);assert.ok(!('texto' in checkoutBody));
+  assert.equal(checkoutBody.jurisdiction,'PT');assert.equal(checkoutBody.tier,'standard');assert.equal(checkoutBody.documentHash.length,64);assert.ok(!('texto' in checkoutBody));
   assert.ok(analysisBody.texto.includes('renova automaticamente'));assert.equal(analysisCalls,1);
   assert.equal(await page.locator('img[src="bad"]').count(),0);
   assert.ok(await page.getByText('Texto inerte <img src="bad">',{exact:true}).isVisible());
