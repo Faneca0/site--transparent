@@ -64,3 +64,6 @@ System light/dark blue themes apply across public, analysis, report and admin pa
 
 ## 5.1 Original brand and opening
 Original uploaded logo retained as a proportionate, cropped transparent PNG. The artwork is black in light mode and white in dark mode via CSS, not redrawn. Favicon/app icon uses the signature cropped from the same artwork. The first regular homepage visit in each browser tab session shows the full logo for 1500 ms while the site loads normally, dismissible with Escape; subsequent navigation retains the actual loading indicator without forced delay. No document is retained by this feature; session storage contains only a one-bit opening flag. Print and downloaded HTML reports include the original logo; exported logo is embedded locally.
+
+## 5.1.1 Vercel Marketplace Redis
+Use the existing Upstash integration's `KV_REST_API_URL` and `KV_REST_API_TOKEN` environment variables directly. No duplicate credentials are needed. A complete explicit `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` pair is also supported. Never use the read-only token, mix pairs or commit credentials. Keep `PAID_LAUNCH_APPROVED=false` pending actual sandbox tests, webhook and commercial readiness. No contracts or reports are stored in Redis.
