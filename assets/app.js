@@ -32,20 +32,28 @@ for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preven
 drop.addEventListener('drop',e=>extract(e.dataTransfer.files[0]));
 text.addEventListener('input',()=>{updateCount();clearError();$('consent').checked=false;});
 $('ui-language').addEventListener('change',e=>{setLang(e.target.value);state();});
-$('clear-draft').addEventListener('click',()=>{text.value='';$('second-contract').value='';text.dispatchEvent(new Event('input',{bubbles:true}));$('free-result').hidden=true;input.value='';status.textContent='';$('consent').checked=false;clearError();updateCount();try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto')}catch{}});
+$('clear-draft').addEventListener('click',()=>{try{if(sessionStorage.getItem(SESSION_KEY)&&!confirm(t('clear_checkout_warning')))return;}catch{}text.value='';$('second-contract').value='';text.dispatchEvent(new Event('input',{bubbles:true}));$('free-result').hidden=true;input.value='';status.textContent='';$('consent').checked=false;clearError();updateCount();try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto')}catch{}});
 async function digest(s){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
 function randomProof(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');}
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending)return;clearError();const tier=$('plan-select').value;if(tier==='free'){$('preflight').click();return;}if(paidAvailable!==true)return;if(!preAnalyse(text.value).readable){showError('shortError');return;}const category=$('category').value,second=tier==='premium'?$('second-contract').value:'';if(second.trim()&&!preAnalyse(second).readable){showError('shortError');return;}const value=combineDocuments(text.value,second);if(text.value.trim().length<40){showError('shortError');return;}if(value.length>100000){showError('lengthError');return;}if(!$('consent').checked)return;
  pending=true;state();
  try{
   if(!window.isSecureContext||!crypto.subtle)throw Error('storageError');
-  const proof=randomProof(),documentHash=await digest(value),proofHash=await digest(proof),jurisdiction=$('jurisdiction').value,language=$('report-language').value;
-  const draft={proof,texto:value,tier,category,jurisdiction,language,uiLanguage:lang,createdAt:Date.now()};
+  const documentHash=await digest(value),jurisdiction=$('jurisdiction').value,language=$('report-language').value;
+  let previous;try{previous=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');}catch{}
+  const same=previous?.proof&&previous.texto===value&&previous.tier===tier&&previous.category===category&&previous.jurisdiction===jurisdiction&&previous.language===language;
+  if(previous?.proof&&!same)throw Error('checkout_existing');
+  const proof=same?previous.proof:randomProof(),proofHash=await digest(proof);
+  const draft={proof,texto:value,tier,category,jurisdiction,language,uiLanguage:lang,createdAt:same?previous.createdAt:Date.now(),...(same&&previous.sessionId?{sessionId:previous.sessionId}:{})};
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(draft));}catch{throw Error('storageError');}
-  const {url}=await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category});if(typeof url!=='string'||!url.startsWith('https://checkout.stripe.com/'))throw Error('checkoutError');location.assign(url);
- }catch(e){const key=e.message;showError(copy.pt[key]?key:'checkoutError');pending=false;state();}
+  const result=await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category,...(draft.sessionId?{resumeSession:draft.sessionId}:{})});
+  if(typeof result.sessionId!=='string'||!/^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(result.sessionId))throw Error('checkoutError');
+  try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({...draft,sessionId:result.sessionId}));}catch{throw Error('storageError');}
+  if(result.resume===true){location.assign('/analise_sucesso_1874387298.html?session_id='+encodeURIComponent(result.sessionId));return;}
+  if(typeof result.url!=='string'||!result.url.startsWith('https://checkout.stripe.com/'))throw Error('checkoutError');location.assign(result.url);
+ }catch(e){const key=e.message;if(key==='checkout_expired'){try{sessionStorage.removeItem(SESSION_KEY)}catch{}}showError(copy.pt[key]?key:'checkoutError');pending=false;state();}
 });
-function restore(){try{const draft=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(draft?.texto&&draft?.proof&&!draft.sessionId&&Date.now()-draft.createdAt<3600000){let docs;try{docs=draft.tier==='premium'?JSON.parse(draft.texto):null}catch{}text.value=docs?.documentA??draft.texto;$('second-contract').value=docs?.documentB||'';$('plan-select').value=draft.tier||'standard';$('category').value=draft.category||'auto';$('jurisdiction').value=draft.jurisdiction||'unknown';$('report-language').value=draft.language||'auto';status.textContent=t('restored');updateCount();return true;}else if(draft&&!draft.sessionId)sessionStorage.removeItem(SESSION_KEY);}catch{}}
+function restore(){try{const draft=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(draft?.texto&&draft?.proof&&Date.now()-draft.createdAt<7*86400000){let docs;try{docs=draft.tier==='premium'?JSON.parse(draft.texto):null}catch{}text.value=docs?.documentA??draft.texto;$('second-contract').value=docs?.documentB||'';$('plan-select').value=draft.tier||'standard';$('category').value=draft.category||'auto';$('jurisdiction').value=draft.jurisdiction||'unknown';$('report-language').value=draft.language||'auto';status.textContent=t('restored');updateCount();return true;}else if(draft)sessionStorage.removeItem(SESSION_KEY);}catch{}}
 
 setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});setLang(lang);try{localStorage.removeItem('contrato_texto')}catch{}const restoredDraft=restore();const selectedPlan=new URLSearchParams(location.search).get('plano');if(!restoredDraft&&['free','standard','premium'].includes(selectedPlan))$('plan-select').value=selectedPlan;const categoryParam=new URLSearchParams(location.search).get('tipo');if(categoryParam&&[...$('category').options].some(o=>o.value===categoryParam))$('category').value=categoryParam;updateUpgrade(lang);state();
 window.addEventListener('pageshow',()=>{pending=false;state();});

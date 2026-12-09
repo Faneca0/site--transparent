@@ -21,7 +21,7 @@ function fixture(t,session=paid){
  const json=x=>new Response(JSON.stringify(x),{status:200});
  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
  if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'))return json(session);
- if(url==='https://api.stripe.com/v1/checkout/sessions'){params=opts.body;return json({url:'https://checkout.stripe.com/c/pay/mock'});}
+ if(url==='https://api.stripe.com/v1/checkout/sessions'){params=opts.body;return json({id,url:'https://checkout.stripe.com/c/pay/mock'});}
  if(url==='https://redis.example'){const [cmd,...a]=JSON.parse(opts.body);if(cmd==='GET')return json({result:a[0].includes(':report:')?cache:used||null});if(cmd==='EVAL'){if(a[2].includes(':checkout:'))return json({result:1});if(used>=Number(a[3]))return json({result:-1});return json({result:++used});}}
  if(url==='https://api.openai.com/v1/chat/completions'){ai++;return json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({answer:'Check renewal.',evidence:'renova automaticamente'})}}]});}
  throw Error('unexpected url');

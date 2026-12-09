@@ -16,7 +16,7 @@ function fixture(t,overrides={}){
  const cache=new Map();let ai=0,checkoutParams;
  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
   if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'))return json({...session,...overrides});
-  if(url==='https://api.stripe.com/v1/checkout/sessions'){checkoutParams=opts.body;return json({url:'https://checkout.stripe.com/c/pay/test'});}
+  if(url==='https://api.stripe.com/v1/checkout/sessions'){checkoutParams=opts.body;return json({id,url:'https://checkout.stripe.com/c/pay/test'});}
   if(url==='https://redis.example'){const [cmd,...a]=JSON.parse(opts.body);let result;
    if(cmd==='GET')result=cache.get(a[0])??null;
    else if(cmd==='SET'){if(cache.has(a[0]))result=null;else{cache.set(a[0],a[1]);result='OK';}}

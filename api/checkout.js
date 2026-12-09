@@ -1,6 +1,16 @@
-import {post,assertConfigured,requireInput,validHex,jurisdictions,languages,checkoutLimit,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
+import {post,assertConfigured,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
 export default async function handler(req,res){try{
- const b=post(req,res);assertConfigured();if(process.env.PAID_LAUNCH_APPROVED!=='true')throw new HttpError(503,'configuration_missing');requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl();await checkoutLimit(req);
+ const b=post(req,res);assertConfigured();requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl();await checkoutLimit(req);
+ if(b.resumeSession!==undefined){
+  requireInput(validSession(b.resumeSession),'invalid_session');
+  const previous=await stripe('checkout/sessions/'+encodeURIComponent(b.resumeSession)),m=previous.metadata;
+  if(previous.id!==b.resumeSession||previous.mode!=='payment'||previous.currency!==CURRENCY||previous.amount_total!==plan.price||m?.version!=='2'||m?.tier!==tier||m?.category!==category||m?.jurisdiction!==b.jurisdiction||m?.language!==b.language||!equal(m?.proof_hash,b.proofHash)||!equal(m?.document_hash,b.documentHash))throw new HttpError(403,'invalid_payment');
+  if(previous.status==='complete')return res.status(200).json({sessionId:previous.id,resume:true});
+  if(previous.status==='expired')throw new HttpError(410,'checkout_expired');
+  if(previous.status==='open'&&typeof previous.url==='string'&&previous.url.startsWith('https://checkout.stripe.com/'))return res.status(200).json({sessionId:previous.id,url:previous.url});
+  throw new HttpError(409,'payment_pending');
+ }
+ if(process.env.PAID_LAUNCH_APPROVED!=='true')throw new HttpError(503,'configuration_missing');
  const locale=b.language==='pt'?'pt-PT':b.language;
  const productNames={pt:['Transparent.bond — Análise Completa','Transparent.bond — Análise Premium'],en:['Transparent.bond — Complete analysis','Transparent.bond — Premium analysis'],es:['Transparent.bond — Análisis completo','Transparent.bond — Análisis Premium']};
  const names=productNames[b.language]||productNames.en;
@@ -12,5 +22,6 @@ export default async function handler(req,res){try{
  locale
  },'tr-v2-'+b.proofHash);
  if(typeof session.url!=='string'||!session.url.startsWith('https://checkout.stripe.com/'))throw new HttpError(502,'payment_service_unavailable');
- return res.status(200).json({url:session.url});
+ if(!validSession(session.id))throw new HttpError(502,'payment_service_unavailable');
+ return res.status(200).json({url:session.url,sessionId:session.id});
  }catch(e){return respondError(res,e);}}
