@@ -1,3 +1,4 @@
+import {metricsSummary} from '../lib/metrics.js';
 import {adminDigest,verifyAdminToken} from '../lib/admin-auth.js';
 import {commercialReadiness} from '../lib/merchant.js';
 import {post,stripe,redis,respondError,HttpError,stripeMode} from '../lib/server.js';
@@ -6,6 +7,7 @@ export default async function handler(req,res){try{
  if(!digest)throw new HttpError(503,'admin_not_configured');
  if(!verifyAdminToken(body.token,digest))throw new HttpError(403,'invalid_admin');
  const mode=stripeMode();if(mode==='unknown'||(process.env.VERCEL_ENV==='production'&&mode!=='live')||(process.env.VERCEL_ENV==='preview'&&mode!=='test'))throw new HttpError(503,'configuration_missing');
+ if(body.metrics===true)return res.status(200).json(await metricsSummary());
  if(body.diagnostics===true){let account=false,redisOk=false,openai=false,webhook=false;await Promise.all([
  (async()=>{try{const a=await stripe('account');account=a.charges_enabled===true&&a.payouts_enabled===true&&a.details_submitted===true;}catch{}})(),
  (async()=>{try{const r=await redis('PING');redisOk=r==='PONG';}catch{}})(),
