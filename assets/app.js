@@ -45,6 +45,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending)ret
   let previous;try{previous=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');}catch{}
   const same=previous?.proof&&previous.texto===value&&previous.tier===tier&&previous.category===category&&previous.jurisdiction===jurisdiction&&previous.language===language;
   if(previous?.proof&&!same)throw Error('checkout_existing');
+  if(same&&!previous.sessionId&&Date.now()-previous.createdAt>=23*3600000)throw Error('checkout_review_required');
   const proof=same?previous.proof:randomProof(),proofHash=await digest(proof);
   const draft={proof,texto:value,tier,category,jurisdiction,language,uiLanguage:lang,createdAt:same?previous.createdAt:Date.now(),...(same&&previous.sessionId?{sessionId:previous.sessionId}:{})};
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(draft));}catch{throw Error('storageError');}

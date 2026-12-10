@@ -1,16 +1,26 @@
-import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,reserveCheckoutCapacity,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
+import {checkoutFingerprint,journalKey,readRecord,beginCheckout,recordCheckout} from '../lib/checkout-journal.js';
+import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,reserveCheckoutCapacity,redis,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
 export default async function handler(req,res){try{
- const b=post(req,res);assertConfigured();assertPaymentMode();requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl();if(b.resumeSession===undefined&&!checkoutEnabled())throw new HttpError(503,'configuration_missing');await checkoutLimit(req);
- if(b.resumeSession!==undefined){
-  requireInput(validSession(b.resumeSession),'invalid_session');
-  const previous=await stripe('checkout/sessions/'+encodeURIComponent(b.resumeSession)),m=previous.metadata;
-  if(previous.id!==b.resumeSession||previous.mode!=='payment'||previous.currency!==CURRENCY||previous.amount_total!==plan.price||m?.version!=='2'||m?.tier!==tier||m?.category!==category||m?.jurisdiction!==b.jurisdiction||m?.language!==b.language||!equal(m?.proof_hash,b.proofHash)||!equal(m?.document_hash,b.documentHash))throw new HttpError(403,'invalid_payment');
+ const b=post(req,res);assertConfigured();assertPaymentMode();requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl(),deployed=['preview','production'].includes(process.env.VERCEL_ENV);
+ await checkoutLimit(req);
+ const fingerprint=checkoutFingerprint(b,tier,category),key=journalKey(b.proofHash);
+ let resume=b.resumeSession,record;
+ if(deployed&&resume===undefined){record=readRecord(await redis('GET',key),fingerprint);resume=record?.sessionId;}
+ if(resume===undefined&&!checkoutEnabled())throw new HttpError(503,'configuration_missing');
+ async function restore(id){
+  requireInput(validSession(id),'invalid_session');
+  if(deployed&&id.startsWith('cs_live_')!==(process.env.VERCEL_ENV==='production'))throw new HttpError(403,'invalid_payment');
+  const previous=await stripe('checkout/sessions/'+encodeURIComponent(id)),m=previous.metadata;
+  if(previous.id!==id||previous.mode!=='payment'||previous.currency!==CURRENCY||previous.amount_total!==plan.price||m?.version!=='2'||m?.tier!==tier||m?.category!==category||m?.jurisdiction!==b.jurisdiction||m?.language!==b.language||!equal(m?.proof_hash,b.proofHash)||!equal(m?.document_hash,b.documentHash))throw new HttpError(403,'invalid_payment');
   if(previous.status==='complete')return res.status(200).json({sessionId:previous.id,resume:true});
   if(previous.status==='expired')throw new HttpError(410,'checkout_expired');
   if(previous.status==='open'&&typeof previous.url==='string'&&previous.url.startsWith('https://checkout.stripe.com/'))return res.status(200).json({sessionId:previous.id,url:previous.url});
   throw new HttpError(409,'payment_pending');
  }
+ if(resume!==undefined)return await restore(resume);
  requireInput(b.startNow===true,'start_consent_required');
+ // Mark before contacting Stripe; the same proof is reused after lost responses.
+ if(deployed){record=await beginCheckout(key,fingerprint);if(record.sessionId)return await restore(record.sessionId);}
  await reserveCheckoutCapacity();
  const locale=b.language;
  const productNames={pt:['Transparent.bond — Análise Completa','Transparent.bond — Análise Premium'],en:['Transparent.bond — Complete analysis','Transparent.bond — Premium analysis'],es:['Transparent.bond — Análisis completo','Transparent.bond — Análisis Premium']};
@@ -24,5 +34,6 @@ export default async function handler(req,res){try{
  },'tr-v2-'+b.proofHash);
  if(typeof session.url!=='string'||!session.url.startsWith('https://checkout.stripe.com/'))throw new HttpError(502,'payment_service_unavailable');
  if(!validSession(session.id)||(process.env.VERCEL_ENV==='preview'&&!session.id.startsWith('cs_test_'))||(process.env.VERCEL_ENV==='production'&&!session.id.startsWith('cs_live_')))throw new HttpError(502,'payment_service_unavailable');
+ if(deployed)await recordCheckout(key,fingerprint,record.pending,session.id);
  return res.status(200).json({url:session.url,sessionId:session.id});
  }catch(e){return respondError(res,e);}}
