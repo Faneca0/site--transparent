@@ -96,3 +96,5 @@ Checkout creation records a non-content fingerprint, hashed proof, technical pen
 
 ## 5.2.8 Sandbox fulfillment audit
 Protected preview diagnostics count valid paid test Checkout Sessions and actual report issuance/acknowledgment markers over the preceding seven days (up to 100 sessions). They are read-only and omit identifiers, contract text and customer information. This distinguishes real sandbox delivery from mocked browser journeys; it never creates or pays a session. Pending checkout drafts can recover their saved journal even when ordering is paused. The sample-document and clear controls are exercised in mobile and desktop smoke tests. Commercial activation remains paused.
+
+The private admin dashboard supports a SHA-256 digest of a cryptographically random 48-byte owner key via TRANSPARENT_ADMIN_TOKEN_HASH. The raw key is not stored in Vercel or GitHub. Authentication is constant-time; invalid configuration fails closed. Keep the original key in a password manager and rotate the digest if lost or shared.

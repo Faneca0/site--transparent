@@ -1,9 +1,10 @@
+import {adminDigest,verifyAdminToken} from '../lib/admin-auth.js';
 import {commercialReadiness} from '../lib/merchant.js';
-import {post,sha,equal,stripe,redis,respondError,HttpError,stripeMode} from '../lib/server.js';
+import {post,stripe,redis,respondError,HttpError,stripeMode} from '../lib/server.js';
 export default async function handler(req,res){try{
- const body=post(req,res);const secret=process.env.TRANSPARENT_ADMIN_TOKEN;
- if(!secret||secret.length<32)throw new HttpError(503,'admin_not_configured');
- if(typeof body.token!=='string'||body.token.length>512||!equal(sha(body.token),sha(secret)))throw new HttpError(403,'invalid_admin');
+ const body=post(req,res);const digest=adminDigest();
+ if(!digest)throw new HttpError(503,'admin_not_configured');
+ if(!verifyAdminToken(body.token,digest))throw new HttpError(403,'invalid_admin');
  const mode=stripeMode();if(mode==='unknown'||(process.env.VERCEL_ENV==='production'&&mode!=='live')||(process.env.VERCEL_ENV==='preview'&&mode!=='test'))throw new HttpError(503,'configuration_missing');
  if(body.diagnostics===true){let account=false,redisOk=false,openai=false,webhook=false;await Promise.all([
  (async()=>{try{const a=await stripe('account');account=a.charges_enabled===true&&a.payouts_enabled===true&&a.details_submitted===true;}catch{}})(),

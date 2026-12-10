@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {adminDigest,verifyAdminToken} from '../lib/admin-auth.js';
+const key='a'.repeat(48),digest=createHash('sha256').update(key).digest('hex');
+test('admin supports a one-way digest instead of storing the access key',()=>{assert.equal(adminDigest({TRANSPARENT_ADMIN_TOKEN_HASH:digest}),digest);assert.equal(verifyAdminToken(key,digest),true);assert.equal(verifyAdminToken(digest,digest),false);assert.equal(verifyAdminToken('b'.repeat(48),digest),false);assert.equal(verifyAdminToken(null,digest),false);assert.equal(verifyAdminToken('x'.repeat(513),digest),false);});
+test('admin fails closed on invalid configured hash and preserves legacy compatibility',()=>{assert.equal(adminDigest({}),null);assert.equal(adminDigest({TRANSPARENT_ADMIN_TOKEN_HASH:'invalid',TRANSPARENT_ADMIN_TOKEN:key}),null);assert.equal(adminDigest({TRANSPARENT_ADMIN_TOKEN:key}),digest);});
