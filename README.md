@@ -93,3 +93,6 @@ Owner-approved public merchant data (name, tax identification, business address,
 
 ## 5.2.7 Payment reliability
 Checkout creation records a non-content fingerprint, hashed proof, technical pending timestamp and session identifier in an expiring test/live-separated journal. Known sessions are recovered even if ordering is paused. Unknown results can only retry with the same Stripe idempotency key within 23 hours; after that, block new charges pending review. Browser drafts with unknown outcomes older than 23 hours are also blocked. No documents, report contents or customer records are stored in the journal. Production commercial readiness checks remain intact; no tax or invoicing service is added.
+
+## 5.2.8 Sandbox fulfillment audit
+Protected preview diagnostics count valid paid test Checkout Sessions and actual report issuance/acknowledgment markers over the preceding seven days (up to 100 sessions). They are read-only and omit identifiers, contract text and customer information. This distinguishes real sandbox delivery from mocked browser journeys; it never creates or pays a session. Pending checkout drafts can recover their saved journal even when ordering is paused. The sample-document and clear controls are exercised in mobile and desktop smoke tests. Commercial activation remains paused.
