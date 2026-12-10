@@ -45,11 +45,11 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending)ret
   let previous;try{previous=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');}catch{}
   const same=previous?.proof&&previous.texto===value&&previous.tier===tier&&previous.category===category&&previous.jurisdiction===jurisdiction&&previous.language===language;
   if(previous?.proof&&!same)throw Error('checkout_existing');
-  if(same&&!previous.sessionId&&Date.now()-previous.createdAt>=23*3600000)throw Error('checkout_review_required');
+  const retryOnly=!!(same&&!previous.sessionId&&Date.now()-previous.createdAt>=23*3600000);
   const proof=same?previous.proof:randomProof(),proofHash=await digest(proof);
   const draft={proof,texto:value,tier,category,jurisdiction,language,uiLanguage:lang,createdAt:same?previous.createdAt:Date.now(),...(same&&previous.sessionId?{sessionId:previous.sessionId}:{})};
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(draft));}catch{throw Error('storageError');}
-  const result=await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category,startNow:true,...(draft.sessionId?{resumeSession:draft.sessionId}:{})});
+  const result=await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category,startNow:true,...(retryOnly?{retryOnly:true}:{}),...(draft.sessionId?{resumeSession:draft.sessionId}:{})});
   if(typeof result.sessionId!=='string'||!/^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(result.sessionId))throw Error('checkoutError');
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({...draft,sessionId:result.sessionId}));}catch{throw Error('storageError');}
   if(result.resume===true){location.assign('/analise_sucesso_1874387298.html?session_id='+encodeURIComponent(result.sessionId));return;}

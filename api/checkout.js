@@ -6,6 +6,7 @@ export default async function handler(req,res){try{
  const fingerprint=checkoutFingerprint(b,tier,category),key=journalKey(b.proofHash);
  let resume=b.resumeSession,record;
  if(deployed&&resume===undefined){record=readRecord(await redis('GET',key),fingerprint);resume=record?.sessionId;}
+ if(resume===undefined&&b.retryOnly===true)throw new HttpError(409,'checkout_review_required');
  if(resume===undefined&&!checkoutEnabled())throw new HttpError(503,'configuration_missing');
  async function restore(id){
   requireInput(validSession(id),'invalid_session');
