@@ -10,7 +10,7 @@ export default async function handler(req,res){try{
   if(previous.status==='open'&&typeof previous.url==='string'&&previous.url.startsWith('https://checkout.stripe.com/'))return res.status(200).json({sessionId:previous.id,url:previous.url});
   throw new HttpError(409,'payment_pending');
  }
- const locale=b.language==='pt'?'pt-PT':b.language;
+ const locale=b.language;
  const productNames={pt:['Transparent.bond — Análise Completa','Transparent.bond — Análise Premium'],en:['Transparent.bond — Complete analysis','Transparent.bond — Premium analysis'],es:['Transparent.bond — Análisis completo','Transparent.bond — Análisis Premium']};
  const names=productNames[b.language]||productNames.en;
  const brand=process.env.STRIPE_BRANDED_CHECKOUT==='true'?{'branding_settings[display_name]':'Transparent.bond','branding_settings[background_color]':'#edf5ff','branding_settings[button_color]':'#0758d5','branding_settings[border_style]':'pill','branding_settings[font_family]':'default','branding_settings[logo][type]':'url','branding_settings[logo][url]':'https://transparent.bond/assets/logo-v51.png','adaptive_pricing[enabled]':'false',integration_identifier:'transparent-qvmdkzrp'}:{};
