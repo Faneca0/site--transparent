@@ -14,7 +14,7 @@ export default async function handler(req,res){try{
   requireInput(validSession(id),'invalid_session');
   if(deployed&&id.startsWith('cs_live_')!==(process.env.VERCEL_ENV==='production'))throw new HttpError(403,'invalid_payment');
   const previous=await stripe('checkout/sessions/'+encodeURIComponent(id)),m=previous.metadata;
-  if(previous.id!==id||previous.mode!=='payment'||previous.currency!==CURRENCY||previous.amount_total!==paymentAmount(plan,m)||(m?.promotion_code||'')!==promotionCode||(promotionCode&&b.expectedPrice!==previous.amount_total)||m?.version!=='2'||m?.tier!==tier||m?.category!==category||m?.jurisdiction!==b.jurisdiction||m?.language!==b.language||!equal(m?.proof_hash,b.proofHash)||!equal(m?.document_hash,b.documentHash))throw new HttpError(403,'invalid_payment');
+  if(previous.id!==id||previous.mode!=='payment'||previous.currency!==CURRENCY||previou!Number.isInteger(s.amount_total)||s.amount_total!==paymentAmount(plan,m)||(m?.promotion_code||'')!==promotionCode||(promotionCode&&b.expectedPrice!==previous.amount_total)||m?.version!=='2'||m?.tier!==tier||m?.category!==category||m?.jurisdiction!==b.jurisdiction||m?.language!==b.language||!equal(m?.proof_hash,b.proofHash)||!equal(m?.document_hash,b.documentHash))throw new HttpError(403,'invalid_payment');
   if(previous.status==='complete')return res.status(200).json({sessionId:previous.id,resume:true});
   if(previous.status==='expired')throw new HttpError(410,'checkout_expired');
   if(previous.status==='open'&&typeof previous.url==='string'&&previous.url.startsWith('https://checkout.stripe.com/'))return res.status(200).json({sessionId:previous.id,url:previous.url});

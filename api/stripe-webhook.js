@@ -22,7 +22,7 @@ async function rawBody(req){
 export function eventState(event,live){
  if(!event||event.livemode!==live||!types.has(event.type))return null;
  const s=event.data?.object,m=s?.metadata,plan=planFor(m?.tier);
- if(!s||s.object!=='checkout.session'||!validSession(s.id)||s.id.startsWith('cs_live_')!==live||s.mode!=='payment'||m?.version!=='2'||!plan||s.currency!==CURRENCY||s.amount_total!==paymentAmount(plan,m)||!validHex(m.proof_hash)||!validHex(m.document_hash))return null;
+ if(!s||s.object!=='checkout.session'||!validSession(s.id)||s.id.startsWith('cs_live_')!==live||s.mode!=='payment'||m?.version!=='2'||!plan||s.currency!==CURRENCY||!Number.isInteger(s.amount_total)||s.amount_total!==paymentAmount(plan,m)||!validHex(m.proof_hash)||!validHex(m.document_hash))return null;
  if((event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded')&&s.status==='complete'&&s.payment_status==='paid')return {id:s.id,state:'paid'};
  if(event.type==='checkout.session.async_payment_failed')return {id:s.id,state:'failed'};
  if(event.type==='checkout.session.expired')return {id:s.id,state:'expired'};
