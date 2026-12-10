@@ -1,5 +1,6 @@
 export const copy={
 en:{
+promotion_invalid:"Invalid, expired or unapplied code. Confirm the discount before continuing.",
 checkout_review_required:"The previous session could not be confirmed. Do not start another payment: check your receipt or contact support.",
 start_consent_required:"Confirm the request for immediate analysis before paying.",
 unreadablePage:"A page or image could not be read reliably. Upload a clearer document before paying.",payment_reversed:"This payment was refunded or disputed. Resolve this before paying again.",
@@ -8,6 +9,7 @@ reading:"Extracting text…",ocr:"Recognising scanned text…",ready:"Document r
 reportHeading:"Contract analysis",reportWorking:"Checking payment and preparing your report",reportWorkingDesc:"The document is analysed only after payment confirmation.",reportError:"Unable to open the report",retry:"Try again",home:"Back to Transparent",print:"Print / Save PDF",finish:"End and clear session",finishConfirm:"Clear the browser key and document? Save your report first. You will no longer be able to recover it in this session.",overall:"Overall risk",qualitative:"Qualitative assessment, not a probability or legal guarantee.",low:"Low",medium:"Medium",high:"High",critical:"Critical",indeterminate:"Indeterminate",summary:"Summary",findings:"Findings",evidence:"Excerpt verified in the supplied text",noEvidence:"No matching excerpt verified — confirm in the original document.",action:"Suggested action",obligations:"Obligations",costs:"Costs and charges",deadlines:"Deadlines",questions:"Questions to ask",limitations:"Limitations",conclusion:"Conclusion",notFound:"No items identified in the supplied text.",reportDisclaimer:"Automated informational analysis. It may contain errors and is not legal advice. Check the original document and consult a qualified professional when needed. Save a copy before closing this session."
 },
 es:{
+promotion_invalid:"Código no válido, caducado o sin aplicar. Confirme el descuento antes de continuar.",
 checkout_review_required:"No se pudo confirmar la sesión anterior. No inicie otro pago: consulte el comprobante o contacte con asistencia.",
 start_consent_required:"Confirme la solicitud de inicio inmediato del análisis antes de pagar.",
 unreadablePage:"No se pudo leer una página o imagen con fiabilidad. Cargue un documento más claro antes de pagar.",payment_reversed:"Este pago se reembolsó o impugnó. No vuelva a pagar antes de aclararlo.",
@@ -16,6 +18,7 @@ reading:"Extrayendo texto…",ocr:"Reconociendo texto escaneado…",ready:"Docum
 reportHeading:"Análisis contractual",reportWorking:"Verificando el pago y preparando el informe",reportWorkingDesc:"El documento se analiza solo tras confirmar el pago.",reportError:"No se pudo abrir el informe",retry:"Reintentar",home:"Volver a Transparent",print:"Imprimir / Guardar PDF",finish:"Finalizar y borrar sesión",finishConfirm:"¿Borrar la clave y el documento? Guarde el informe primero. No podrá recuperarlo en esta sesión.",overall:"Riesgo general",qualitative:"Evaluación cualitativa, no una probabilidad ni garantía jurídica.",low:"Bajo",medium:"Medio",high:"Alto",critical:"Crítico",indeterminate:"Indeterminado",summary:"Resumen",findings:"Hallazgos",evidence:"Extracto verificado en el texto",noEvidence:"Sin extracto coincidente verificado: compruebe el documento original.",action:"Acción sugerida",obligations:"Obligaciones",costs:"Costes y cargos",deadlines:"Plazos",questions:"Preguntas para plantear",limitations:"Limitaciones",conclusion:"Conclusión",notFound:"No se identificaron elementos en el texto.",reportDisclaimer:"Análisis informativo automatizado. Puede contener errores y no constituye asesoramiento jurídico. Compruebe el documento original y consulte a un profesional cuando proceda. Guarde una copia antes de cerrar esta sesión."
 },
 pt:{
+promotion_invalid:"Código inválido, expirado ou ainda não aplicado. Confirme o desconto antes de continuar.",
 checkout_review_required:"Não foi possível confirmar a sessão anterior. Não inicie outro pagamento: consulte o comprovativo ou o apoio ao cliente.",
 start_consent_required:"Confirme o pedido de início imediato da análise antes de pagar.",
 unreadablePage:"Não foi possível ler uma página ou imagem com segurança. Carregue um documento mais nítido antes de pagar.",payment_reversed:"Este pagamento foi reembolsado ou contestado. Não efetue outro pagamento antes de esclarecer a situação.",

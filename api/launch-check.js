@@ -1,3 +1,4 @@
+import {paymentAmount} from '../lib/promotions.js';
 import {randomBytes} from 'node:crypto';
 import {setup,redis,stripe,stripeMode,verifyCharge,validSession,planFor,validHex} from '../lib/server.js';
 // Only available in the specifically authorized, access-protected preview branch.
@@ -18,7 +19,7 @@ export default async function handler(req,res){
    const params=new URLSearchParams({limit:'100','created[gte]':String(Math.floor(Date.now()/1000)-7*86400),'expand[]':'data.payment_intent.latest_charge'});
    const page=await stripe('checkout/sessions?'+params);if(!Array.isArray(page.data))throw Error();
    journey.complete=page.has_more!==true;
-   for(const s of page.data){const m=s.metadata,tier=m?.tier,p=planFor(tier);if(s.livemode!==false||!validSession(s.id)||!s.id.startsWith('cs_test_')||s.mode!=='payment'||m?.version!=='2'||!p||s.amount_total!==p.price||s.currency!=='eur'||!validHex(m.proof_hash)||!validHex(m.document_hash))continue;journey.checked++;if(s.status!=='complete'||s.payment_status!=='paid')continue;try{verifyCharge(s);}catch{continue;}journey[tier].paid++;const state=await redis('GET','tr:v4:report:'+s.id);if(state==='done')journey[tier].delivered++;else if(typeof state==='string'&&state.startsWith('issued:'))journey[tier].issued++;}
+   for(const s of page.data){const m=s.metadata,tier=m?.tier,p=planFor(tier);if(s.livemode!==false||!validSession(s.id)||!s.id.startsWith('cs_test_')||s.mode!=='payment'||m?.version!=='2'||!p||s.amount_total!==paymentAmount(p,m)||s.currency!=='eur'||!validHex(m.proof_hash)||!validHex(m.document_hash))continue;journey.checked++;if(s.status!=='complete'||s.payment_status!=='paid')continue;try{verifyCharge(s);}catch{continue;}journey[tier].paid++;const state=await redis('GET','tr:v4:report:'+s.id);if(state==='done')journey[tier].delivered++;else if(typeof state==='string'&&state.startsWith('issued:'))journey[tier].issued++;}
   }catch{journey.complete=false;}
   result.journey=journey;
  }

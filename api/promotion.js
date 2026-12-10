@@ -1,0 +1,2 @@
+import {post,checkoutEnabled,planFor,requireInput,respondError,HttpError} from '../lib/server.js';import {promotionQuote} from '../lib/promotions.js';
+export default function handler(req,res){try{const b=post(req,res);if(!checkoutEnabled())throw new HttpError(503,'configuration_missing');requireInput(typeof b.code==='string'&&b.code.length<=24&&!!planFor(b.tier));const quote=promotionQuote(planFor(b.tier),b.code);if(!quote||!quote.code)throw new HttpError(400,'promotion_invalid');return res.status(200).json(quote);}catch(e){return respondError(res,e);}}
