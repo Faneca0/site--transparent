@@ -13,5 +13,13 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "id": "/",
+  "lang": "pt-PT",
+  "description": "Compreenda o seu contrato antes de decidir.",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
   ]
 }

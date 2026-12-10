@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /admin.html
 Disallow: /analise_sucesso_1874387298.html
+Sitemap: https://transparent.bond/sitemap.xml

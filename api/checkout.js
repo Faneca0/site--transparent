@@ -1,4 +1,4 @@
-import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
+import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,reserveCheckoutCapacity,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
 export default async function handler(req,res){try{
  const b=post(req,res);assertConfigured();assertPaymentMode();requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl();if(b.resumeSession===undefined&&!checkoutEnabled())throw new HttpError(503,'configuration_missing');await checkoutLimit(req);
  if(b.resumeSession!==undefined){
@@ -10,6 +10,7 @@ export default async function handler(req,res){try{
   if(previous.status==='open'&&typeof previous.url==='string'&&previous.url.startsWith('https://checkout.stripe.com/'))return res.status(200).json({sessionId:previous.id,url:previous.url});
   throw new HttpError(409,'payment_pending');
  }
+ await reserveCheckoutCapacity();
  const locale=b.language;
  const productNames={pt:['Transparent.bond — Análise Completa','Transparent.bond — Análise Premium'],en:['Transparent.bond — Complete analysis','Transparent.bond — Premium analysis'],es:['Transparent.bond — Análisis completo','Transparent.bond — Análisis Premium']};
  const names=productNames[b.language]||productNames.en;
