@@ -10,6 +10,7 @@ export default async function handler(req,res){try{
   if(previous.status==='open'&&typeof previous.url==='string'&&previous.url.startsWith('https://checkout.stripe.com/'))return res.status(200).json({sessionId:previous.id,url:previous.url});
   throw new HttpError(409,'payment_pending');
  }
+ requireInput(b.startNow===true,'start_consent_required');
  await reserveCheckoutCapacity();
  const locale=b.language;
  const productNames={pt:['Transparent.bond — Análise Completa','Transparent.bond — Análise Premium'],en:['Transparent.bond — Complete analysis','Transparent.bond — Premium analysis'],es:['Transparent.bond — Análisis completo','Transparent.bond — Análisis Premium']};
@@ -18,7 +19,7 @@ export default async function handler(req,res){try{
  const session=await stripe('checkout/sessions',{...brand,
  mode:'payment','line_items[0][price_data][currency]':CURRENCY,'line_items[0][price_data][unit_amount]':String(plan.price),'line_items[0][price_data][product_data][name]':names[tier==='premium'?1:0],'line_items[0][quantity]':'1',
  success_url:origin+'/analise_sucesso_1874387298.html?session_id={CHECKOUT_SESSION_ID}',cancel_url:origin+'/analisar.html?cancelado=1',
- 'metadata[version]':'2','metadata[tier]':tier,'metadata[category]':category,'metadata[proof_hash]':b.proofHash,'metadata[document_hash]':b.documentHash,'metadata[jurisdiction]':b.jurisdiction,'metadata[language]':b.language,
+ 'metadata[version]':'2','metadata[start_now]':'true','metadata[terms_version]':'2026-12-10','metadata[tier]':tier,'metadata[category]':category,'metadata[proof_hash]':b.proofHash,'metadata[document_hash]':b.documentHash,'metadata[jurisdiction]':b.jurisdiction,'metadata[language]':b.language,
  locale
  },'tr-v2-'+b.proofHash);
  if(typeof session.url!=='string'||!session.url.startsWith('https://checkout.stripe.com/'))throw new HttpError(502,'payment_service_unavailable');
