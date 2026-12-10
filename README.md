@@ -76,3 +76,6 @@ The browser reuses the same payment proof and session ID for the same draft. The
 
 ## 5.2.2 Minimal document input
 The analysis page accepts file uploads without displaying the extracted contract or its character count. Temporary text remains in browser memory and is used by the existing free and paid analysis flows. Manual paste/edit is removed. Optional type, jurisdiction and redaction controls are collapsed; the report language, plan and upload controls remain visible. A compact, truthful paid-unavailable message appears only when a paid plan is chosen. Second file status is independent. Reports retain supporting excerpts; no new persistent document storage or account history is introduced.
+
+## 5.2.3 Security and privacy footer
+The 15 public pages display HTTPS/TLS, Stripe Checkout (Stripe's PCI DSS Level 1 provider certification), GDPR privacy information and no contract/report history. Labels link to specific explanations and official sources. This is not a compliance certification of Transparent.bond. Before commercial launch, complete trader identity, support and privacy contact, lawful bases, data processor agreements, international-transfer safeguards, retention and consumer cancellation/refund/invoicing obligations, as applicable. Paid launch remains disabled.
