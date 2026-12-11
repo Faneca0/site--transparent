@@ -3,7 +3,7 @@ import {registerFiscalPayment} from '../lib/fiscal.js';
 import {sendPurchaseConfirmation} from '../lib/confirmation.js';
 import {paymentAmount} from '../lib/promotions.js';
 import {createHmac,timingSafeEqual} from 'node:crypto';
-import {setup,HttpError,respondError,redis,validSession,validHex,planFor,CURRENCY,RETENTION} from '../lib/server.js';
+import {setup,HttpError,respondError,redis,validSession,validHex,planFor,CURRENCY,RETENTION,stripeMode,assertPaymentMode} from '../lib/server.js';
 export const config={api:{bodyParser:false}};
 const types=new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired']);
 const maxBytes=1024*1024;
@@ -34,16 +34,16 @@ export function eventState(event,live){
 }
 export default async function handler(req,res){const started=performance.now();try{
  setup(res);if(req.method!=='POST'){res.setHeader('Allow','POST');throw new HttpError(405,'method_not_allowed');}
- const secret=process.env.STRIPE_WEBHOOK_SECRET,key=process.env.STRIPE_SECRET_KEY;if(!secret||!key)throw new HttpError(503,'configuration_missing');
+ const secret=process.env.STRIPE_WEBHOOK_SECRET,key=process.env.STRIPE_SECRET_KEY;if(!secret||!key||stripeMode()==='unknown')throw new HttpError(503,'configuration_missing');assertPaymentMode();
  const raw=await rawBody(req);if(!verifyStripeSignature(raw,req.headers['stripe-signature'],secret))throw new HttpError(400,'invalid_signature');
  let event;try{event=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(400,'invalid_json');}
- const live=/^[sr]k_live_/.test(key),status=eventState(event,live);
+ const live=stripeMode()==='live',status=eventState(event,live);
  if(status){
   // Paid is terminal for the checkout event stream; duplicate/out-of-order notifications cannot downgrade it.
   // Store only technical session ID and state, never the event, document, customer data or report.
   const result=await redis('EVAL',"local old=redis.call('GET',KEYS[1]); if old=='paid' or old==ARGV[1] then return 1 end; if ARGV[1]=='pending' and old then return 1 end; redis.call('SET',KEYS[1],ARGV[1],'EX',ARGV[2]); return 1",1,'tr:v6:payment:'+status.id,status.state,RETENTION);
   if(Number(result)!==1)throw new HttpError(503,'storage_unavailable');
-  if(status.state==='paid'){await registerFiscalPayment(event.data.object,live);await sendPurchaseConfirmation(event.data.object,event.created);}
+  if(status.state==='paid'){await sendPurchaseConfirmation(event.data.object,event.created);await registerFiscalPayment(event.data.object,live);}
  }
  if(status)await recordOperation('webhook',null,performance.now()-started);return res.status(200).json({received:true});
  }catch(e){await recordOperation('webhook',e,performance.now()-started);return respondError(res,e);}}
