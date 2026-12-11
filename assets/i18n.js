@@ -28,4 +28,15 @@ reportHeading:"Análise contratual",reportWorking:"A verificar o pagamento e a p
 export const SESSION_KEY='transparent:v2:draft';
 export function getLanguage(){let stored;try{stored=localStorage.getItem('transparent:v2:language')}catch{}const browser=(navigator.language||'pt').slice(0,2);return Object.hasOwn(copy,stored)?stored:Object.hasOwn(copy,browser)?browser:'en';}
 export const translate=(lang,key)=>copy[lang]?.[key]||copy.pt[key]||key;
-export async function request(path,data){const timeout=path==='/api/analisar'?135000:path==='/api/chat'?70000:path==='/api/admin'?75000:45000;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);let res;try{res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal:controller.signal});}catch{throw new Error(path==='/api/analisar'||path==='/api/chat'?'analysis_unavailable':'server_error');}finally{clearTimeout(timer);}let result;try{result=await res.json()}catch{throw new Error('server_error')}if(!res.ok)throw new Error(result.error||'server_error');return result;}
+export async function request(path,data){
+ const timeout=path==='/api/analisar'?(data?.ack?30000:135000):path==='/api/chat'?70000:path==='/api/admin'?75000:45000;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ const networkError=()=>new Error(path==='/api/analisar'||path==='/api/chat'?'analysis_unavailable':'server_error');
+ try{
+  let res;try{res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal:controller.signal});}catch{throw networkError();}
+  let result;try{result=await res.json();}catch{throw networkError();}
+  if(!res.ok)throw new Error(typeof result?.error==='string'?result.error:'server_error');
+  if(!result||typeof result!=='object'||Array.isArray(result))throw networkError();
+  return result;
+ }finally{clearTimeout(timer);}
+}

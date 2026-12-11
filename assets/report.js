@@ -1,6 +1,5 @@
 import {installAccessibility} from './accessibility.js';
 import {v3} from './upgrade.js';
-import {makeReportPdf} from './pdf-export.js';
 import {estimate,reminderFile} from './local.js';
 import {getLanguage,translate,SESSION_KEY,request} from './i18n.js';
 const $=id=>document.getElementById(id);
@@ -86,9 +85,7 @@ async function run(){
   if(query.has('session_id'))history.replaceState(null,'',location.pathname);
   $('working').textContent=t('reportWorking');
   $('working-desc').textContent=t('reportWorkingDesc');
-  await request('/api/verificar',{sessionId,proof:draft.proof});
-  $('working').textContent=pdfCopy[4];
-  $('working-desc').textContent=t('reportWorkingDesc');
+  // The analysis endpoint independently verifies payment, charge and browser proof before generating anything.
   const data=await request('/api/analisar',{sessionId,proof:draft.proof,texto:draft.texto});
   if(!data.report)throw Error('invalid_report');
   render(data.report,data);
@@ -98,7 +95,7 @@ async function run(){
 }
 $('retry').addEventListener('click',run);
 $('print').addEventListener('click',()=>window.print());
-const pdfButton=$('download-pdf');pdfButton.textContent=pdfCopy[0];pdfButton.addEventListener('click',async()=>{if(!delivered||pdfButton.disabled)return;pdfButton.disabled=true;pdfButton.textContent=pdfCopy[1];$('pdf-error').hidden=true;try{const blob=await makeReportPdf($('report-body'),{title:$('report-title').textContent,subtitle:$('report-type').textContent,disclaimer:$('disclaimer').textContent,logo:document.querySelector('.report-brand img'),pageLabel:pdfCopy[3]});const url=URL.createObjectURL(blob),a=element('a');a.href=url;a.download='transparent-relatorio.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}catch{$('pdf-error').textContent=pdfCopy[2];$('pdf-error').hidden=false;}finally{pdfButton.disabled=false;pdfButton.textContent=pdfCopy[0];}});
+const pdfButton=$('download-pdf');pdfButton.textContent=pdfCopy[0];pdfButton.addEventListener('click',async()=>{if(!delivered||pdfButton.disabled)return;pdfButton.disabled=true;pdfButton.textContent=pdfCopy[1];$('pdf-error').hidden=true;try{const {makeReportPdf}=await import('./pdf-export.js');const blob=await makeReportPdf($('report-body'),{title:$('report-title').textContent,subtitle:$('report-type').textContent,disclaimer:$('disclaimer').textContent,logo:document.querySelector('.report-brand img'),pageLabel:pdfCopy[3]});const url=URL.createObjectURL(blob),a=element('a');a.href=url;a.download='transparent-relatorio.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}catch{$('pdf-error').textContent=pdfCopy[2];$('pdf-error').hidden=false;}finally{pdfButton.disabled=false;pdfButton.textContent=pdfCopy[0];}});
 
 $('download').textContent=u('downloadHTML');$('download').addEventListener('click',async()=>{const doc=document.implementation.createHTMLDocument('Transparent — '+t('reportHeading'));doc.documentElement.lang=document.documentElement.lang;const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);const style=doc.createElement('style');style.textContent='body{font-family:system-ui,sans-serif;max-width:850px;margin:40px auto;padding:16px;line-height:1.55;color:#071c43}h1,h2,h3{line-height:1.2}.report-brand img{display:block;width:145px;height:auto;margin-bottom:16px}blockquote{border-left:3px solid #176ee7;padding:12px;background:#edf5ff}article.finding{border:1px solid #ddd;padding:16px;margin:12px 0;border-radius:10px;break-inside:avoid}a{color:#095bd5}p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}@media print{body{margin:0}h2,h3{break-after:avoid}}';doc.head.append(style);const copy=$('report').cloneNode(true);for(const node of copy.querySelectorAll('.no-print'))node.remove();const brand=copy.querySelector('.report-brand img');if(brand){try{const response=await fetch('/assets/logo-v51.png');if(!response.ok)throw Error('logo');const blob=await response.blob();brand.src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});}catch{brand.replaceWith(document.createTextNode('Transparent.bond'));}}doc.body.append(copy);download('transparent-relatorio.html','<!doctype html>'+doc.documentElement.outerHTML,'text/html;charset=utf-8');});
 $('finish').addEventListener('click',()=>{if(confirm(u('leaveWarning'))){leaving=true;draft=null;document.getElementById('report-body').replaceChildren();document.getElementById('extra-tools').replaceChildren();try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto')}catch{}location.replace('/');}});

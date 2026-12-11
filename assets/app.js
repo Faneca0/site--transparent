@@ -1,3 +1,4 @@
+import {latestTask} from './debounce.js';
 import {installAccessibility,updateAccessibility} from './accessibility.js';
 import {inspectFile,scaledDimensions} from './file-safety.js';
 import {preAnalyse,redact,combineDocuments} from './local.js';
@@ -10,7 +11,10 @@ const originals=new Map([...document.querySelectorAll('[data-i18n]')].map(e=>[e,
 let testMode=false,promotionsAvailable=false,promo=null,promoBusy=false;let activeFileStatus=status;let lawHint=null;let paidAvailable=null;let lang=getLanguage(),busy=false,pending=false,pdfPromise,tessPromise,worker=null;
 const t=k=>translate(lang,k);
 function setLang(value){lang=Object.hasOwn(copy,value)?value:'pt';document.documentElement.lang=lang==='pt'?'pt-PT':lang;$('ui-language').value=lang;for(const [el,original] of originals){el.textContent=lang==='pt'?original:copy[lang][el.dataset.i18n]||original;}try{localStorage.setItem('transparent:v2:language',lang)}catch{}updateCount();updateUpgrade(lang);updateAccessibility(lang);}
-function updateCount(){$('char-count').textContent=text.value.length.toLocaleString(lang)+' / 100 000';lawHint=governingLawHint(text.value);const hint=$('law-hint');hint.hidden=!lawHint||$('jurisdiction').value!=='unknown';hint.textContent=lawHint?v3(lang,'lawHint')+' '+lawHint.label:'';}
+let hintSource=null;
+function updateLawHint(){const value=text.value;if(hintSource!==value){hintSource=value;lawHint=governingLawHint(value);}const hint=$('law-hint');hint.hidden=!lawHint||$('jurisdiction').value!=='unknown';hint.textContent=lawHint?v3(lang,'lawHint')+' '+lawHint.label:'';}
+const hintTask=latestTask(updateLawHint,180);
+function updateCount(deferred=false){$('char-count').textContent=text.value.length.toLocaleString(lang)+' / 100 000';if(deferred===true){$('law-hint').hidden=true;hintTask.defer();}else hintTask.run();}
 function showError(key){error.hidden=false;error.textContent=t(key);}
 function clearError(){error.hidden=true;error.textContent='';}
 function setStatus(key,value){activeFileStatus.hidden=false;activeFileStatus.textContent=t(key);progress.hidden=value==null;if(value!=null)progress.value=Math.max(0,Math.min(100,value));}
@@ -37,7 +41,7 @@ $('second-file').addEventListener('change',()=>extract($('second-file').files[0]
 for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();if(!busy&&!pending)drop.classList.add('drag');});
 for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('drag');});
 drop.addEventListener('drop',e=>extract(e.dataTransfer.files[0]));
-text.addEventListener('input',()=>{updateCount();clearError();$('consent').checked=false;$('start-now').checked=false;});
+text.addEventListener('input',()=>{updateCount(true);clearError();$('consent').checked=false;$('start-now').checked=false;});
 $('ui-language').addEventListener('change',e=>{setLang(e.target.value);state();});
 $('clear-draft').addEventListener('click',()=>{try{if(sessionStorage.getItem(SESSION_KEY)&&!confirm(t('clear_checkout_warning')))return;}catch{}text.value='';$('second-contract').value='';text.dispatchEvent(new Event('input',{bubbles:true}));$('free-result').hidden=true;input.value='';status.textContent='';$('second-file-status').textContent='';$('second-file-status').hidden=true;$('consent').checked=false;$('start-now').checked=false;clearError();updateCount();try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto')}catch{}promo=null;$('promotion-code').value='';$('promotion-status').textContent='';updateUpgrade(lang);state();});
 async function digest(s){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
@@ -68,7 +72,7 @@ setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});
 $('jurisdiction').addEventListener('change',updateCount);
 window.addEventListener('pageshow',()=>{pending=false;state();});
 
-const paidStatus=$('paid-status');fetch('/api/status',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(s=>{paidAvailable=s.paidAvailable===true;promotionsAvailable=s.promotionsAvailable===true;testMode=s.testMode===true&&paidAvailable;$('test-banner').hidden=!testMode;paidStatus.hidden=paidAvailable;paidStatus.textContent=paidAvailable?'':v3(lang,'paidUnavailable');state();}).catch(()=>{paidAvailable=false;paidStatus.hidden=false;paidStatus.textContent=v3(lang,'paidUnavailable');state();});
+const paidStatus=$('paid-status');fetch('/api/status',{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined}).then(r=>r.ok?r.json():Promise.reject()).then(s=>{paidAvailable=s.paidAvailable===true;promotionsAvailable=s.promotionsAvailable===true;testMode=s.testMode===true&&paidAvailable;$('test-banner').hidden=!testMode;paidStatus.hidden=paidAvailable;paidStatus.textContent=paidAvailable?'':v3(lang,'paidUnavailable');state();}).catch(()=>{paidAvailable=false;paidStatus.hidden=false;paidStatus.textContent=v3(lang,'paidUnavailable');state();});
 $('ui-language').addEventListener('change',()=>{if(paidAvailable===false)paidStatus.textContent=v3(lang,'paidUnavailable');});
 $('share-site').addEventListener('click',async()=>{const url=location.origin+'/';try{if(navigator.share)await navigator.share({title:'Transparent',url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);else window.open('https://wa.me/?text='+encodeURIComponent(url),'_blank','noopener,noreferrer');}catch{}});
 

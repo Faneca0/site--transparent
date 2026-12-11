@@ -1,17 +1,23 @@
-import {setup,assertConfigured,checkoutEnabled,stripeMode,redis} from '../lib/server.js';
+import {setup,assertConfigured,checkoutEnabled,stripeMode,redisConfig,sha} from '../lib/server.js';
 export const config={maxDuration:15};
 export function publicStatus(state,env=process.env,checkedAt=new Date().toISOString()){return {state,mode:env.VERCEL_ENV==='preview'?'test':'production',checkedAt};}
-async function reachable(url,key){try{const r=await fetch(url,{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(5000)});try{await r.body?.cancel();}catch{}return r.ok;}catch{return false;}}
+export function healthCachePolicy(state){return 'public, max-age=0, s-maxage='+(state==='reachable'?60:state==='checking'?3:state==='paused'?10:10);}
+export function healthCacheKey(env=process.env){return 'tr:health:v2:'+stripeMode(env)+':'+sha((env.VERCEL_URL||env.SITE_URL||'local')+'\n'+(env.OPENAI_MODEL||'gpt-4o-mini')).slice(0,24);}
+function reply(res,result){res.setHeader('Cache-Control',healthCachePolicy(result.state));return res.status(200).json(result);}
+async function fastRedis(...command){
+ const {url,token}=redisConfig();const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error();const d=await r.json();if(d.error)throw Error();return d.result;
+}
+async function reachable(url,key){try{const r=await fetch(url,{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(4500)});try{await r.body?.cancel();}catch{}return r.ok;}catch{return false;}}
 export default async function handler(req,res){
  setup(res);if(req.method!=='GET')return res.status(405).json({error:'method_not_allowed'});
- res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=30');
- if(!checkoutEnabled())return res.status(200).json(publicStatus('paused'));
- try{assertConfigured();}catch{return res.status(200).json(publicStatus('unavailable'));}
- const cache='tr:health:v1:'+stripeMode(),lock=cache+':lock';
+ if(!checkoutEnabled())return reply(res,publicStatus('paused'));
+ try{assertConfigured();}catch{return reply(res,publicStatus('unavailable'));}
+ const cache=healthCacheKey(),lock=cache+':lock';
  try{
-  const existing=await redis('GET',cache);if(existing){const parsed=JSON.parse(existing);if(['reachable','unavailable'].includes(parsed.state)&&typeof parsed.checkedAt==='string')return res.status(200).json(parsed);}
-  if(await redis('SET',lock,'1','NX','EX',20)!=='OK')return res.status(200).json(publicStatus('checking'));
+  const existing=await fastRedis('GET',cache);if(existing){try{const parsed=JSON.parse(existing),age=Date.now()-Date.parse(parsed.checkedAt);if(['reachable','unavailable'].includes(parsed.state)&&parsed.mode===publicStatus('checking').mode&&age>=0&&age<=(parsed.state==='reachable'?60000:10000))return reply(res,publicStatus(parsed.state,process.env,parsed.checkedAt));}catch{}}
+  const acquired=await fastRedis('SET',lock,'1','NX','EX',12);if(acquired===null)return reply(res,publicStatus('checking'));if(acquired!=='OK')throw Error();
   const [payment,model]=await Promise.all([reachable('https://api.stripe.com/v1/checkout/sessions?limit=1',(process.env.STRIPE_SECRET_KEY||'').trim()),reachable('https://api.openai.com/v1/models/'+encodeURIComponent(process.env.OPENAI_MODEL||'gpt-4o-mini'),process.env.OPENAI_API_KEY)]);
-  const result=publicStatus(payment&&model?'reachable':'unavailable');await redis('SET',cache,JSON.stringify(result),'EX',60);return res.status(200).json(result);
- }catch{return res.status(200).json(publicStatus('unavailable'));}
+  const result=publicStatus(payment&&model?'reachable':'unavailable');try{await fastRedis('SET',cache,JSON.stringify(result),'EX',result.state==='reachable'?60:10);}catch{}
+  return reply(res,result);
+ }catch{return reply(res,publicStatus('unavailable'));}
 }
