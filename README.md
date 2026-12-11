@@ -113,3 +113,8 @@ Nine core public pages include factual WebSite/WebPage structured metadata. Titl
 
 ## 5.3.3 Complete guide metadata
 The ten contract guides now also include WebPage and BreadcrumbList structured metadata. All 19 public sitemap pages have canonical-matched factual structured data. The automated SEO regression check covers all pages. Search ranking, indexing and rich-result appearance are not guaranteed.
+
+
+### v5.3.5 — Estimated AI exposure and financial overview
+
+Set AI_INPUT_EUR_PER_MTOK and AI_OUTPUT_EUR_PER_MTOK for the configured model using verified EUR-equivalent rates, then optionally set AI_EXPOSURE_DAILY_EUR to an owner-approved daily exposure budget. AI_EXPOSURE_INPUT_TOKENS defaults to an assumption of 128,000 per call; adjust for the model. The estimate includes three report attempts (6,500/8,500 output tokens) and all three/eight chat questions (800 output tokens each). Reservations are atomic in Redis, per proof hash and checkout creation UTC day, separated between preview and production, retained for eight days, and conservatively include abandoned checkouts. They are not OpenAI billing limits, actual spend, or guarantees of margin. Existing checkout recovery and paid fulfilment do not depend on the exposure gate. Keep provider billing alerts and spend monitoring configured separately. An invalid enabled budget refuses new sales rather than silently bypassing it. The admin overview shows estimated daily exposure and an indicative balance after known refunds, initial fees and recorded AI usage, excluding taxes, disputes, other costs and differing accounting periods. The balance is unavailable when known records are incomplete or disputes exist; missing best-effort usage logs can still understate costs.

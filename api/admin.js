@@ -1,9 +1,10 @@
+import {indicativeBalance} from '../lib/finance.js';
 import {paymentAmount} from '../lib/promotions.js';
 import {planFor} from '../lib/server.js';
 import {metricsSummary} from '../lib/metrics.js';
 import {adminDigest,verifyAdminToken} from '../lib/admin-auth.js';
 import {commercialReadiness} from '../lib/merchant.js';
-import {post,stripe,redis,respondError,HttpError,stripeMode,protectApi} from '../lib/server.js';
+import {post,stripe,redis,respondError,HttpError,stripeMode,protectApi,aiExposureStatus} from '../lib/server.js';
 export default async function handler(req,res){try{
  const body=post(req,res);const digest=adminDigest();
  if(!digest)throw new HttpError(503,'admin_not_configured');await protectApi(req,'admin');
@@ -23,5 +24,6 @@ export default async function handler(req,res){try{
  const review={checked:0,unconfirmed:0,complete:true,items:[]};try{for(let i=0;i<reviewCandidates.length;i+=100){const batch=reviewCandidates.slice(i,i+100),states=await redis('MGET',...batch.map(x=>'tr:v4:report:'+x.session));if(!Array.isArray(states)||states.length!==batch.length)throw Error();for(let j=0;j<batch.length;j++){review.checked++;if(states[j]==='done')continue;review.unconfirmed++;if(review.items.length<25){const {session,...safe}=batch[j];review.items.push({...safe,state:typeof states[j]==='string'&&states[j].startsWith('issued:')?'issued':typeof states[j]==='string'&&states[j].startsWith('lock:')?'processing':'unconfirmed'});}}}}catch{review.complete=false;}
  const usage={};let usageComplete=true;try{const today=new Date();const dates=Array.from({length:days},(_,i)=>new Date(today.getTime()-i*86400000).toISOString().slice(0,10));const entries=await Promise.all(dates.map(date=>redis('HGETALL','tr:v8:usage:'+mode+':'+date)));for(const e of entries){if(e==null)continue;if(!Array.isArray(e)||e.length%2)throw Error();for(let i=0;i<e.length;i+=2){const [model,kind,metric]=String(e[i]).split(':');if(!model||!['report','chat'].includes(kind)||!['input','output','requests'].includes(metric))continue;const n=Number(e[i+1]);if(!Number.isSafeInteger(n)||n<0)continue;const k=model+' / '+kind;usage[k]??={input:0,output:0,requests:0};usage[k][metric]+=n;}}}catch{usageComplete=false;}
  const priceIn=Number(process.env.AI_INPUT_EUR_PER_MTOK),priceOut=Number(process.env.AI_OUTPUT_EUR_PER_MTOK);const currentModel=process.env.OPENAI_MODEL||'gpt-4o-mini';const costEstimate=usageComplete&&process.env.AI_INPUT_EUR_PER_MTOK&&process.env.AI_OUTPUT_EUR_PER_MTOK&&Number.isFinite(priceIn)&&Number.isFinite(priceOut)&&priceIn>=0&&priceOut>=0&&Object.keys(usage).every(k=>k.split(' / ')[0]===currentModel)?Object.values(usage).reduce((sum,u)=>sum+(u.input*priceIn+u.output*priceOut)/1e6,0):null;
- return res.status(200).json({days,mode,scanned,partial:more,plans,promotions,review,usage,usageComplete,costEstimate,commercial:commercialReadiness(),notes:'Checkout gross, charge-level refunds and original charge fees for sessions created in period. Excludes later adjustments, dispute fees, taxes and other expenses. No personal data. Not profit.'});
+ const exposure=await aiExposureStatus();const balanceCents=indicativeBalance(plans,costEstimate,more);
+ return res.status(200).json({days,mode,scanned,partial:more,plans,promotions,review,usage,usageComplete,costEstimate,exposure,balanceCents,commercial:commercialReadiness(),notes:'Checkout gross, charge-level refunds and original charge fees for sessions created in period. Excludes later adjustments, dispute fees, taxes and other expenses. No personal data. Not profit.'});
  }catch(e){return respondError(res,e);}}

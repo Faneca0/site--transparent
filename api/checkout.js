@@ -1,6 +1,6 @@
 import {promotionQuote,paymentAmount,normalizeCode} from '../lib/promotions.js';
 import {checkoutFingerprint,journalKey,readRecord,beginCheckout,recordCheckout} from '../lib/checkout-journal.js';
-import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,reserveCheckoutCapacity,redis,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
+import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,reserveCheckoutCapacity,reserveAiExposure,redis,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
 export default async function handler(req,res){try{
  const b=post(req,res);assertConfigured();assertPaymentMode();requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl(),deployed=['preview','production'].includes(process.env.VERCEL_ENV);
  await checkoutLimit(req);
@@ -26,6 +26,7 @@ export default async function handler(req,res){try{
  // Mark before contacting Stripe; the same proof is reused after lost responses.
  if(deployed){record=await beginCheckout(key,fingerprint);if(record.sessionId)return await restore(record.sessionId);}
  await reserveCheckoutCapacity();
+ await reserveAiExposure(tier,b.proofHash,record?.pending);
  const locale=b.language;
  const productNames={pt:['Transparent.bond — Análise Completa','Transparent.bond — Análise Premium'],en:['Transparent.bond — Complete analysis','Transparent.bond — Premium analysis'],es:['Transparent.bond — Análisis completo','Transparent.bond — Análisis Premium']};
  const names=productNames[b.language]||productNames.en;
