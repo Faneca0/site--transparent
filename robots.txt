@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin.html
-Disallow: /analise_sucesso_1874387298.html
+# Private HTML shells use noindex in HTML and HTTP headers; crawlers must be able to read it.
 Sitemap: https://transparent.bond/sitemap.xml
