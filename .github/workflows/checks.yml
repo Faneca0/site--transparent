@@ -8,7 +8,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,9 +18,11 @@ jobs:
       - run: npm test
       - name: Probe public legislation sources (no private data)
         run: node scripts/legislation-probe.mjs
-      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1 pdfjs-dist@4.10.38
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1 pdfjs-dist@4.10.38 tesseract.js@5.1.1 tesseract.js-core@5.1.1 @tesseract.js-data/por@1.0.0 @tesseract.js-data/eng@1.0.0 @tesseract.js-data/spa@1.0.0
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser-smoke.mjs
+      - name: Real OCR engine on synthetic images and scanned PDF
+        run: node scripts/ocr-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
