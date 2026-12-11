@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {textPdf} from './pdf-test-fixture.mjs';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -23,6 +24,12 @@ const browser=await chromium.launch({headless:true});await mkdir('browser-result
 try{
  for(const [name,viewport] of Object.entries({desktop:{width:1440,height:1000},mobile:{width:390,height:844}})){
   const context=await browser.newContext({viewport,locale:'pt-PT',isMobile:name==='mobile',hasTouch:name==='mobile'});
+  // Supply the exact installed PDF.js modules in place of CDN transport, without mocking the extraction engine.
+  await context.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/**',async route=>{
+   const name=new URL(route.request().url()).pathname.split('/').pop();
+   if(!['pdf.mjs','pdf.worker.mjs'].includes(name))return route.abort();
+   await route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',headers:{'access-control-allow-origin':'*'},body:await readFile(new URL('../node_modules/pdfjs-dist/build/'+name,import.meta.url))});
+  });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   let checkoutBody,analysisBody,analysisCalls=0,checkoutCalls=0,verifyCalls=0,metrics=[];
   await context.route('**/api/metrics',async route=>{metrics.push(route.request().postDataJSON());await route.fulfill({json:{accepted:true}});});
@@ -41,6 +48,16 @@ try{
   await page.locator('#ui-language').selectOption('pt');await page.evaluate(()=>{window.addEventListener('click',e=>e.preventDefault(),{once:true});document.querySelector('.home-tile[href="/planos.html"]').click();});await page.locator('#navigation-loader').waitFor({state:'visible',timeout:1500});await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));await page.locator('#navigation-loader').waitFor({state:'hidden'});await page.locator('.home-tile[href="/planos.html"]').click();await page.waitForURL('**/planos.html');await page.locator('#navigation-loader').waitFor({state:'hidden'});assert.equal(await page.locator('.premium-card [data-plan-link="premium"]').count(),1);await page.locator('.compare-disclosure summary').click();assert.ok(await page.locator('.pricing-table').isVisible());await page.locator('[data-help="Law"]').click();assert.ok(await page.locator('#feature-dialog').isVisible());assert.match(await page.locator('#feature-dialog-text').textContent(),/fontes oficiais/);await page.locator('#feature-dialog-close').click();assert.ok(!await page.locator('#feature-dialog').isVisible());assert.equal(await page.locator('[data-help]').count(),12);await page.locator('[data-plan-link="free"]').click();await page.waitForURL('**/analisar.html?plano=free');assert.equal(await page.locator('#plan-select').inputValue(),'free');assert.ok(!await page.locator('#test-banner').isVisible());assert.equal(await page.locator('.pricing-table').count(),0);
   await page.locator('#file-input').setInputFiles({name:'contrato.txt',mimeType:'text/plain',buffer:Buffer.from('Este contrato de serviços renova automaticamente por períodos de doze meses.')});
   await waitForPage(page,()=>document.querySelector('#contract-text').value.includes('renova automaticamente'));assert.ok(!await page.locator('#contract-text').isVisible());assert.match(await page.locator('#file-status').textContent(),/Documento pronto/);assert.ok(!await page.locator('#preflight').isVisible());
+  // A valid PDF must be read by the actual PDF.js engine on desktop and mobile.
+  await page.locator('#file-input').setInputFiles({name:'synthetic-contract.pdf',mimeType:'application/pdf',buffer:textPdf()});
+  await waitForPage(page,()=>document.querySelector('#contract-text').value.includes('SYNTHETIC CONTRACT FOR TESTING ONLY'),45000);
+  await waitForPage(page,()=>!document.querySelector('#file-input').disabled);
+  assert.match(await page.locator('#contract-text').inputValue(),/monthly service fee is 25 euros/);
+  assert.match(await page.locator('#file-status').textContent(),/synthetic-contract.pdf/);
+  assert.equal(checkoutCalls,0);assert.equal(analysisCalls,0);
+  await page.locator('#file-input').setInputFiles({name:'contrato.txt',mimeType:'text/plain',buffer:Buffer.from('Este contrato de serviços renova automaticamente por períodos de doze meses.')});
+  await waitForPage(page,()=>document.querySelector('#contract-text').value.includes('renova automaticamente'));
+  await waitForPage(page,()=>!document.querySelector('#file-input').disabled);
   // A corrupt replacement must not erase the previously read contract or initiate payment.
   for(const name of ['corrupt.pdf','corrupt.png','corrupt.jpg','binary.txt']){
    await page.locator('#file-input').setInputFiles({name,mimeType:'application/octet-stream',buffer:Buffer.from([0,1,2,3,4])});
