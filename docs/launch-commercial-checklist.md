@@ -20,3 +20,8 @@ Preparação técnica, não certificação jurídica. Nunca definir flags como t
 5. Conservar dados estritamente necessários pelo prazo validado e controlar acessos.
 
 PAID_LAUNCH_APPROVED deve permanecer false até conclusão e aprovação de todos os gates. A checklist não substitui aconselhamento jurídico/fiscal.
+
+## Public pages and verification
+- Modelo facultativo: /assets/formulario-livre-resolucao.txt. Confirmar conteúdo e disponibilização do formulário legal aplicável, prazo, contacto e mecanismo eletrónico antes de vender.
+- Fontes oficiais: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2014-73222992-Abrir e https://www.cnpd.pt/cidadaos/direitos/direito-de-acesso-aos-dados/ .
+- Novas secções em português: concluir traduções e validação jurídica antes de vendas internacionais.
