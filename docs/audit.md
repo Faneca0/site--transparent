@@ -6,3 +6,8 @@ GitHub Actions run 48787050429: syntax check passed, 93 of 94 unit tests passed.
 Run 48787435495: syntax passed, 94/94 unit tests passed. Legislative probe executed but retrieved no live texts (four unavailable). Browser journey stopped because Playwright waitForFunction used string evaluation forbidden by CSP. This is a test harness failure; do not enable unsafe-eval to make tests pass.
 ## 5.3.21 corrections
 Use Node-side polling with page.evaluate while keeping the production CSP. Enforce Stripe mode in webhooks. Disable fiscal processing entirely when the sandbox flag is off, and never invoke fiscal operations in production; confirmation is attempted first. Fiscal documents remain suspended; historical fiscal markers may still be visible in admin. No live provider calls or actual payments authorised.
+
+## 5.3.21 verified
+Run 48787750774: 96/96 unit tests; Chromium desktop and mobile journeys passed. Legislation sources unavailable. Vercel audit preview READY; public status confirmed checkout paused, launch-check unavailable (404).
+## 5.3.22
+Bound PDF/OCR initialization, recognition and cleanup; discard late workers; fail rather than accept sparse native PDF text after unreliable OCR. Browser regression tests for invalid file replacements preserving the prior document. Legislation probe now distinguishes fixed HTTP/content/redirect/verification/network reasons; no raw error text. Real PDF/OCR engine and external integration testing remain outstanding. No live payments, fiscal changes or new provider activation.

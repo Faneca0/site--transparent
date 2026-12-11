@@ -26,3 +26,19 @@ export function scaledDimensions(width,height,maxEdge=2600,maxPixels=6000000){
  const scale=Math.min(1,maxEdge/Math.max(width,height),Math.sqrt(maxPixels/width/height));
  return {width:Math.max(1,Math.floor(width*scale)),height:Math.max(1,Math.floor(height*scale))};
 }
+
+// Bound asynchronous document work. Late resources are disposed, not reused by a later upload.
+export function documentDeadline(work,ms,onLate=()=>{},schedule=setTimeout,cancel=clearTimeout){
+ return new Promise((resolve,reject)=>{
+  let expired=false;
+  const timer=schedule(()=>{expired=true;reject(Error('readError'));},ms);
+  Promise.resolve(work).then(value=>{if(expired){Promise.resolve().then(()=>onLate(value)).catch(()=>{});return;}cancel(timer);resolve(value);},error=>{if(!expired){cancel(timer);reject(error);}});
+ });
+}
+export function choosePageText(nativeText,ocrText,confidence,blank=false){
+ const native=String(nativeText||'').trim(),scanned=String(ocrText||'').trim();
+ if(blank)return native;
+ // Sparse PDF text is often a header over a scanned body. Do not silently accept it after failed OCR.
+ if(!Number.isFinite(confidence)||confidence<40||scanned.length<12)throw Error('unreadablePage');
+ return scanned.length>native.length?scanned:native;
+}
