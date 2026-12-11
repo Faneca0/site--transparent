@@ -110,3 +110,6 @@ Anonymous usage statistics remain opt-in and are accessible to the authenticated
 
 ## 5.3.2 Search metadata and campaign links
 Nine core public pages include factual WebSite/WebPage structured metadata. Titles and descriptions on core pages are clearer and consistent with social previews. No fabricated ratings, offers, or merchant identity. A local admin utility creates fixed-channel UTM links for four public destinations, without identifying visitors or automatically activating a discount. Search engine submission and verification still require the owner's verified accounts. No payment or campaign activation was performed.
+
+## 5.3.3 Complete guide metadata
+The ten contract guides now also include WebPage and BreadcrumbList structured metadata. All 19 public sitemap pages have canonical-matched factual structured data. The automated SEO regression check covers all pages. Search ranking, indexing and rich-result appearance are not guaranteed.
