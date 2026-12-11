@@ -54,7 +54,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending||pr
   const proof=same?previous.proof:randomProof(),proofHash=await digest(proof);
   const draft={proof,texto:value,tier,category,jurisdiction,language,uiLanguage:lang,createdAt:same?previous.createdAt:Date.now(),...(promo?{promotionCode:promo.code,promotionAmount:promo.amount,promotionPercent:promo.percent}:{}),...(same&&previous.sessionId?{sessionId:previous.sessionId}:{})};
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(draft));}catch{throw Error('storageError');}
-  const result=await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category,startNow:true,...(promo?{promotionCode:promo.code,expectedPrice:promo.amount}:{}),...(retryOnly?{retryOnly:true}:{}),...(draft.sessionId?{resumeSession:draft.sessionId}:{})});
+  const result=await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category,startNow:true,consentAccepted:true,...(promo?{promotionCode:promo.code,expectedPrice:promo.amount}:{}),...(retryOnly?{retryOnly:true}:{}),...(draft.sessionId?{resumeSession:draft.sessionId}:{})});
   if(typeof result.sessionId!=='string'||!/^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(result.sessionId))throw Error('checkoutError');
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({...draft,sessionId:result.sessionId}));}catch{throw Error('storageError');}
   if(result.resume===true){location.assign('/analise_sucesso_1874387298.html?session_id='+encodeURIComponent(result.sessionId));return;}
