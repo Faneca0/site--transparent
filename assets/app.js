@@ -1,3 +1,4 @@
+import {installAccessibility,updateAccessibility} from './accessibility.js';
 import {inspectFile,scaledDimensions} from './file-safety.js';
 import {preAnalyse,redact,combineDocuments} from './local.js';
 import {governingLawHint,likelyBlankPage} from './document-hints.js';
@@ -8,7 +9,7 @@ const form=$('analysis-form'),input=$('file-input'),drop=$('drop-zone'),text=$('
 const originals=new Map([...document.querySelectorAll('[data-i18n]')].map(e=>[e,e.textContent]));
 let testMode=false,promotionsAvailable=false,promo=null,promoBusy=false;let activeFileStatus=status;let lawHint=null;let paidAvailable=null;let lang=getLanguage(),busy=false,pending=false,pdfPromise,tessPromise,worker=null;
 const t=k=>translate(lang,k);
-function setLang(value){lang=copy[value]?value:'pt';document.documentElement.lang=lang==='pt'?'pt-PT':lang;$('ui-language').value=lang;for(const [el,original] of originals){el.textContent=lang==='pt'?original:copy[lang][el.dataset.i18n]||original;}try{localStorage.setItem('transparent:v2:language',lang)}catch{}updateCount();updateUpgrade(lang);}
+function setLang(value){lang=Object.hasOwn(copy,value)?value:'pt';document.documentElement.lang=lang==='pt'?'pt-PT':lang;$('ui-language').value=lang;for(const [el,original] of originals){el.textContent=lang==='pt'?original:copy[lang][el.dataset.i18n]||original;}try{localStorage.setItem('transparent:v2:language',lang)}catch{}updateCount();updateUpgrade(lang);updateAccessibility(lang);}
 function updateCount(){$('char-count').textContent=text.value.length.toLocaleString(lang)+' / 100 000';lawHint=governingLawHint(text.value);const hint=$('law-hint');hint.hidden=!lawHint||$('jurisdiction').value!=='unknown';hint.textContent=lawHint?v3(lang,'lawHint')+' '+lawHint.label:'';}
 function showError(key){error.hidden=false;error.textContent=t(key);}
 function clearError(){error.hidden=true;error.textContent='';}
@@ -63,7 +64,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending||pr
 });
 function restore(){try{const draft=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(draft?.texto&&draft?.proof&&Date.now()-draft.createdAt<7*86400000){let docs;try{docs=draft.tier==='premium'?JSON.parse(draft.texto):null}catch{}text.value=docs?.documentA??draft.texto;$('second-contract').value=docs?.documentB||'';$('plan-select').value=draft.tier||'standard';$('category').value=draft.category||'auto';$('jurisdiction').value=draft.jurisdiction||'unknown';$('report-language').value=draft.language||'auto';if(draft.promotionCode&&Number.isInteger(draft.promotionAmount)){promo={code:draft.promotionCode,amount:draft.promotionAmount,percent:draft.promotionPercent,tier:draft.tier};$('promotion-code').value=promo.code;$('promotion-field').open=true;}status.textContent=t('restored');$('second-file-status').hidden=!$('second-contract').value;$('second-file-status').textContent=$('second-contract').value?t('ready'):'';updateCount();return true;}else if(draft)sessionStorage.removeItem(SESSION_KEY);}catch{}}
 
-setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});setLang(lang);try{localStorage.removeItem('contrato_texto')}catch{}const restoredDraft=restore();const selectedPlan=new URLSearchParams(location.search).get('plano');if(!restoredDraft&&['free','standard','premium'].includes(selectedPlan))$('plan-select').value=selectedPlan;const categoryParam=new URLSearchParams(location.search).get('tipo');if(!restoredDraft&&categoryParam&&[...$('category').options].some(o=>o.value===categoryParam))$('category').value=categoryParam;updateUpgrade(lang);updateCount();state();
+setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});setLang(lang);installAccessibility(lang);try{localStorage.removeItem('contrato_texto')}catch{}const restoredDraft=restore();const selectedPlan=new URLSearchParams(location.search).get('plano');if(!restoredDraft&&['free','standard','premium'].includes(selectedPlan))$('plan-select').value=selectedPlan;const categoryParam=new URLSearchParams(location.search).get('tipo');if(!restoredDraft&&categoryParam&&[...$('category').options].some(o=>o.value===categoryParam))$('category').value=categoryParam;updateUpgrade(lang);updateCount();state();
 $('jurisdiction').addEventListener('change',updateCount);
 window.addEventListener('pageshow',()=>{pending=false;state();});
 

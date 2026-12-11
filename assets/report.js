@@ -1,3 +1,4 @@
+import {installAccessibility} from './accessibility.js';
 import {v3} from './upgrade.js';
 import {makeReportPdf} from './pdf-export.js';
 import {estimate,reminderFile} from './local.js';
@@ -6,7 +7,7 @@ const $=id=>document.getElementById(id);
 let draft,sessionId,lang=getLanguage(),running=false,delivered=false,leaving=false;
 try{draft=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(draft?.uiLanguage)lang=draft.uiLanguage;}catch{}
 const t=k=>translate(lang,k);
-document.documentElement.lang=lang==='pt'?'pt-PT':lang;
+document.documentElement.lang=lang==='pt'?'pt-PT':lang;installAccessibility(lang);
 for(const [id,key] of Object.entries({home:'home',working:'reportWorking','working-desc':'reportWorkingDesc','error-title':'reportError',retry:'retry','report-title':'reportHeading',print:'print',finish:'finish',disclaimer:'reportDisclaimer'}))$(id).textContent=t(key);
 function element(tag,value,cls){const node=document.createElement(tag);if(value!=null)node.textContent=String(value);if(cls)node.className=cls;return node;}
 const riskNames=['low','medium','high','critical','indeterminate'];

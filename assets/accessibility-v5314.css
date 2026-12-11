@@ -1,0 +1,23 @@
+/* Additive accessibility layer: original layout, typography and theme remain intact. */
+:focus-visible{outline:2px solid var(--green,currentColor);outline-offset:3px}
+main[tabindex="-1"]:focus{outline:none}
+.mobile-nav-toggle{display:none}
+@media screen and (max-width:720px){
+ .page-header .nav.mobile-nav-ready{flex-wrap:wrap;gap:4px 8px}
+ .page-header .nav.mobile-nav-ready .nav-right{display:flex;align-items:center;gap:6px;min-width:0}
+ .page-header .mobile-nav-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--glass,var(--paper));color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+ .page-header .nav.mobile-nav-ready nav.mobile-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:3;flex:0 0 100%;width:100%;padding:6px 0 10px;gap:4px}
+ .page-header .nav.mobile-nav-ready nav.mobile-open a{min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:8px;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:13px}
+ .page-header select.language{min-height:44px;font-size:16px}
+ .analysis-page input:not([type="checkbox"]):not([type="hidden"]):not([type="file"]),.analysis-page select,.analysis-page textarea,.report-shell textarea,.report-shell input{font-size:16px;max-width:100%}
+ .report-card,.upload-card,.legal-topic,.finding,.message{min-width:0;overflow-wrap:anywhere}
+ .report-shell pre,.report-shell blockquote{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+ .report-actions button,.report-actions a{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ .navigation-loader,.loader-track:after,.operator-dots i{animation:none!important}
+ .initial-loading #navigation-loader[hidden],.brand-opening #navigation-loader[hidden]{display:none!important}
+ .mobile-nav-toggle,.home-primary,.home-tile,.button{transition:none!important}
+}
+@media print{.mobile-nav-toggle{display:none!important}}
