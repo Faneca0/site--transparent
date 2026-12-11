@@ -1,3 +1,4 @@
+import {recordOperation} from '../lib/operations.js';
 import {registerFiscalPayment} from '../lib/fiscal.js';
 import {sendPurchaseConfirmation} from '../lib/confirmation.js';
 import {paymentAmount} from '../lib/promotions.js';
@@ -31,7 +32,7 @@ export function eventState(event,live){
  if(event.type==='checkout.session.completed'&&s.payment_status==='unpaid')return {id:s.id,state:'pending'};
  return null;
 }
-export default async function handler(req,res){try{
+export default async function handler(req,res){const started=performance.now();try{
  setup(res);if(req.method!=='POST'){res.setHeader('Allow','POST');throw new HttpError(405,'method_not_allowed');}
  const secret=process.env.STRIPE_WEBHOOK_SECRET,key=process.env.STRIPE_SECRET_KEY;if(!secret||!key)throw new HttpError(503,'configuration_missing');
  const raw=await rawBody(req);if(!verifyStripeSignature(raw,req.headers['stripe-signature'],secret))throw new HttpError(400,'invalid_signature');
@@ -44,5 +45,5 @@ export default async function handler(req,res){try{
   if(Number(result)!==1)throw new HttpError(503,'storage_unavailable');
   if(status.state==='paid'){await registerFiscalPayment(event.data.object,live);await sendPurchaseConfirmation(event.data.object,event.created);}
  }
- return res.status(200).json({received:true});
- }catch(e){return respondError(res,e);}}
+ if(status)await recordOperation('webhook',null,performance.now()-started);return res.status(200).json({received:true});
+ }catch(e){await recordOperation('webhook',e,performance.now()-started);return respondError(res,e);}}

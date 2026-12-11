@@ -1,4 +1,6 @@
 export const legalCopy=Object.freeze({
+  operationsTitle:['Monitorização técnica','Technical monitoring','Monitorización técnica'],
+  operationsBody:['Quando ativada, a monitorização regista contagens agregadas de operações, categorias de falha e duração. Não inclui identificadores de pagamentos, endereços IP, contratos, relatórios ou mensagens de erro livres. Estes contadores expiram após oito dias.','When enabled, monitoring records aggregate operation counts, failure categories and duration. It does not include payment identifiers, IP addresses, contracts, reports or free-form error messages. These counters expire after eight days.','Cuando está activada, la monitorización registra recuentos agregados de operaciones, categorías de fallo y duración. No incluye identificadores de pago, direcciones IP, contratos, informes ni mensajes de error libres. Estos contadores caducan tras ocho días.'],
   "withdrawalTitle": [
     "Pedido de livre resolução e apoio",
     "Withdrawal and support",

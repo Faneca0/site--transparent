@@ -1,7 +1,8 @@
+import {recordOperation} from '../lib/operations.js';
 import {randomBytes} from 'node:crypto';
 import {post,assertConfigured,paidSession,validateDocument,redis,generateReport,respondError,HttpError,RETENTION,planFor,protectApi} from '../lib/server.js';
 export const config={maxDuration:120};
-export default async function handler(req,res){
+export default async function handler(req,res){const started=performance.now();
  let key,lock,priorIssued,acquired=false;
  try{
   const b=post(req,res);assertConfigured();await protectApi(req,'payment');const metadata=await paidSession(b.sessionId,b.proof);key='tr:v4:report:'+b.sessionId;
@@ -19,6 +20,6 @@ export default async function handler(req,res){
   const receipt=randomBytes(18).toString('hex');
   const stored=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,'issued:'+receipt,RETENTION);
   if(Number(stored)!==1)throw new HttpError(503,'storage_unavailable');
-  acquired=false;return res.status(200).json({report,receipt,cached:false,tier:metadata.tier,questions:planFor(metadata.tier).questions,jurisdiction:metadata.jurisdiction,category:metadata.category||'auto'});
- }catch(e){if(acquired){try{if(priorIssued){await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,priorIssued,RETENTION);}else{await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end; return 0",1,key,lock);}}catch{/* lock expires automatically */}}return respondError(res,e);}
+  acquired=false;await recordOperation('report',null,performance.now()-started);return res.status(200).json({report,receipt,cached:false,tier:metadata.tier,questions:planFor(metadata.tier).questions,jurisdiction:metadata.jurisdiction,category:metadata.category||'auto'});
+ }catch(e){if(acquired){try{if(priorIssued){await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,priorIssued,RETENTION);}else{await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end; return 0",1,key,lock);}}catch{/* lock expires automatically */}}await recordOperation('report',e,performance.now()-started);return respondError(res,e);}
 }

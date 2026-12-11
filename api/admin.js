@@ -1,3 +1,4 @@
+import {operationsSummary} from '../lib/operations.js';
 import {fiscalPayment,fiscalKey,fiscalReview} from '../lib/fiscal.js';
 import {indicativeBalance} from '../lib/finance.js';
 import {paymentAmount} from '../lib/promotions.js';
@@ -11,6 +12,7 @@ export default async function handler(req,res){try{
  if(!digest)throw new HttpError(503,'admin_not_configured');await protectApi(req,'admin');
  if(!verifyAdminToken(body.token,digest))throw new HttpError(403,'invalid_admin');
  if(body.metrics===true)return res.status(200).json(await metricsSummary());
+ if(body.operations===true)return res.status(200).json(await operationsSummary());
  const mode=stripeMode();if(mode==='unknown'||(process.env.VERCEL_ENV==='production'&&mode!=='live')||(process.env.VERCEL_ENV==='preview'&&mode!=='test'))throw new HttpError(503,'configuration_missing');
  if(body.diagnostics===true){let account=false,redisOk=false,openai=false,webhook=false;await Promise.all([
  (async()=>{try{const a=await stripe('account');account=a.charges_enabled===true&&a.payouts_enabled===true&&a.details_submitted===true;}catch{}})(),

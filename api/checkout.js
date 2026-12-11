@@ -1,7 +1,8 @@
+import {recordOperation} from '../lib/operations.js';
 import {promotionQuote,paymentAmount,normalizeCode} from '../lib/promotions.js';
 import {checkoutFingerprint,journalKey,readRecord,beginCheckout,recordCheckout} from '../lib/checkout-journal.js';
 import {post,assertConfigured,checkoutEnabled,assertPaymentMode,requireInput,validHex,validSession,equal,jurisdictions,languages,checkoutLimit,reserveCheckoutCapacity,reserveAiExposure,redis,siteUrl,stripe,planFor,categories,CURRENCY,respondError,HttpError} from '../lib/server.js';
-export default async function handler(req,res){try{
+export default async function handler(req,res){const started=performance.now();try{
  const b=post(req,res);assertConfigured();assertPaymentMode();requireInput(validHex(b.documentHash)&&validHex(b.proofHash));requireInput(jurisdictions.includes(b.jurisdiction)&&languages.includes(b.language));const tier=b.tier??'standard',plan=planFor(tier),category=b.category??'auto';requireInput(!!plan&&categories.includes(category));const origin=siteUrl(),deployed=['preview','production'].includes(process.env.VERCEL_ENV);
  await checkoutLimit(req);
  requireInput(b.promotionCode===undefined||(typeof b.promotionCode==='string'&&b.promotionCode.length<=24));const promotionCode=normalizeCode(b.promotionCode);
@@ -41,5 +42,5 @@ export default async function handler(req,res){try{
  if(typeof session.url!=='string'||!session.url.startsWith('https://checkout.stripe.com/'))throw new HttpError(502,'payment_service_unavailable');
  if(!validSession(session.id)||(process.env.VERCEL_ENV==='preview'&&!session.id.startsWith('cs_test_'))||(process.env.VERCEL_ENV==='production'&&!session.id.startsWith('cs_live_')))throw new HttpError(502,'payment_service_unavailable');
  if(deployed)await recordCheckout(key,fingerprint,record.pending,session.id);
- return res.status(200).json({url:session.url,sessionId:session.id});
- }catch(e){return respondError(res,e);}}
+ await recordOperation('checkout',null,performance.now()-started);return res.status(200).json({url:session.url,sessionId:session.id});
+ }catch(e){await recordOperation('checkout',e,performance.now()-started);return respondError(res,e);}}
