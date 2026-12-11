@@ -121,3 +121,6 @@ Set AI_INPUT_EUR_PER_MTOK and AI_OUTPUT_EUR_PER_MTOK for the configured model us
 
 ### v5.3.15–5.3.16: operations and performance
 Set TRANSPARENT_OPERATIONS=true separately in approved preview/production environments to collect bounded aggregate counts, fixed failure categories and response durations, visible under Admin → Monitorização técnica. Retention eight days, maximum 2,000 entries per scope/day, writes best effort (one-second deadline). Only observed successes/failures are counted; this is not uptime monitoring or a complete request log. No billing changes. The report page no longer duplicates the server payment verification, PDF export code loads on demand, document hints are debounced and health checks use short timeouts and deployment/model-specific caching. The fiscal and live launch gates remain unchanged.
+
+### v5.3.17–5.3.19 — Search readiness
+All 19 public pages include explicit sharing metadata, private HTML shells have noindex and no-store, and the admin panel links to the verified-owner search consoles. Run `npm run seo:probe` after deployment for a read-only HTTP check of public resources. See [search indexing checklist](docs/search-indexing.md). Actual indexing requires separate owner verification; no sitemap submission, DNS change or IndexNow notification is performed automatically.
