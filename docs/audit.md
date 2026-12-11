@@ -11,3 +11,8 @@ Use Node-side polling with page.evaluate while keeping the production CSP. Enfor
 Run 48787750774: 96/96 unit tests; Chromium desktop and mobile journeys passed. Legislation sources unavailable. Vercel audit preview READY; public status confirmed checkout paused, launch-check unavailable (404).
 ## 5.3.22
 Bound PDF/OCR initialization, recognition and cleanup; discard late workers; fail rather than accept sparse native PDF text after unreliable OCR. Browser regression tests for invalid file replacements preserving the prior document. Legislation probe now distinguishes fixed HTTP/content/redirect/verification/network reasons; no raw error text. Real PDF/OCR engine and external integration testing remain outstanding. No live payments, fiscal changes or new provider activation.
+
+## 5.3.22 verified
+Run 48791318977: 99/99 unit tests, desktop/mobile browser journeys passed. Four legislation probes returned text_not_verified; no current statutory text established.
+## 5.3.23 quality regression
+Conservative explicit-number matching extended to findings, factual descriptions, comparison, summary and chat. Overall risk follows supported findings rather than the unverified model-level label. Added ten fictional multilingual contract fixtures with mocked API output and premium comparison checks. These are deterministic grounding/validation tests, NOT evidence of actual model accuracy or legal correctness. Exact quotes and numbers do not establish meaning, units, negation, applicability or completeness. Calculations may require human review. Live model evaluation remains pending; no billable requests authorised.
