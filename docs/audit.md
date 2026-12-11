@@ -1,0 +1,3 @@
+# Technical audit — baseline 5.3.19
+GitHub Actions run 48787050429: syntax check passed, 93 of 94 unit tests passed. The deployed-charge fixture omitted the session ID now required by paidSession; browser checks and legislation probe were skipped.
+5.3.20: align the fixture with the actual Stripe response and explicitly test mismatched session IDs and modes. Preserve the strict validation. Reject oversized raw JSON before parsing; do not use untrusted forwarded-for fallback for deployed checkout rate buckets. Validate restored Stripe session live/test mode. Update browser assertions for the additional accessibility stylesheet, mobile menu and redundant verification removal. All changes need a new CI run; no real checkout or fiscal issuance authorized.

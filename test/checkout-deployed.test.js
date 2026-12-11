@@ -15,6 +15,7 @@ test('preview checkout with lost response reuses the saved session and never cre
  throw Error('unexpected network request');});
  const first=res();await checkout(req(b),first);assert.equal(first.code,200);assert.equal(calls,1);
  const resumed=res();await checkout(req({...b,retryOnly:true}),resumed);assert.equal(resumed.code,200);assert.equal(resumed.body.sessionId,id);assert.equal(calls,1);
+ current={...s,livemode:true};const wrongMode=res();await checkout(req(b),wrongMode);assert.equal(wrongMode.code,403);assert.equal(calls,1);
  process.env.TRANSPARENT_TEST_CHECKOUT='false';current={...s,status:'complete',payment_status:'paid'};const completed=res();await checkout(req(b),completed);assert.deepEqual(completed.body,{sessionId:id,resume:true});assert.equal(calls,1);
  const missing=res();await checkout(req({...b,proofHash:sha('unknown'),retryOnly:true}),missing);assert.equal(missing.body.error,'checkout_review_required');assert.equal(calls,1);
 });

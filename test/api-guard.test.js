@@ -5,6 +5,7 @@ test('post checks actual body bytes and requires JSON media type',()=>{
  const res={setHeader(){}};
  assert.throws(()=>post({method:'POST',headers:{'content-type':'application/jsonx'},body:{}},res),{status:415});
  assert.throws(()=>post({method:'POST',headers:{'content-type':'application/json'},body:{text:'€'.repeat(200000)}},res),{status:413});
+ assert.throws(()=>post({method:'POST',headers:{'content-type':'application/json'},body:' '.repeat(500001)+'{}'},res),{status:413});
  assert.deepEqual(post({method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body:{ok:true}},res),{ok:true});
 });
 test('deployed guard uses separate scopes and HMAC IP buckets, denies excess and fails closed',async t=>{
