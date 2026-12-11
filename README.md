@@ -107,3 +107,6 @@ Promotional codes are calculated server-side with a maximum discount of 25%. Pre
 
 ## 5.3.1 Growth dashboard and draft safety
 Anonymous usage statistics remain opt-in and are accessible to the authenticated admin independently of Stripe. Dashboard identifies whether collection is enabled, shows daily views and separately lists gross paid checkout amounts and counts by promotional code. Campaign source labels are allowlisted; known same-origin referrals are categorized separately, but browser/referrer restrictions may hide attribution. Free-analysis clicks use one common event handler. Restored checkout categories cannot be overridden by navigation query parameters. No production payment flag or promotion configuration is changed. Complete browser, Stripe test-mode checkout and delivery validation before launch.
+
+## 5.3.2 Search metadata and campaign links
+Nine core public pages include factual WebSite/WebPage structured metadata. Titles and descriptions on core pages are clearer and consistent with social previews. No fabricated ratings, offers, or merchant identity. A local admin utility creates fixed-channel UTM links for four public destinations, without identifying visitors or automatically activating a discount. Search engine submission and verification still require the owner's verified accounts. No payment or campaign activation was performed.
