@@ -124,3 +124,6 @@ Set TRANSPARENT_OPERATIONS=true separately in approved preview/production enviro
 
 ### v5.3.17–5.3.19 — Search readiness
 All 19 public pages include explicit sharing metadata, private HTML shells have noindex and no-store, and the admin panel links to the verified-owner search consoles. Run `npm run seo:probe` after deployment for a read-only HTTP check of public resources. See [search indexing checklist](docs/search-indexing.md). Actual indexing requires separate owner verification; no sitemap submission, DNS change or IndexNow notification is performed automatically.
+
+### Operator-only verification (5.3.27)
+In a trusted non-production environment with credentials already configured securely, `TRANSPARENT_ALLOW_READONLY_PROBE=true npm run integration:probe` checks connectivity without creating a checkout. Separately, `TRANSPARENT_ALLOW_MODEL_PROBE=true npm run model:probe` makes one potentially billable OpenAI generation on a fixed fictional contract, capped at 1800 output tokens, with no automatic retry or customer data. Review the cost before explicitly opting in. Do not set these switches in production or CI. The model probe does not establish a successful Stripe payment or legal correctness.
