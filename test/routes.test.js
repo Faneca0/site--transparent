@@ -13,7 +13,7 @@ function res(){return {code:200,headers:{},body:null,setHeader(k,v){this.headers
 const json=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});
 function fixture(t,overrides={}){
  const old={...process.env};Object.assign(process.env,{PAID_LAUNCH_APPROVED:'true',STRIPE_SECRET_KEY:'test-key',OPENAI_API_KEY:'test-key',UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'test-token',SITE_URL:'https://transparent.example'});
- const cache=new Map();let ai=0,checkoutParams;
+ const cache=new Map();let ai=0,checkoutParams,failAI=false;
  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
   if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'))return json({...session,...overrides});
   if(url==='https://api.stripe.com/v1/checkout/sessions'){checkoutParams=opts.body;return json({id,url:'https://checkout.stripe.com/c/pay/test'});}
@@ -23,11 +23,11 @@ function fixture(t,overrides={}){
    else if(cmd==='EVAL'){if(a[0].includes('INCR'))result=1;else if(cache.get(a[2])!==a[3])result=0;else if(a[0].includes("'DEL'")){cache.delete(a[2]);result=1;}else{cache.set(a[2],a[4]);result=1;}}
    else throw Error('unexpected redis command');
    return json({result});}
-  if(url==='https://api.openai.com/v1/chat/completions'){ai++;return json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(report)}}]});}
+  if(url==='https://api.openai.com/v1/chat/completions'){ai++;if(failAI)return new Response('{}',{status:503});return json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(report)}}]});}
   throw Error('unexpected url '+url);
  });
  t.after(()=>{mock.mock.restore();for(const k of Object.keys(process.env))if(!(k in old))delete process.env[k];Object.assign(process.env,old);});
- return {cache,ai:()=>ai,params:()=>checkoutParams};
+ return {cache,ai:()=>ai,params:()=>checkoutParams,failAI:()=>{failAI=true;}};
 }
 test('checkout sends hashes only and a fixed server-side price',async t=>{const f=fixture(t);const r=res();await checkout(req({startNow:true,documentHash:sha(doc),proofHash:sha(proof),language:'en',jurisdiction:'unknown'}),r);assert.equal(r.code,200);assert.equal(f.params().get('line_items[0][price_data][unit_amount]'),'699');assert.equal(f.params().get('metadata[document_hash]'),sha(doc));assert.ok(!f.params().toString().includes(doc));assert.equal(f.ai(),0);});
 test('unpaid checkout never reaches AI',async t=>{const f=fixture(t,{payment_status:'unpaid'});const r=res();await analyse(req({sessionId:id,proof,texto:doc}),r);assert.equal(r.code,402);assert.equal(f.ai(),0);});
@@ -40,3 +40,5 @@ test('checkout fails closed if storage is not configured',async t=>{const f=fixt
 test('GET is rejected by analysis and checkout',async t=>{fixture(t);const a=res(),b=res();await analyse(req({},'GET'),a);await checkout(req({},'GET'),b);assert.equal(a.code,405);assert.equal(b.code,405);});
 
 test('lost response can be regenerated before delivery acknowledgement without a second payment',async t=>{const f=fixture(t);const first=res();await analyse(req({sessionId:id,proof,texto:doc}),first);assert.equal(first.code,200);assert.match([...f.cache.values()][0],/^issued:/);const second=res();await analyse(req({sessionId:id,proof,texto:doc}),second);assert.equal(second.code,200);assert.equal(f.ai(),2);const ack=res();await analyse(req({sessionId:id,proof,ack:second.body.receipt}),ack);assert.equal(ack.code,200);assert.deepEqual([...f.cache.values()],['done']);});
+
+ test('failed regeneration preserves the previously issued receipt for acknowledgement',async t=>{const f=fixture(t),first=res();await analyse(req({sessionId:id,proof,texto:doc}),first);assert.equal(first.code,200);f.failAI();const retry=res();await analyse(req({sessionId:id,proof,texto:doc}),retry);assert.equal(retry.code,502);assert.ok([...f.cache.values()].includes('issued:'+first.body.receipt));const ack=res();await analyse(req({sessionId:id,proof,ack:first.body.receipt}),ack);assert.equal(ack.code,200);});

@@ -3,10 +3,10 @@ import {planFor} from '../lib/server.js';
 import {metricsSummary} from '../lib/metrics.js';
 import {adminDigest,verifyAdminToken} from '../lib/admin-auth.js';
 import {commercialReadiness} from '../lib/merchant.js';
-import {post,stripe,redis,respondError,HttpError,stripeMode} from '../lib/server.js';
+import {post,stripe,redis,respondError,HttpError,stripeMode,protectApi} from '../lib/server.js';
 export default async function handler(req,res){try{
  const body=post(req,res);const digest=adminDigest();
- if(!digest)throw new HttpError(503,'admin_not_configured');
+ if(!digest)throw new HttpError(503,'admin_not_configured');await protectApi(req,'admin');
  if(!verifyAdminToken(body.token,digest))throw new HttpError(403,'invalid_admin');
  if(body.metrics===true)return res.status(200).json(await metricsSummary());
  const mode=stripeMode();if(mode==='unknown'||(process.env.VERCEL_ENV==='production'&&mode!=='live')||(process.env.VERCEL_ENV==='preview'&&mode!=='test'))throw new HttpError(503,'configuration_missing');

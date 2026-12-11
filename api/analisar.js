@@ -1,15 +1,15 @@
 import {randomBytes} from 'node:crypto';
-import {post,assertConfigured,paidSession,validateDocument,redis,generateReport,respondError,HttpError,RETENTION,planFor} from '../lib/server.js';
+import {post,assertConfigured,paidSession,validateDocument,redis,generateReport,respondError,HttpError,RETENTION,planFor,protectApi} from '../lib/server.js';
 export const config={maxDuration:120};
 export default async function handler(req,res){
- let key,lock,acquired=false;
+ let key,lock,priorIssued,acquired=false;
  try{
-  const b=post(req,res);assertConfigured();const metadata=await paidSession(b.sessionId,b.proof);key='tr:v4:report:'+b.sessionId;
+  const b=post(req,res);assertConfigured();await protectApi(req,'payment');const metadata=await paidSession(b.sessionId,b.proof);key='tr:v4:report:'+b.sessionId;
   const existing=await redis('GET',key);
   if(b.ack!==undefined){if(typeof b.ack!=='string'||!/^[a-f0-9]{36}$/.test(b.ack))throw new HttpError(400,'invalid_input');if(existing==='done')return res.status(200).json({acknowledged:true});const acknowledged=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,'issued:'+b.ack,'done',RETENTION);if(Number(acknowledged)!==1)throw new HttpError(409,'analysis_in_progress');return res.status(200).json({acknowledged:true});}
   if(existing==='done')throw new HttpError(410,'report_delivered');
   if(existing&&!(typeof existing==='string'&&existing.startsWith('issued:')))throw new HttpError(409,'analysis_in_progress');
-  validateDocument(b.texto,metadata.document_hash);
+  validateDocument(b.texto,metadata.document_hash);priorIssued=existing;
   lock='lock:'+randomBytes(18).toString('hex');
   acquired=existing?Number(await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,existing,lock,180))===1:(await redis('SET',key,lock,'NX','EX',180))==='OK';if(!acquired)throw new HttpError(409,'analysis_in_progress');
   const attempts=Number(await redis('EVAL',"local n=tonumber(redis.call('GET',KEYS[1]) or '0'); if n>=3 then return -1 end; n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n",1,'tr:v3:attempts:'+b.sessionId,RETENTION));
@@ -20,5 +20,5 @@ export default async function handler(req,res){
   const stored=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,'issued:'+receipt,RETENTION);
   if(Number(stored)!==1)throw new HttpError(503,'storage_unavailable');
   acquired=false;return res.status(200).json({report,receipt,cached:false,tier:metadata.tier,questions:planFor(metadata.tier).questions,jurisdiction:metadata.jurisdiction,category:metadata.category||'auto'});
- }catch(e){if(acquired){try{await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end; return 0",1,key,lock);}catch{/* lock expires automatically */}}return respondError(res,e);}
+ }catch(e){if(acquired){try{if(priorIssued){await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,priorIssued,RETENTION);}else{await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end; return 0",1,key,lock);}}catch{/* lock expires automatically */}}return respondError(res,e);}
 }
