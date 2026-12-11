@@ -1,6 +1,6 @@
 {
   "name": "transparent-contracts",
-  "version": "5.3.10",
+  "version": "5.3.11",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,6 +8,6 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check api/checkout.js && node --check api/analisar.js && node --check api/verificar.js && node --check lib/server.js && node --check assets/app.js && node --check assets/report.js && node --check assets/i18n.js && node --check api/chat.js && node --check assets/local.js && node --check assets/upgrade.js && node --check api/admin.js && node --check assets/admin.js && node --check lib/legislation.js && node --check api/status.js && node --check assets/site.js && node --check assets/navigation.js && node --check assets/opening-v51.js && node --check api/stripe-webhook.js && node --check api/launch-check.js && node --check api/service-health.js && node --check assets/service-health.js && node --check assets/pdf-export.js && node --check lib/merchant.js && node --check api/merchant.js && node --check assets/merchant.js && node --check lib/checkout-journal.js && node --check lib/admin-auth.js && node --check api/metrics.js && node --check lib/metrics.js && node --check assets/metrics.js && node --check assets/metric-source.js && node --check assets/campaign-links.js && node --check lib/promotions.js && node --check api/promotion.js && node --check lib/finance.js && node --check assets/file-safety.js && node --check lib/report-quality.js && node --check lib/email-config.js && node --check lib/confirmation.js"
+    "check": "node --check api/checkout.js && node --check api/analisar.js && node --check api/verificar.js && node --check lib/server.js && node --check assets/app.js && node --check assets/report.js && node --check assets/i18n.js && node --check api/chat.js && node --check assets/local.js && node --check assets/upgrade.js && node --check api/admin.js && node --check assets/admin.js && node --check lib/legislation.js && node --check api/status.js && node --check assets/site.js && node --check assets/navigation.js && node --check assets/opening-v51.js && node --check api/stripe-webhook.js && node --check api/launch-check.js && node --check api/service-health.js && node --check assets/service-health.js && node --check assets/pdf-export.js && node --check lib/merchant.js && node --check api/merchant.js && node --check assets/merchant.js && node --check lib/checkout-journal.js && node --check lib/admin-auth.js && node --check api/metrics.js && node --check lib/metrics.js && node --check assets/metrics.js && node --check assets/metric-source.js && node --check assets/campaign-links.js && node --check lib/promotions.js && node --check api/promotion.js && node --check lib/finance.js && node --check assets/file-safety.js && node --check lib/report-quality.js && node --check lib/email-config.js && node --check lib/confirmation.js && node --check lib/fiscal.js"
   }
 }

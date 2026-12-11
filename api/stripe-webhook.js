@@ -1,3 +1,4 @@
+import {registerFiscalPayment} from '../lib/fiscal.js';
 import {sendPurchaseConfirmation} from '../lib/confirmation.js';
 import {paymentAmount} from '../lib/promotions.js';
 import {createHmac,timingSafeEqual} from 'node:crypto';
@@ -41,7 +42,7 @@ export default async function handler(req,res){try{
   // Store only technical session ID and state, never the event, document, customer data or report.
   const result=await redis('EVAL',"local old=redis.call('GET',KEYS[1]); if old=='paid' or old==ARGV[1] then return 1 end; if ARGV[1]=='pending' and old then return 1 end; redis.call('SET',KEYS[1],ARGV[1],'EX',ARGV[2]); return 1",1,'tr:v6:payment:'+status.id,status.state,RETENTION);
   if(Number(result)!==1)throw new HttpError(503,'storage_unavailable');
-  if(status.state==='paid')await sendPurchaseConfirmation(event.data.object,event.created);
+  if(status.state==='paid'){await registerFiscalPayment(event.data.object,live);await sendPurchaseConfirmation(event.data.object,event.created);}
  }
  return res.status(200).json({received:true});
  }catch(e){return respondError(res,e);}}
