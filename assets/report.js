@@ -1,4 +1,5 @@
 import {installAccessibility} from './accessibility.js';
+import {acknowledgeDelivery} from './delivery-ack.js';
 import {v3} from './upgrade.js';
 import {estimate,reminderFile} from './local.js';
 import {getLanguage,translate,SESSION_KEY,request} from './i18n.js';
@@ -90,7 +91,7 @@ async function run(){
   if(!data.report)throw Error('invalid_report');
   render(data.report,data);
   delivered=true;try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto');}catch{}
-  if(data.receipt)request('/api/analisar',{sessionId,proof:draft.proof,ack:data.receipt}).catch(()=>{});
+  if(data.receipt)void acknowledgeDelivery(request,{sessionId,proof:draft.proof,ack:data.receipt},{active:()=>delivered&&!leaving&&!!draft}).catch(()=>{});
  }catch(e){fail(e.message);}finally{running=false;}
 }
 $('retry').addEventListener('click',run);
