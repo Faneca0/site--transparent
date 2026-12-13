@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {minimumPresentationMs,remainingPresentationMs} from '../assets/analysis-loader-v565.js';
+test('presentation durations are tier-specific and never add delay after a slow result',()=>{assert.equal(minimumPresentationMs('free'),7000);assert.equal(minimumPresentationMs('standard'),10000);assert.equal(minimumPresentationMs('premium'),12000);assert.equal(remainingPresentationMs('free',2000),5000);assert.equal(remainingPresentationMs('premium',15000),0);});
