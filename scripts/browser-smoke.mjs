@@ -22,21 +22,25 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});await mkdir('browser-results',{recursive:true});
 try{
- // Verify seasonal layer in desktop and mobile, independent of the actual CI date.
+ // Verify the exact seasonal edge geometry and owner-only theme on desktop and mobile.
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   const winter=await browser.newContext({viewport,locale:'pt-PT',reducedMotion:'reduce'});const page=await winter.newPage();
+  await page.addInitScript(()=>localStorage.setItem('transparent:winter2026:off','1'));
   await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
-  await page.goto(origin);await page.locator('.winter-toggle').waitFor();
+  const checkCaps=async()=>{const bad=await page.locator('.winter-cap').evaluateAll(caps=>caps.filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none').map(e=>{const p=e.parentElement,s=getComputedStyle(e);return {surface:p.className,top:s.top,left:s.left,right:s.right,anchored:e.offsetParent===p,dy:e.offsetTop,dx:e.offsetLeft};}).filter(x=>x.top!=='0px'||x.left!=='0px'||x.right!=='0px'||!x.anchored||x.dy!==0||x.dx!==0));assert.deepEqual(bad,[]);};
+  await page.goto(origin);await page.locator('.winter-hat').first().waitFor({state:'attached'});
   assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('winter-2026')));
-  assert.ok(await page.locator('.winter-hat').count()>0);assert.ok(await page.locator('.winter-cap').count()>0);
+  assert.equal(await page.locator('.winter-toggle,.winter-controls').count(),0);
   assert.ok(await page.locator('.site-header>.winter-cap').evaluate(el=>parseFloat(getComputedStyle(el).height)>=16));
-  assert.ok(await page.locator('.glass-tabbar>.winter-cap').count()===1);
+  assert.equal(await page.locator('.glass-tabbar>.winter-cap').count(),1);
   assert.notEqual(await page.locator('.site-header .winter-hat').evaluate(el=>getComputedStyle(el).transform),'none');
-  assert.ok(await page.locator('.home-tile>.winter-cap').first().evaluate(el=>parseFloat(getComputedStyle(el).height)>=17));
   assert.equal(await page.locator('.winter-snowfall').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   assert.equal(await page.locator('.winter-snowfall').isVisible(),false);
-  await page.locator('#navigation-loader').waitFor({state:'hidden',timeout:6000});await page.locator('.winter-toggle').click();assert.equal(await page.locator('.winter-toggle').getAttribute('aria-pressed'),'false');
-  await page.goto(origin+'/planos.html');await page.locator('.winter-toggle').waitFor();assert.equal(await page.locator('.winter-toggle').getAttribute('aria-pressed'),'false');await page.locator('.winter-toggle').click();assert.equal(await page.locator('.plan-card .winter-cap').count(),3);await page.emulateMedia({media:'print'});assert.equal(await page.locator('.winter-cap').first().isVisible(),false);await winter.close();
+  await page.locator('#navigation-loader').waitFor({state:'hidden',timeout:6000});await checkCaps();
+  if(viewport.width===390){await page.locator('.mobile-nav-toggle').click();await page.locator('.mobile-open>.winter-cap').waitFor({state:'visible'});await checkCaps();await page.keyboard.press('Escape');}
+  await page.screenshot({path:'browser-results/winter-'+viewport.width+'.png',fullPage:true});
+  await page.goto(origin+'/planos.html');await page.locator('.plan-card .winter-cap').first().waitFor({state:'attached'});assert.equal(await page.locator('.plan-card .winter-cap').count(),3);await checkCaps();assert.equal(await page.locator('.winter-toggle,.winter-controls').count(),0);
+  await page.screenshot({path:'browser-results/winter-plans-'+viewport.width+'.png',fullPage:true});await page.emulateMedia({media:'print'});assert.equal(await page.locator('.winter-cap').first().isVisible(),false);await winter.close();
  }
  for(const [name,viewport] of Object.entries({desktop:{width:1440,height:1000},mobile:{width:390,height:844}})){
   const context=await browser.newContext({viewport,locale:'pt-PT',isMobile:name==='mobile',hasTouch:name==='mobile'});
