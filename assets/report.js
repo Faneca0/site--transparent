@@ -1,3 +1,4 @@
+import {renderReportOverview} from './report-layout-v560.js';
 import {BETA_KEY,betaText} from './free-beta.js';
 import {installAccessibility} from './accessibility.js';
 import {acknowledgeDelivery} from './delivery-ack.js';
@@ -67,13 +68,8 @@ function attachReader(root){
 function render(report,data={}){
  $('report-type').textContent=report.documentType||'';
  const root=$('report-body');root.replaceChildren();if(beta)root.append(element('p',betaText(lang,'report'),'message'));
- const overall=element('div',null,'report-risk');overall.append(element('strong',t('overall')),pill(report.risk));root.append(overall,element('p',t('qualitative'),'muted small-text'));
- section(root,'summary',report.summary);
- const findings=element('section');findings.append(element('h2',t('findings')));if(!report.findings?.length)findings.append(element('p',u('noGrounded'),'muted'));
- for(const f of report.findings||[]){const card=element('article',null,'finding'),head=element('div',null,'finding-head');head.append(element('h3',f.title),pill(f.risk));card.append(head,element('p',f.explanation));
- if(f.evidenceVerified&&f.evidence){card.append(element('div',t('evidence'),'kicker'),element('blockquote',f.evidence));}else card.append(element('p',t('noEvidence'),'muted small-text'));
- if(f.action){const action=element('div',null,'action');action.append(element('strong',t('action')),element('p',f.action));card.append(action);}findings.append(card);}
- root.append(findings);renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data);
+ renderReportOverview(root,report,lang);
+ renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data);
  $('loading').hidden=true;$('failure').hidden=true;$('report').hidden=false;
 }
 function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=betaText(lang,key)||(key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key));$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}
