@@ -22,6 +22,18 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});await mkdir('browser-results',{recursive:true});
 try{
+ // Verify seasonal layer in desktop and mobile, independent of the actual CI date.
+ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+  const winter=await browser.newContext({viewport,locale:'pt-PT',reducedMotion:'reduce'});const page=await winter.newPage();
+  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
+  await page.goto(origin);await page.locator('.winter-toggle').waitFor();
+  assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('winter-2026')));
+  assert.ok(await page.locator('.winter-hat').count()>0);assert.ok(await page.locator('.winter-cap').count()>0);
+  assert.equal(await page.locator('.winter-snowfall').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  assert.equal(await page.locator('.winter-snowfall').isVisible(),false);
+  await page.locator('#navigation-loader').waitFor({state:'hidden',timeout:6000});await page.locator('.winter-toggle').click();assert.equal(await page.locator('.winter-toggle').getAttribute('aria-pressed'),'false');
+  await page.goto(origin+'/planos.html');await page.locator('.winter-toggle').waitFor();assert.equal(await page.locator('.winter-toggle').getAttribute('aria-pressed'),'false');await page.locator('.winter-toggle').click();assert.equal(await page.locator('.plan-card .winter-cap').count(),3);await page.emulateMedia({media:'print'});assert.equal(await page.locator('.winter-cap').first().isVisible(),false);await winter.close();
+ }
  for(const [name,viewport] of Object.entries({desktop:{width:1440,height:1000},mobile:{width:390,height:844}})){
   const context=await browser.newContext({viewport,locale:'pt-PT',isMobile:name==='mobile',hasTouch:name==='mobile'});
   // Supply the exact installed PDF.js modules in place of CDN transport, without mocking the extraction engine.
