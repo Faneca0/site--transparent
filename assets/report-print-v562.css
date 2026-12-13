@@ -1,0 +1,89 @@
+/* A4 presentation of the existing report DOM, shared by sample and real reports. */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body.report-print {
+    color-scheme: light; --paper:#edf5ff; --ink:#071c43; --muted:#435979;
+    --green:#095bd5; --green2:#176ee7; --line:#b6d2f3; --soft:#dfedff;
+    --lux-glass:linear-gradient(145deg,#ffffffb8,#cbe5ff65);
+    --lux-edge:#ffffffd9; --lux-shadow:0 12px 35px #1769bb24,inset 0 1px 2px #fff;
+    --lux-wave:radial-gradient(ellipse at 85% 20%,#85c5ff82,transparent 58%),radial-gradient(ellipse at 10% 70%,#fff9,transparent 62%),linear-gradient(125deg,#eaf5ff,#c9e6ff);
+    --risk-high:#fbe2d7; --risk-high-ink:#923a23; --risk-medium:#f8edd0; --risk-medium-ink:#745500;
+    --risk-low:#e2f1e4; --risk-low-ink:#22583b; --risk-unknown:#e9edeb; --risk-unknown-ink:#455753;
+    margin:0!important; padding:0!important; min-height:0; background:#fff!important; color:var(--ink)!important;
+    font:10pt/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .report-print *, .report-print *::before, .report-print *::after { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .report-print .no-print,.report-print [hidden],.report-print .site-header,.report-print .page-footer,
+  .report-print .glass-tabbar,.report-print .breadcrumb,.report-print .lux-example-heading,
+  .report-print .topic-actions,.report-print .skip-link,.report-print .report-head { display:none!important; }
+  .report-print .report-shell,.report-print #main-content,.report-print .example-section,.report-print .lux-example {
+    display:block; width:100%!important; max-width:none!important; margin:0!important; padding:0!important;
+  }
+  .report-print .report-card { padding:0; border:0; background:none; box-shadow:none; overflow:visible; }
+  .report-print #report,.report-print .lux-example-card {
+    display:block; width:100%; max-width:none; margin:0; padding:5mm;
+    border:1px solid #b6d2f3; border-radius:18px; background:var(--lux-wave);
+    box-shadow:none; backdrop-filter:none; transform:none; overflow:visible;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  }
+  .report-print .report-brand { display:block; margin:0 0 2mm; }
+  .report-print .report-brand img { width:32mm!important; height:auto!important; filter:none!important; }
+  .report-print .kicker { color:var(--green); font-size:8pt; font-weight:700; letter-spacing:.08em; }
+  .report-print #report-title,.report-print .lux-report-title { font:400 27pt/1.1 Georgia,serif; color:var(--ink); margin:2mm 0; letter-spacing:-.03em; }
+  .report-print .report-type { color:var(--muted); margin:1mm 0 3mm; }
+  .report-print h2 { font:400 17pt/1.15 Georgia,serif; color:var(--ink); margin:4mm 0 2mm; break-after:avoid; }
+  .report-print h3 { font:700 11pt/1.3 system-ui,sans-serif; color:var(--ink); margin:0; break-after:avoid; }
+  .report-print p { margin:2mm 0; orphans:2; widows:2; }
+  .report-print .muted,.report-print .report-disclaimer { color:var(--muted); }
+  .report-print .small-text,.report-print .report-disclaimer { font-size:8.5pt; }
+  .report-print .lux-report-grid { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:3mm; align-items:start; margin:4mm 0; }
+  .report-print .lux-report-left { min-width:0; }
+  .report-print .lux-summary,.report-print .lux-metric,.report-print .lux-findings,
+  .report-print .lux-finding-summary,.report-print .lux-recommendations,.report-print .lux-recommendations article,
+  .report-print .finding,.report-print .decision-card {
+    background:var(--lux-glass); border:1px solid var(--lux-edge); border-radius:14px; box-shadow:var(--lux-shadow);
+    min-width:0; overflow-wrap:anywhere; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  }
+  .report-print .lux-summary { display:flex; gap:2mm; align-items:center; padding:3mm; break-inside:avoid; }
+  .report-print .lux-summary>div:first-child { flex:1; min-width:0; }
+  .report-print .lux-summary h2,.report-print .lux-findings>h2 { font:400 16pt/1.1 Georgia,serif; margin:0 0 2mm; }
+  .report-print .lux-risk-ring.report-risk { display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:23mm; height:23mm; flex:0 0 23mm; padding:1mm; gap:1mm; margin:0; text-align:center;
+    border:3px solid #90c6ff; border-top-color:#176ee7; border-right-color:#176ee7; border-radius:50%;
+    background:var(--lux-glass); box-shadow:var(--lux-shadow); font-size:7.5pt; }
+  .report-print .lux-risk-ring strong { font-size:8pt; line-height:1.15; }
+  .report-print .lux-risk-ring .pill { font-size:7pt; margin:0; white-space:normal; text-align:center; }
+  .report-print .lux-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5mm; margin:3mm 0; }
+  .report-print .lux-metric { display:flex; flex-direction:column; align-items:flex-start; gap:1mm; padding:2mm; break-inside:avoid; }
+  .report-print .lux-metric span { font-size:7.5pt; color:var(--muted); }
+  .report-print .lux-metric strong { font-size:8pt; line-height:1.3; overflow-wrap:anywhere; }
+  .report-print .lux-findings { padding:3mm; break-inside:avoid; }
+  .report-print .lux-finding-summary { display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; gap:1.5mm; margin:2mm 0; padding:2mm; break-inside:avoid; }
+  .report-print .lux-finding-summary strong { font-size:9pt; }
+  .report-print .lux-finding-summary .pill { white-space:normal; text-align:center; }
+  .report-print .pill { font-size:8pt; }
+  .report-print .pill.high,.report-print .pill.critical { background:var(--risk-high); color:var(--risk-high-ink); }
+  .report-print .pill.medium { background:var(--risk-medium); color:var(--risk-medium-ink); }
+  .report-print .pill.low { background:var(--risk-low); color:var(--risk-low-ink); }
+  .report-print .pill.indeterminate { background:var(--risk-unknown); color:var(--risk-unknown-ink); }
+  .report-print .lux-metric svg,.report-print .lux-finding-summary svg,.report-print .lux-recommendations article svg { display:block; width:17px; height:17px; color:var(--green); flex:none; }
+  .report-print .lux-recommendations { display:block; padding:3mm; margin:4mm 0; break-inside:auto; }
+  .report-print .lux-rec-heading { display:flex; align-items:center; gap:2mm; break-after:avoid; }
+  .report-print .lux-rec-heading img { display:block; width:22mm; height:15mm; object-fit:contain; }
+  .report-print .lux-rec-heading h2 { margin:0; }
+  .report-print .lux-recommendations article { display:inline-block; vertical-align:top; width:calc((100% - 4mm)/3); margin:2mm 2mm 0 0; padding:3mm; break-inside:avoid; }
+  .report-print .lux-recommendations article:nth-of-type(3n) { margin-right:0; }
+  .report-print .lux-recommendations article h3 { margin:1mm 0; }
+  .report-print .lux-recommendations article p { font-size:9pt; margin:0; }
+  .report-print .lux-finding-details { margin:4mm 0; }
+  .report-print .finding,.report-print .decision-card { padding:3mm; margin:2.5mm 0; break-inside:avoid; }
+  .report-print .finding-head { display:flex; align-items:center; justify-content:space-between; gap:2mm; break-after:avoid; }
+  .report-print .finding blockquote,.report-print .fact-quote,.report-print .finding .action { background:#edf5ff; color:var(--ink); border-color:#90c6ff; border-radius:8px; padding:2.5mm; margin:2mm 0; }
+  .report-print .report-list li { margin:1mm 0; overflow-wrap:anywhere; }
+  .report-print .report-disclaimer { border-top:1px solid var(--line); padding-top:2mm; break-inside:avoid; }
+  .report-print a { color:var(--green); overflow-wrap:anywhere; }
+  .report-print a[href]::after { content:none!important; }
+}
+/* Avoid inherited content-box widths for the three-column recommendation row. */
+@media print { .report-print *, .report-print *::before, .report-print *::after { box-sizing:border-box; } }
