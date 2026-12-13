@@ -131,3 +131,7 @@ In a trusted non-production environment with credentials already configured secu
 
 ## Payment configuration (5.6.6)
 Production uses the explicit PAID_LAUNCH_APPROVED switch, a live Stripe key and webhook secret. The commercial checklist is informational, not certification or a runtime payment gate. No fiscal or consumer-law checks are marked complete by enabling the switch. Operator remains responsible for applicable registration, invoicing, merchant disclosures and support/consumer obligations before trading. Preview remains test-only; never use live keys there. Payment verification, fixed server-side prices, idempotency, limits and document proof remain mandatory.
+
+
+## Christmas presentation 5.6.8
+A seasonal client-only layer adds snow, a removable Santa hat on the existing brand and frosted top edges. Runs 1 December 2026 through 6 January 2027 (UTC); footer toggle persists locally, reduced motion disables snowfall, all decorations hidden when printing. No API, checkout, Stripe, analysis or report logic changed. Roll back to backup/2026-12-13-working-payments-v567 to restore the previous release.
