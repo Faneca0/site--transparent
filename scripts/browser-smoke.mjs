@@ -29,6 +29,10 @@ try{
   await page.goto(origin);await page.locator('.winter-toggle').waitFor();
   assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('winter-2026')));
   assert.ok(await page.locator('.winter-hat').count()>0);assert.ok(await page.locator('.winter-cap').count()>0);
+  assert.ok(await page.locator('.site-header>.winter-cap').evaluate(el=>parseFloat(getComputedStyle(el).height)>=16));
+  assert.ok(await page.locator('.glass-tabbar>.winter-cap').count()===1);
+  assert.notEqual(await page.locator('.site-header .winter-hat').evaluate(el=>getComputedStyle(el).transform),'none');
+  assert.ok(await page.locator('.home-tile>.winter-cap').first().evaluate(el=>parseFloat(getComputedStyle(el).height)>=17));
   assert.equal(await page.locator('.winter-snowfall').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   assert.equal(await page.locator('.winter-snowfall').isVisible(),false);
   await page.locator('#navigation-loader').waitFor({state:'hidden',timeout:6000});await page.locator('.winter-toggle').click();assert.equal(await page.locator('.winter-toggle').getAttribute('aria-pressed'),'false');

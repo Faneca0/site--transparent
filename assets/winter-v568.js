@@ -12,7 +12,7 @@ export function mountWinter(doc=document,win=window){
  const decorate=(parent,cls)=>{const span=doc.createElement('span');span.className=cls;span.setAttribute('aria-hidden','true');parent.append(span);};
  for(const logo of doc.querySelectorAll('.brand')){if(!logo.querySelector(':scope > img.brand-image'))continue;logo.classList.add('winter-logo-anchor');decorate(logo,'winter-hat');}
  const isReport=doc.body.classList.contains('report-print');
- const surfaces='.site-header,.home-hero.glass-hero,.lux-stage .lux-report,.lux-steps,.premium-strip,.lux-price-tile,.home-tile,.plan-card,.analysis-intro,.upload-card,.lux-example-card,.service-card,.topic-card,.feature-card,.legal-topic .report-card';
+ const surfaces='.site-header,.glass-tabbar,.site-header .nav nav,.home-hero.glass-hero,.lux-stage .lux-report,.lux-steps,.premium-strip,.lux-price-tile,.home-tile,.plan-card,.analysis-intro,.upload-card,.lux-example-card,.service-card,.topic-card,.feature-card,.legal-topic .report-card';
  for(const el of doc.querySelectorAll(isReport?'.site-header':surfaces)){if(win.getComputedStyle(el).position==='static')el.classList.add('winter-anchor');decorate(el,'winter-cap'+(el.matches('.lux-price-tile,.home-tile,.service-card,.feature-card')?' winter-small':''));}
  const hero=doc.querySelector('.home-hero.glass-hero');if(hero)decorate(hero,'winter-twinkle');
  const canvas=doc.createElement('canvas');canvas.className='winter-snowfall';canvas.setAttribute('aria-hidden','true');doc.body.append(canvas);
