@@ -44,3 +44,6 @@ Reject malformed Stripe/Redis JSON and unexpected response shapes with provider-
 
 ## 5.3.29
 Add preview-only opt-in demo link `/analisar.html?demo=1&plano=standard` (or premium). It loads the fictional test contract only after the backend confirms test mode, never replaces an existing checkout or automatically accepts consent, never initiates a payment, and ignores demo requests in production. Remove the demo parameter after use to avoid reloading it on checkout return. Extend Chromium regression for preview auto-loading and production non-loading. Production launch requirements unchanged; actual sandbox purchase and report generation still require end-to-end verification.
+
+## 5.3.30
+The authenticated, read-only admin diagnostics now show checkout configuration state and the existing commercial readiness checklist together with provider connectivity. No new mutation or activation endpoint, no changes to approval logic, no secret values and no payment creation. Added a concise launch validation sequence. CI must pass before release; configuration indicators alone are not end-to-end verification.
