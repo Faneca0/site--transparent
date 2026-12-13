@@ -47,3 +47,6 @@ Add preview-only opt-in demo link `/analisar.html?demo=1&plano=standard` (or pre
 
 ## 5.3.30
 The authenticated, read-only admin diagnostics now show checkout configuration state and the existing commercial readiness checklist together with provider connectivity. No new mutation or activation endpoint, no changes to approval logic, no secret values and no payment creation. Added a concise launch validation sequence. CI must pass before release; configuration indicators alone are not end-to-end verification.
+
+## 5.4.0
+Unify visual styles across public pages and private report/admin views, retaining brand artwork and dark mode. Faster nonessential opening animation; truthful public payment availability in three UI languages; localized document workflow; bound PDF page acquisition, text extraction, rendering and local file reads. Premium drafts and calculations omit unsupported numeric values; exact duplicate entries removed; OpenAI redirects rejected and malformed JSON mapped to known errors. New tests for status, workflow, and report grounding. This is not a guarantee of legal accuracy or bug-free software. No production launch gates, prices, identity, bank settings or fiscal configuration changed. Browser/CI validation required before release. Actual sandbox purchase and real model output remain pending; external law retrieval remains unverified.

@@ -178,6 +178,24 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/assets/public-v540.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/opening-v540.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
