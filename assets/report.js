@@ -1,11 +1,13 @@
+import {BETA_KEY,betaText} from './free-beta.js';
 import {installAccessibility} from './accessibility.js';
 import {acknowledgeDelivery} from './delivery-ack.js';
 import {v3} from './upgrade.js';
 import {estimate,reminderFile} from './local.js';
 import {getLanguage,translate,SESSION_KEY,request} from './i18n.js';
 const $=id=>document.getElementById(id);
+const beta=new URLSearchParams(location.search).get('beta')==='1';const draftKey=beta?BETA_KEY:SESSION_KEY;
 let draft,sessionId,lang=getLanguage(),running=false,delivered=false,leaving=false;
-try{draft=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(draft?.uiLanguage)lang=draft.uiLanguage;}catch{}
+try{draft=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(draft?.uiLanguage)lang=draft.uiLanguage;}catch{}
 const t=k=>translate(lang,k);
 document.documentElement.lang=lang==='pt'?'pt-PT':lang;installAccessibility(lang);
 for(const [id,key] of Object.entries({home:'home',working:'reportWorking','working-desc':'reportWorkingDesc','error-title':'reportError',retry:'retry','report-title':'reportHeading',print:'print',finish:'finish',disclaimer:'reportDisclaimer'}))$(id).textContent=t(key);
@@ -43,7 +45,7 @@ function setupExtras(data){
  if(tier==='premium'){panel.append(element('h3',u('estimate')));const grid=element('div',null,'tool-grid');const fields=['monthly','months','fee'].map(k=>{const label=element('label',u(k)),input=element('input');input.type='number';input.min='0';input.step=k==='months'?'1':'0.01';input.value='0';label.append(input);grid.append(label);return input;});const calc=element('button',u('calculate'),'button secondary');calc.type='button';const total=element('p');calc.addEventListener('click',()=>{try{total.textContent=new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(estimate(...fields.map(f=>f.value)));}catch{total.textContent=t('server_error');}});grid.append(calc);panel.append(grid,total,element('p',u('calcNote'),'muted small-text'));}
  if(Number.isInteger(data.questions)&&data.questions>0){
  const chat=element('section',null,'chat-box'),heading=element('h2',u('chat'),'operator-heading'),hint=element('p',u('chatHint'),'muted small-text'),count=element('p',u('remaining')+': —'),log=element('div',null,'chat-log'),form=element('form'),question=element('textarea');question.maxLength=1200;question.required=true;question.minLength=3;question.setAttribute('aria-label',u('chat'));const send=element('button',u('chatSend'),'button');send.type='submit';send.disabled=true;const avatar=element('img');avatar.src='/assets/mark-v51.svg';avatar.alt='';avatar.width=32;avatar.height=32;heading.prepend(avatar);const status=element('div',null,'operator-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.hidden=true;const dots=element('span',null,'operator-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)dots.append(element('i'));const stateText=element('span',u('chatWorking'));status.append(dots,stateText);log.setAttribute('role','log');log.setAttribute('aria-live','polite');form.append(question,send);chat.append(heading,hint,count,log,status,form);panel.append(chat);
- const identity=()=>({sessionId,proof:draft.proof,texto:draft.texto});let remaining=0;async function refresh(){try{const s=await request('/api/chat',{...identity(),status:true});remaining=s.remaining;count.textContent=u('remaining')+': '+remaining;send.disabled=remaining<=0;}catch{count.textContent=u('chatUnavailable');send.disabled=true;}}
+ const identity=()=>({...(beta?{beta:true}:{sessionId}),proof:draft.proof,texto:draft.texto});let remaining=0;async function refresh(){try{const s=await request('/api/chat',{...identity(),status:true});remaining=s.remaining;count.textContent=u('remaining')+': '+remaining;send.disabled=remaining<=0;}catch{count.textContent=u('chatUnavailable');send.disabled=true;}}
  form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled||remaining<=0)return;const q=question.value.trim();if(q.length<3)return;send.disabled=true;question.disabled=true;const user=element('article',null,'chat-message user-message');user.append(element('strong',u('you')),element('p',q));log.append(user);question.value='';status.hidden=false;stateText.textContent=u('chatWorking');chat.setAttribute('aria-busy','true');
  const timer=setTimeout(()=>{if(!status.hidden)stateText.textContent=u('chatPreparing');},1800);
  try{const result=await request('/api/chat',{...identity(),question:q});const answer=element('article',null,'chat-message operator-message');answer.append(element('strong',u('operatorReply')),element('p',result.answer));if(result.evidence)answer.append(element('blockquote',result.evidence));log.append(answer);}catch(e){log.append(element('p',e.message==='chat_limit'?u('chatLimit'):u('chatError'),'muted'));}finally{clearTimeout(timer);status.hidden=true;chat.removeAttribute('aria-busy');question.disabled=false;await refresh();}});refresh();
@@ -64,7 +66,7 @@ function attachReader(root){
 }
 function render(report,data={}){
  $('report-type').textContent=report.documentType||'';
- const root=$('report-body');root.replaceChildren();
+ const root=$('report-body');root.replaceChildren();if(beta)root.append(element('p',betaText(lang,'report'),'message'));
  const overall=element('div',null,'report-risk');overall.append(element('strong',t('overall')),pill(report.risk));root.append(overall,element('p',t('qualitative'),'muted small-text'));
  section(root,'summary',report.summary);
  const findings=element('section');findings.append(element('h2',t('findings')));if(!report.findings?.length)findings.append(element('p',u('noGrounded'),'muted'));
@@ -74,11 +76,12 @@ function render(report,data={}){
  root.append(findings);renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data);
  $('loading').hidden=true;$('failure').hidden=true;$('report').hidden=false;
 }
-function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key);$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}
-function save(next){sessionStorage.setItem(SESSION_KEY,JSON.stringify(next));draft=next;}
+function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=betaText(lang,key)||(key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key));$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}
+function save(next){sessionStorage.setItem(draftKey,JSON.stringify(next));draft=next;}
 async function run(){
  if(running)return;running=true;$('failure').hidden=true;$('loading').hidden=false;
  try{
+  if(beta){if(!draft?.beta||!draft.proof||!draft.texto||draft.consentAccepted!==true)throw Error('missingDraft');$('working').textContent=betaText(lang,'working');$('working-desc').textContent=betaText(lang,'workingDesc');const data=await request('/api/analisar',{beta:true,proof:draft.proof,texto:draft.texto,tier:draft.tier,category:draft.category,jurisdiction:draft.jurisdiction,language:draft.language,consentAccepted:true});if(!data.report||data.beta!==true)throw Error('invalid_report');render(data.report,data);delivered=true;try{sessionStorage.removeItem(BETA_KEY);}catch{}return;}
   const query=new URLSearchParams(location.search);sessionId=query.get('session_id')||draft?.sessionId;
   if(!sessionId||!draft?.proof||!draft?.texto)throw Error('missingDraft');
   if(draft.sessionId&&draft.sessionId!==sessionId)throw Error('invalid_session');
@@ -90,7 +93,7 @@ async function run(){
   const data=await request('/api/analisar',{sessionId,proof:draft.proof,texto:draft.texto});
   if(!data.report)throw Error('invalid_report');
   render(data.report,data);
-  delivered=true;try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto');}catch{}
+  delivered=true;try{sessionStorage.removeItem(draftKey);localStorage.removeItem('contrato_texto');}catch{}
   if(data.receipt)void acknowledgeDelivery(request,{sessionId,proof:draft.proof,ack:data.receipt},{active:()=>delivered&&!leaving&&!!draft}).catch(()=>{});
  }catch(e){fail(e.message);}finally{running=false;}
 }
@@ -99,7 +102,7 @@ $('print').addEventListener('click',()=>window.print());
 const pdfButton=$('download-pdf');pdfButton.textContent=pdfCopy[0];pdfButton.addEventListener('click',async()=>{if(!delivered||pdfButton.disabled)return;pdfButton.disabled=true;pdfButton.textContent=pdfCopy[1];$('pdf-error').hidden=true;try{const {makeReportPdf}=await import('./pdf-export.js');const blob=await makeReportPdf($('report-body'),{title:$('report-title').textContent,subtitle:$('report-type').textContent,disclaimer:$('disclaimer').textContent,logo:document.querySelector('.report-brand img'),pageLabel:pdfCopy[3]});const url=URL.createObjectURL(blob),a=element('a');a.href=url;a.download='transparent-relatorio.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}catch{$('pdf-error').textContent=pdfCopy[2];$('pdf-error').hidden=false;}finally{pdfButton.disabled=false;pdfButton.textContent=pdfCopy[0];}});
 
 $('download').textContent=u('downloadHTML');$('download').addEventListener('click',async()=>{const doc=document.implementation.createHTMLDocument('Transparent — '+t('reportHeading'));doc.documentElement.lang=document.documentElement.lang;const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);const style=doc.createElement('style');style.textContent='body{font-family:system-ui,sans-serif;max-width:850px;margin:40px auto;padding:16px;line-height:1.55;color:#071c43}h1,h2,h3{line-height:1.2}.report-brand img{display:block;width:145px;height:auto;margin-bottom:16px}blockquote{border-left:3px solid #176ee7;padding:12px;background:#edf5ff}article.finding{border:1px solid #ddd;padding:16px;margin:12px 0;border-radius:10px;break-inside:avoid}a{color:#095bd5}p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}@media print{body{margin:0}h2,h3{break-after:avoid}}';doc.head.append(style);const copy=$('report').cloneNode(true);for(const node of copy.querySelectorAll('.no-print'))node.remove();const brand=copy.querySelector('.report-brand img');if(brand){try{const response=await fetch('/assets/logo-v51.png');if(!response.ok)throw Error('logo');const blob=await response.blob();brand.src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});}catch{brand.replaceWith(document.createTextNode('Transparent.bond'));}}doc.body.append(copy);download('transparent-relatorio.html','<!doctype html>'+doc.documentElement.outerHTML,'text/html;charset=utf-8');});
-$('finish').addEventListener('click',()=>{if(confirm(u('leaveWarning'))){leaving=true;draft=null;document.getElementById('report-body').replaceChildren();document.getElementById('extra-tools').replaceChildren();try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('contrato_texto')}catch{}location.replace('/');}});
+$('finish').addEventListener('click',()=>{if(confirm(u('leaveWarning'))){leaving=true;draft=null;document.getElementById('report-body').replaceChildren();document.getElementById('extra-tools').replaceChildren();try{sessionStorage.removeItem(draftKey);localStorage.removeItem('contrato_texto')}catch{}location.replace('/');}});
 window.addEventListener('beforeunload',e=>{if(delivered&&!leaving){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{if(delivered){draft=null;$('report-body').replaceChildren();$('extra-tools').replaceChildren();$('report').hidden=true;}});
 window.addEventListener('pageshow',e=>{if(e.persisted&&delivered)fail('report_delivered');});

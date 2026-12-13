@@ -1,3 +1,4 @@
+import {betaReport} from '../lib/free-beta.js';
 import {recordOperation} from '../lib/operations.js';
 import {randomBytes} from 'node:crypto';
 import {post,assertConfigured,paidSession,validateDocument,redis,generateReport,respondError,HttpError,RETENTION,planFor,protectApi} from '../lib/server.js';
@@ -5,7 +6,7 @@ export const config={maxDuration:120};
 export default async function handler(req,res){const started=performance.now();
  let key,lock,priorIssued,acquired=false;
  try{
-  const b=post(req,res);assertConfigured();await protectApi(req,'payment');const metadata=await paidSession(b.sessionId,b.proof);key='tr:v4:report:'+b.sessionId;
+  const b=post(req,res);if(b.beta===true)return res.status(200).json(await betaReport(req,b));assertConfigured();await protectApi(req,'payment');const metadata=await paidSession(b.sessionId,b.proof);key='tr:v4:report:'+b.sessionId;
   const existing=await redis('GET',key);
   if(b.ack!==undefined){if(typeof b.ack!=='string'||!/^[a-f0-9]{36}$/.test(b.ack))throw new HttpError(400,'invalid_input');if(existing==='done')return res.status(200).json({acknowledged:true});const acknowledged=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,'issued:'+b.ack,'done',RETENTION);if(Number(acknowledged)!==1)throw new HttpError(409,'analysis_in_progress');return res.status(200).json({acknowledged:true});}
   if(existing==='done')throw new HttpError(410,'report_delivered');

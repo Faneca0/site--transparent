@@ -1,8 +1,9 @@
+import {betaChat} from '../lib/free-beta.js';
 import {recordOperation} from '../lib/operations.js';
 import {supportedChat} from '../lib/report-quality.js';
 import {post,assertConfigured,paidSession,redis,validateDocument,respondError,HttpError,requireInput,planFor,RETENTION,hasEvidence,recordUsage,protectApi} from '../lib/server.js';
 export default async function handler(req,res){const started=performance.now();try{
- const b=post(req,res);assertConfigured();await protectApi(req,'payment');const m=await paidSession(b.sessionId,b.proof);const limit=planFor(m.tier).questions;
+ const b=post(req,res);if(b.beta===true)return res.status(200).json(await betaChat(req,b));assertConfigured();await protectApi(req,'payment');const m=await paidSession(b.sessionId,b.proof);const limit=planFor(m.tier).questions;
  const value=await redis('GET','tr:v4:report:'+b.sessionId);
  if(value!=='done'&&!(typeof value==='string'&&value.startsWith('issued:')))throw new HttpError(409,'report_required');
  validateDocument(b.texto,m.document_hash);
