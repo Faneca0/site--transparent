@@ -32,8 +32,8 @@ export function buildKit(report,tier,lang,checked=new Set()){
  return parts.join('\n\n');
 }
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
-function saveText(text){const url=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download='transparent-plano-premium.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-export function renderPremiumActions(panel,report,tier,lang){
+function saveText(text,demo=false){const url=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download=demo?'transparent-demonstracao-premium.txt':'transparent-plano-premium.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+export function renderPremiumActions(panel,report,tier,lang,{demo=false}={}){
  if(tier!=='premium')return;
  const t=words[lang]||words.pt,items=buildActionPlan(report,tier),drafts=buildDrafts(report,tier),checked=new Set();
  const box=el('section',null,'decision-card premium-action-centre');box.append(el('span','PREMIUM','kicker'),el('h2',t.title),el('p',t.sub));
@@ -44,5 +44,5 @@ export function renderPremiumActions(panel,report,tier,lang){
  for(const [i,x] of items.entries()){const card=el('article',null,'finding'),line=el('label',null,'premium-check'),input=el('input');input.type='checkbox';const desc=el('span');desc.append(el('strong',label(x,t)),el('span',(x.title?x.title+' — ':'')+x.text));line.append(input,desc);input.addEventListener('change',()=>{if(input.checked)checked.add(i);else checked.delete(i);update();});card.append(line);if(x.evidence){const details=el('details');details.append(el('summary',t.original),el('blockquote',x.evidence));card.append(details);}box.append(card);}
  box.append(el('h3',t.kit),el('p',t.kitDesc));
  for(const d of drafts){const card=el('article',null,'finding'),p=el('p',d.text),b=el('button',t.copy,'button secondary'),status=el('p',null,'muted small-text');status.setAttribute('role','status');b.type='button';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(d.text);status.textContent=t.copied;}catch{status.textContent=t.select;}});card.append(el('h3',t.draft[d.kind]),p,b,status);box.append(card);}
- const save=el('button',t.save,'button');save.type='button';save.addEventListener('click',()=>saveText(buildKit(report,tier,lang,checked)));box.append(save,el('p',t.notice,'muted small-text'));panel.append(box);
+ const save=el('button',t.save,'button');save.type='button';save.addEventListener('click',()=>saveText((demo?({pt:'DEMONSTRAÇÃO FICTÍCIA',en:'FICTIONAL DEMONSTRATION',es:'DEMOSTRACIÓN FICTICIA'}[lang]||'DEMONSTRAÇÃO FICTÍCIA')+'\n\n':'')+buildKit(report,tier,lang,checked),demo));box.append(save,el('p',t.notice,'muted small-text'));panel.append(box);
 }
