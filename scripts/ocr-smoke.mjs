@@ -20,13 +20,13 @@ const server=createServer(async(req,res)=>{
   if(path==='/api/status'){res.setHeader('Content-Type','application/json');return res.end('{"paidAvailable":false}');}
   if(path==='/api/metrics'){res.setHeader('Content-Type','application/json');return res.end('{"accepted":true}');}
   const core=allowedCore.exec(path),lang=allowedLang.exec(path),pdf=allowedPdf.exec(path);
-  const local=assets[path]||(core?'node_modules/tesseract.js-core/'+core[1]:lang?'node_modules/@tesseract.js-data/'+lang[1]+'/4.0.0_best_int/'+lang[1]+'.traineddata.gz':pdf?'node_modules/pdfjs-dist/build/'+pdf[1]:null);
+  const local=assets[path]||(core?'node_modules/tesseract.js-core/'+core[1]:lang?'node_modules/@tesseract.js-data/'+lang[1]+'/4.0.0_best_int/'+lang[1]+'.traineddata.gz':pdf?'node_modules/pdfjs-dist/legacy/build/'+pdf[1]:null);
   if(!local&&(path.startsWith('/ocr-test/')||path.startsWith('/node_modules/')||path.startsWith('/api/'))){res.writeHead(404);return res.end();}
   const file=resolve(root,local||'.'+(path==='/'?'/index.html':path));if(!file.startsWith(root+sep)){res.writeHead(403);return res.end();}
   let data=await readFile(file);
   if(path==='/assets/app.js'){
    const source=data.toString('utf8');
-   data=Buffer.from(source.replaceAll('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/','/ocr-test/pdf/').replaceAll('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/','/ocr-test/').replace("corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',","corePath:location.origin+'/ocr-test/core',langPath:location.origin+'/ocr-test/lang',workerBlobURL:false,"));
+   data=Buffer.from(source.replaceAll('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/','/ocr-test/pdf/').replaceAll('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/','/ocr-test/').replace("corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',","corePath:location.origin+'/ocr-test/core',langPath:location.origin+'/ocr-test/lang',workerBlobURL:false,"));
   }
   for(const h of config.headers[0].headers)res.setHeader(h.key,h.value);
   const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm','.gz':'application/octet-stream'};
