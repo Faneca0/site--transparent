@@ -1,0 +1,8 @@
+.premium-action-centre{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--lux-glass,var(--glass));box-shadow:var(--lux-shadow,var(--shadow))}
+.premium-action-centre progress{display:block;width:100%;height:12px;accent-color:var(--green)}
+.premium-action-centre .premium-check{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.premium-action-centre .premium-check input{width:20px;height:20px;flex:none;margin:3px 0;accent-color:var(--green)}
+.premium-action-centre .premium-check span{display:block;min-width:0;overflow-wrap:anywhere}
+.premium-action-centre .premium-check strong{display:block;color:var(--green);font-size:12px;margin-bottom:4px}
+.premium-action-centre details{margin-top:8px;color:var(--muted)}
+.premium-action-centre .button{white-space:normal}
