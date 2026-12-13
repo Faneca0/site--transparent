@@ -127,3 +127,7 @@ All 19 public pages include explicit sharing metadata, private HTML shells have 
 
 ### Operator-only verification (5.3.27)
 In a trusted non-production environment with credentials already configured securely, `TRANSPARENT_ALLOW_READONLY_PROBE=true npm run integration:probe` checks connectivity without creating a checkout. Separately, `TRANSPARENT_ALLOW_MODEL_PROBE=true npm run model:probe` makes one potentially billable OpenAI generation on a fixed fictional contract, capped at 1800 output tokens, with no automatic retry or customer data. Review the cost before explicitly opting in. Do not set these switches in production or CI. The model probe does not establish a successful Stripe payment or legal correctness.
+
+
+## Payment configuration (5.6.6)
+Production uses the explicit PAID_LAUNCH_APPROVED switch, a live Stripe key and webhook secret. The commercial checklist is informational, not certification or a runtime payment gate. No fiscal or consumer-law checks are marked complete by enabling the switch. Operator remains responsible for applicable registration, invoicing, merchant disclosures and support/consumer obligations before trading. Preview remains test-only; never use live keys there. Payment verification, fixed server-side prices, idempotency, limits and document proof remain mandatory.
