@@ -1,3 +1,4 @@
+import {startAnalysisPresentation} from './analysis-loader-v565.js';
 import {renderPremiumActions} from './premium-actions.js';
 import {printReport} from './report-print-v562.js';
 import {renderReportOverview} from './report-layout-v560.js';
@@ -77,9 +78,9 @@ function render(report,data={}){
 function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=betaText(lang,key)||(key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key));$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}
 function save(next){sessionStorage.setItem(draftKey,JSON.stringify(next));draft=next;}
 async function run(){
- if(running)return;running=true;$('failure').hidden=true;$('loading').hidden=false;
+ if(running)return;running=true;$('failure').hidden=true;$('loading').hidden=false;let loader;
  try{
-  if(beta){if(!draft?.beta||!draft.proof||!draft.texto||draft.consentAccepted!==true)throw Error('missingDraft');$('working').textContent=betaText(lang,'working');$('working-desc').textContent=betaText(lang,'workingDesc');const data=await request('/api/analisar',{beta:true,proof:draft.proof,texto:draft.texto,tier:draft.tier,category:draft.category,jurisdiction:draft.jurisdiction,language:draft.language,consentAccepted:true});if(!data.report||data.beta!==true)throw Error('invalid_report');render(data.report,data);delivered=true;try{sessionStorage.removeItem(BETA_KEY);}catch{}return;}
+  if(beta){if(!draft?.beta||!draft.proof||!draft.texto||draft.consentAccepted!==true)throw Error('missingDraft');$('working').textContent=betaText(lang,'working');$('working-desc').textContent=betaText(lang,'workingDesc');loader=startAnalysisPresentation({host:$('loading'),lang,tier:draft.tier,beta:true});const data=await request('/api/analisar',{beta:true,proof:draft.proof,texto:draft.texto,tier:draft.tier,category:draft.category,jurisdiction:draft.jurisdiction,language:draft.language,consentAccepted:true});if(!data.report||data.beta!==true)throw Error('invalid_report');await loader.ready();loader.close();render(data.report,data);delivered=true;try{sessionStorage.removeItem(BETA_KEY);}catch{}return;}
   const query=new URLSearchParams(location.search);sessionId=query.get('session_id')||draft?.sessionId;
   if(!sessionId||!draft?.proof||!draft?.texto)throw Error('missingDraft');
   if(draft.sessionId&&draft.sessionId!==sessionId)throw Error('invalid_session');
@@ -88,12 +89,12 @@ async function run(){
   $('working').textContent=t('reportWorking');
   $('working-desc').textContent=t('reportWorkingDesc');
   // The analysis endpoint independently verifies payment, charge and browser proof before generating anything.
-  const data=await request('/api/analisar',{sessionId,proof:draft.proof,texto:draft.texto});
+  loader=startAnalysisPresentation({host:$('loading'),lang,tier:draft.tier});const data=await request('/api/analisar',{sessionId,proof:draft.proof,texto:draft.texto});
   if(!data.report)throw Error('invalid_report');
-  render(data.report,data);
+  await loader.ready();loader.close();render(data.report,data);
   delivered=true;try{sessionStorage.removeItem(draftKey);localStorage.removeItem('contrato_texto');}catch{}
   if(data.receipt)void acknowledgeDelivery(request,{sessionId,proof:draft.proof,ack:data.receipt},{active:()=>delivered&&!leaving&&!!draft}).catch(()=>{});
- }catch(e){fail(e.message);}finally{running=false;}
+ }catch(e){fail(e.message);}finally{loader?.close();running=false;}
 }
 $('retry').addEventListener('click',run);
 $('print').addEventListener('click',()=>{if(delivered)printReport();});
