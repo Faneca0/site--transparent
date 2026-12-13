@@ -9,3 +9,6 @@ test('document timeouts dispose late resources and preserve successful ones',asy
 
 import {detectFileExtension} from '../assets/file-safety.js';
 test('native pickers may supply an extensionless file with a known MIME type',()=>{assert.equal(detectFileExtension({name:'Contract.PDF',type:''}),'pdf');assert.equal(detectFileExtension({name:'Contract',type:'application/pdf'}),'pdf');assert.equal(detectFileExtension({name:'Contract.docx',type:'application/pdf'}),'');assert.equal(detectFileExtension({name:'image',type:'image/jpeg'}),'jpg');});
+
+import {detectDocumentLanguage} from '../assets/local.js';
+test('free screening detects supported document languages and falls back on uncertain text',()=>{assert.equal(detectDocumentLanguage('O pagamento da prestação de serviços será feito pelo cliente todos os meses.','en'),'pt');assert.equal(detectDocumentLanguage('The customer shall pay the fees and give notice before renewal.','pt'),'en');assert.equal(detectDocumentLanguage('El pago de los servicios será realizado por el cliente según las cláusulas del contrato.','pt'),'es');assert.equal(detectDocumentLanguage('123 456','en'),'en');});

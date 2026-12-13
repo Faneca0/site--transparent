@@ -44,4 +44,4 @@ export function choosePageText(nativeText,ocrText,confidence,blank=false){
 }
 
 // Browser document pickers sometimes omit the suffix; validate the detected format by signature afterwards.
-export function detectFileExtension(file){const name=String(file?.name||'').toLowerCase(),suffix=/\.(pdf|jpe?g|png|txt)$/.exec(name);if(suffix)return suffix[1];if(/\.[a-z0-9]{1,10}$/.test(name))return '';return ({'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','text/plain':'txt'})[String(file?.type||'').toLowerCase()]||'';}
+export function detectFileExtension(file){const name=String(file?.name||'').toLowerCase(),suffix=/\.(pdf|jpe?g|png|txt)$/.exec(name);if(suffix)return suffix[1];if(/\.[a-z0-9]{1,10}$/.test(name))return '';const types={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','text/plain':'txt'},mime=String(file?.type||'').toLowerCase();return Object.hasOwn(types,mime)?types[mime]:'';}
