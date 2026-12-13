@@ -134,4 +134,4 @@ Production uses the explicit PAID_LAUNCH_APPROVED switch, a live Stripe key and 
 
 
 ## Christmas presentation 5.6.8
-A seasonal client-only layer adds snow, a removable Santa hat on the existing brand and frosted top edges. Runs 1 December 2026 through 6 January 2027 (UTC); footer toggle persists locally, reduced motion disables snowfall, all decorations hidden when printing. No API, checkout, Stripe, analysis or report logic changed. Roll back to backup/2026-12-13-working-payments-v567 to restore the previous release.
+A seasonal client-only layer adds snow, a removable Santa hat on the existing brand and frosted top edges. Runs 1 December 2026 through 6 January 2027 (UTC); site-owner switch WINTER_ENABLED in assets/winter-v568.js controls the theme via redeployment; no public toggle, reduced motion disables snowfall, all decorations hidden when printing. No API, checkout, Stripe, analysis or report logic changed. Roll back to backup/2026-12-13-working-payments-v567 to restore the previous release.

@@ -1,42 +1,48 @@
-/* Reversible, decorative Christmas overlay; no checkout, report or layout changes. */
+/* Seasonal layer: every snowbank shares its own surface's upper padding edge.
+   The original component positioning, borders and corner radii are preserved. */
 @media screen{
 .winter-2026 .winter-anchor,.winter-2026 .winter-logo-anchor{position:relative}
-.winter-2026 .winter-cap{position:absolute;inset:0 1px auto;height:10px;display:block;z-index:3;pointer-events:none;border-radius:inherit;background:url('/assets/winter-snow-v568.svg') repeat-x;background-size:180px 10px;filter:drop-shadow(0 1px 2px #729ec58c);opacity:.97}
-.winter-2026 .winter-cap.winter-small{height:6px;background-size:145px 6px;opacity:.88}
-.winter-2026 .site-header>.winter-cap{inset:0 0 auto;height:6px;background-size:220px 6px;border-radius:0}
-.winter-2026 .winter-hat{position:absolute;width:37%;aspect-ratio:100/77;right:2%;top:-12%;z-index:4;display:block;background:url('/assets/winter-hat-v568.svg') center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px #15325650)}
+.winter-2026 .winter-cap{
+ position:absolute;top:0;left:0;right:0;height:30px;display:block;z-index:3;pointer-events:none;
+ border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;
+ background:url('/assets/winter-snow-v568.svg?v=570') center top/230px 100% repeat-x;
+ opacity:1;filter:drop-shadow(0 2px 2px #729ec57a);
+}
+.winter-2026 .winter-cap.winter-small{height:23px;background-size:190px 100%}
+.winter-2026 .site-header>.winter-cap{height:23px;background-size:250px 100%;border-radius:0}
+.winter-2026 .site-header>.nav{padding-top:14px}
+.winter-2026 .lux-stage .lux-report>.winter-cap{height:24px;background-size:200px 100%}
+.winter-2026 .glass-tabbar>.winter-cap{height:23px;background-size:190px 100%}
+.winter-2026 .site-header .nav nav>.winter-cap{display:none}
+.winter-2026 .winter-hat{position:absolute;width:45%;aspect-ratio:120/64;right:-2%;top:-9%;z-index:4;display:block;background:url('/assets/winter-hat-v568.svg?v=569') center/contain no-repeat;pointer-events:none;transform:rotate(15deg);transform-origin:50% 70%;filter:drop-shadow(0 2px 2px #15325650)}
 .winter-2026 .winter-snowfall{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;display:block;opacity:.84}
 html:not(.winter-2026) :is(.winter-cap,.winter-hat,.winter-snowfall,.winter-twinkle){display:none!important}
 html.brand-opening .winter-snowfall,html.initial-loading .winter-snowfall{visibility:hidden}
 .winter-2026 .home-hero.editorial-hero.glass-hero{background:radial-gradient(ellipse at 98% 0%,#e0f2ff35,transparent 34%),radial-gradient(ellipse at 0% 100%,#b0d7ff32,transparent 35%),var(--lux-wave)}
 .winter-2026 .winter-twinkle{position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 8% 12%,#fff9 0 1px,transparent 3px),radial-gradient(circle at 92% 10%,#ffe4a8ba 0 2px,transparent 5px),radial-gradient(circle at 86% 22%,#fff9 0 1px,transparent 4px),radial-gradient(circle at 95% 85%,#d1eaffb0 0 2px,transparent 5px),radial-gradient(circle at 4% 78%,#ffe5b58c 0 1px,transparent 4px)}
-.winter-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 11px;border:1px solid var(--lux-edge,var(--line));border-radius:999px;background:var(--lux-glass,var(--paper));color:var(--ink);font:inherit;font-size:12px;line-height:1.3;white-space:nowrap;cursor:pointer}
-.winter-toggle svg{width:15px;height:15px;flex:none;color:var(--green)}
-.winter-toggle[aria-pressed=false]{opacity:.75}
-.winter-toggle:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.winter-controls{display:flex;justify-content:center;align-items:center;padding:8px 0 12px}
-.winter-2026 .lux-stage .lux-report>.winter-cap{height:8px;background-size:160px 8px}
-@media(max-width:720px){.winter-2026 .winter-cap{height:7px;background-size:140px 7px}.winter-2026 .winter-cap.winter-small{height:5px;background-size:120px 5px}.winter-2026 .winter-snowfall{opacity:.68}.winter-2026 .site-header>.winter-cap{height:5px}.winter-2026 .winter-hat{top:-9%}.winter-controls{padding:6px 0 12px}}
+/* Leave the snowbank its own space on compact cards, rather than covering labels. */
+.winter-2026 :is(.home-tile,.lux-price-tile,.service-card,.topic-card,.feature-card){padding-top:25px}
+.winter-2026 .lux-steps{padding-top:29px}
+.winter-2026 .plan-card:not(.featured){padding-top:32px}
+.winter-2026 :is(.analysis-intro,.upload-card,.lux-example-card){padding-top:32px}
+@media(max-width:720px){
+ .winter-2026 .winter-cap{height:23px;background-size:185px 100%}
+ .winter-2026 .winter-cap.winter-small{height:17px;background-size:150px 100%}
+ .winter-2026 .site-header>.winter-cap{height:16px;background-size:210px 100%}
+ .winter-2026 .site-header>.nav{padding-top:10px}
+ .winter-2026 .lux-stage .lux-report>.winter-cap{height:19px;background-size:170px 100%}
+ .winter-2026 .lux-stage .lux-report{padding-top:22px}
+ .winter-2026 .glass-tabbar{padding-top:20px}
+ .winter-2026 .glass-tabbar>.winter-cap{height:20px}
+ .winter-2026 .winter-hat{width:45%;right:-2%;top:-8%;transform:rotate(15deg)}
+ .winter-2026 .winter-snowfall{opacity:.68}
+ .winter-2026 :is(.home-tile,.lux-price-tile,.service-card,.topic-card,.feature-card){padding-top:20px}
+ .winter-2026 .lux-steps{padding-top:24px}
+ .winter-2026 .plan-card:not(.featured),.winter-2026 :is(.analysis-intro,.upload-card,.lux-example-card){padding-top:26px}
+ /* The expanded mobile menu is a real rounded surface, not a floating snow strip. */
+ .winter-2026 .site-header .nav.mobile-nav-ready nav.mobile-open{position:relative;padding-top:18px;border:1px solid var(--lux-edge,var(--line));border-radius:15px;background:var(--header-glass,var(--paper))}
+ .winter-2026 .site-header .nav nav.mobile-open>.winter-cap{display:block;height:16px;background-size:180px 100%}
+}
 @media(prefers-reduced-motion:reduce){.winter-snowfall{display:none!important}}
 }
-@media print{.winter-cap,.winter-hat,.winter-snowfall,.winter-twinkle,.winter-controls{display:none!important}}
-
-
-/* Deeper soft snowbanks, including both navigation bars. */
-@media screen{
-.winter-2026 .winter-cap{height:30px;inset:0 1px auto;background-image:url('/assets/winter-snow-v568.svg?v=569');background-size:230px 30px;background-position:top center;opacity:1;filter:drop-shadow(0 3px 3px #729ec58c)}
-.winter-2026 .winter-cap.winter-small{height:23px;background-size:190px 23px;opacity:1}
-.winter-2026 .site-header>.winter-cap{height:23px;background-size:250px 23px;inset:0 0 auto}
-.winter-2026 .lux-stage .lux-report>.winter-cap{height:24px;background-size:200px 24px}
-.winter-2026 .glass-tabbar>.winter-cap{height:23px;inset:-12px 3px auto;background-size:190px 23px;border-radius:22px;filter:drop-shadow(0 2px 3px #608aaf70)}
-.winter-2026 .site-header .nav nav>.winter-cap{display:none}
-.winter-2026 .winter-hat{width:45%;aspect-ratio:120/64;right:-2%;top:-9%;background-image:url('/assets/winter-hat-v568.svg?v=569');transform:rotate(15deg);transform-origin:50% 70%;filter:drop-shadow(0 2px 2px #15325650)}
-@media(max-width:720px){
-.winter-2026 .winter-cap{height:23px;background-size:185px 23px}
-.winter-2026 .winter-cap.winter-small{height:17px;background-size:150px 17px}
-.winter-2026 .site-header>.winter-cap{height:16px;background-size:210px 16px}
-.winter-2026 .lux-stage .lux-report>.winter-cap{height:19px;background-size:170px 19px}
-.winter-2026 .winter-hat{width:45%;right:-2%;top:-8%;transform:rotate(15deg)}
-.winter-2026 .site-header .nav nav.mobile-open>.winter-cap{display:block;inset:-6px 1px auto;height:16px;background-size:180px 16px}
-}
-}
+@media print{.winter-cap,.winter-hat,.winter-snowfall,.winter-twinkle{display:none!important}}
