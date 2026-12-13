@@ -49,7 +49,7 @@ export function setupUpgrade(options){setup=options;const t=k=>v3(options.getLan
   teaser.append(create('p',t('screenMore'),'muted small-text'),create('p',t('screenPremiumMore'),'muted small-text'));
   const actions=create('div',null,'preview-actions');const cta=create('button',t('screenCTA'),'button secondary');cta.type='button';cta.addEventListener('click',()=>{select('standard');($('beta-consent-label').hidden?$('consent'):$('beta-consent')).focus();});const premium=create('button',t('screenPremium'),'button premium-button');premium.type='button';premium.addEventListener('click',()=>{select('premium');$('second-file').focus();});actions.append(premium,cta);teaser.append(actions);box.append(teaser);
  }
- $('preflight').addEventListener('click',()=>{options.clearError();if(text.value.trim().length<40){$('free-result').hidden=true;options.showError('shortError');return;}const r=preAnalyse(text.value);lastPreview=r;renderPreview(r);if(r.readable)document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'free_analysis'}));});
+ $('preflight').addEventListener('click',()=>{options.clearError();if(text.value.trim().length<40){$('free-result').hidden=true;options.showError('shortError');return;}const r=preAnalyse(text.value);lastPreview=r;renderPreview(r);const result=$('free-result');result.focus({preventScroll:true});result.scrollIntoView({block:'start'});if(r.readable)document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'free_analysis'}));});
  text.addEventListener('input',()=>{lastPreview=null;$('free-result').hidden=true;});
  setupPricingHelp(options.getLang);
  $('ui-language').addEventListener('change',()=>{queueMicrotask(()=>{if(lastPreview&&!$('free-result').hidden)renderPreview(lastPreview);});});

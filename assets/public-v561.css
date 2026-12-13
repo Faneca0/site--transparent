@@ -412,3 +412,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Suppress routine status banners while retaining explicit test/beta notices. */
 #availability54[hidden]{display:none!important}
+
+/* Bring free screening results into the visible mobile viewport, below the submit control. */
+#free-result{scroll-margin-top:125px;scroll-margin-bottom:110px}
+#form-error{scroll-margin-top:125px;scroll-margin-bottom:110px}
