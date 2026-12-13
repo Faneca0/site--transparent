@@ -1,3 +1,4 @@
+import {renderPremiumActions} from './premium-actions.js';
 import {printReport} from './report-print-v562.js';
 import {renderReportOverview} from './report-layout-v560.js';
 import {BETA_KEY,betaText} from './free-beta.js';
@@ -40,8 +41,8 @@ function renderExtras(root,report,data){const tier=data.tier;
  root.append(sources);
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function setupExtras(data){
- const panel=$('extra-tools');panel.replaceChildren();const tier=data.tier||'standard';panel.append(element('h2',u('tools')));
+function setupExtras(data,report){
+ const panel=$('extra-tools');panel.replaceChildren();const tier=data.tier||'standard';panel.append(element('h2',u('tools')));renderPremiumActions(panel,report,tier,lang);
 
  const date=element('input');date.type='date';date.setAttribute('aria-label',u('dateLabel'));const cal=element('button',u('calendar'),'button secondary');cal.type='button';const error=element('p',null,'muted small-text');cal.addEventListener('click',()=>{try{download('transparent-reminder.ics',reminderFile(date.value,'Transparent — contract reminder'),'text/calendar');error.textContent='';}catch{error.textContent=u('dateLabel');}});const calendar=element('div',null,'tool-grid');calendar.append(date,cal);panel.append(calendar,error);
  if(tier==='premium'){panel.append(element('h3',u('estimate')));const grid=element('div',null,'tool-grid');const fields=['monthly','months','fee'].map(k=>{const label=element('label',u(k)),input=element('input');input.type='number';input.min='0';input.step=k==='months'?'1':'0.01';input.value='0';label.append(input);grid.append(label);return input;});const calc=element('button',u('calculate'),'button secondary');calc.type='button';const total=element('p');calc.addEventListener('click',()=>{try{total.textContent=new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(estimate(...fields.map(f=>f.value)));}catch{total.textContent=t('server_error');}});grid.append(calc);panel.append(grid,total,element('p',u('calcNote'),'muted small-text'));}
@@ -70,7 +71,7 @@ function render(report,data={}){
  $('report-type').textContent=report.documentType||'';
  const root=$('report-body');root.replaceChildren();if(beta)root.append(element('p',betaText(lang,'report'),'message'));
  renderReportOverview(root,report,lang);
- renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data);
+ renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data,report);
  $('loading').hidden=true;$('failure').hidden=true;$('report').hidden=false;
 }
 function fail(key){$('loading').hidden=true;$('report').hidden=true;$('failure').hidden=false;const msg=betaText(lang,key)||(key==='report_delivered'||key==='missingDraft'?u('reportGone'):t(key));$('error-msg').textContent=msg===key?t('server_error'):msg;if(key==='report_delivered'||key==='missingDraft')$('retry').hidden=true;}
