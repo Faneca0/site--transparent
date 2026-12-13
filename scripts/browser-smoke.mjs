@@ -67,7 +67,7 @@ try{
    assert.match(await page.locator('#file-status').textContent(),/contrato.txt/);
    assert.equal(checkoutCalls,0);assert.equal(analysisCalls,0);
   }
-  await page.locator('#plan-select').selectOption('free');assert.ok(!await page.locator('#paid-status').isVisible());assert.ok(!await page.locator('#jurisdiction').isVisible());
+  await page.locator('#plan-select').selectOption('free');assert.equal(await page.locator('#paid-status').count(),0);assert.ok(!await page.locator('#jurisdiction').isVisible());
   await page.locator('#checkout-button').click();await page.locator('#free-result').waitFor({state:'visible'});assert.ok(await page.locator('#free-result mark').filter({hasText:'renova automaticamente'}).isVisible());assert.equal(await page.locator('#free-result [data-topic="renewal"]').count(),1);assert.equal(await page.locator('#free-result [data-topic="fees"]').count(),0);assert.equal(await page.locator('#free-result [data-topic="cancel"]').count(),0);assert.equal(await page.locator('#local-ai').count(),0);assert.equal(checkoutCalls,0);assert.equal(analysisCalls,0);await waitForPage(page,()=>document.querySelector('#free-result')&&!document.querySelector('#free-result').hidden);assert.ok(metrics.some(m=>m.event==='page'));assert.ok(metrics.every(m=>Object.keys(m).sort().join(',')==='event,page,source'));
   await page.locator('#plan-select').selectOption('premium');assert.ok(await page.locator('#comparison-field').isVisible());assert.ok(!await page.locator('#second-contract').isVisible());assert.match(await page.locator('#checkout-button').textContent(),/12,99/);
   await page.locator('#plan-select').selectOption('standard');assert.ok(!await page.locator('#comparison-field').isVisible());
