@@ -32,10 +32,24 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/((?!(?:ajuda\\.html|como-funciona\\.html|contratos\\.html|contratos/arrendamento\\.html|contratos/compra-automovel\\.html|contratos/credito\\.html|contratos/empresarial\\.html|contratos/energia\\.html|contratos/ginasio\\.html|contratos/seguros\\.html|contratos/servicos\\.html|contratos/telecomunicacoes\\.html|contratos/trabalho\\.html|exemplo\\.html|index\\.html|planos\\.html|privacidade\\.html|termos\\.html)?$).*)",
+      "headers": [
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://unpkg.com; worker-src 'self' blob: https://cdn.jsdelivr.net; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';"
+        }
+      ]
+    },
+    {
+      "source": "/(ajuda\\.html|como-funciona\\.html|contratos\\.html|contratos/arrendamento\\.html|contratos/compra-automovel\\.html|contratos/credito\\.html|contratos/empresarial\\.html|contratos/energia\\.html|contratos/ginasio\\.html|contratos/seguros\\.html|contratos/servicos\\.html|contratos/telecomunicacoes\\.html|contratos/trabalho\\.html|exemplo\\.html|index\\.html|planos\\.html|privacidade\\.html|termos\\.html)?",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://tracker.metricool.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://tracker.metricool.com data: blob:; connect-src 'self' https://tracker.metricool.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://unpkg.com; worker-src 'self' blob: https://cdn.jsdelivr.net; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';"
         }
       ]
     },
