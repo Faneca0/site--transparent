@@ -1,1 +1,17 @@
-.metricool-consent{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;padding:.8rem 1rem;margin-block:.6rem 1rem;border:1px solid #6584a455;border-radius:14px;background:rgba(127,153,181,.10);font-size:.88rem}.metricool-consent p{margin:0;flex:1 1 270px}.metricool-buttons{display:flex;gap:.55rem;flex-wrap:wrap}.metricool-button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid currentColor;border-radius:8px;padding:.5rem .85rem}.metricool-button:hover,.metricool-button:focus-visible{background:rgba(127,153,181,.18)}.metricool-consent a{text-decoration:underline}#metricool-preferences .metricool-buttons{margin-top:.7rem}
+/* An accessible, balanced consent dialog. Both decisions are equally visible. */
+.metricool-consent{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:clamp(22px,5vw,36px);border:1px solid #9ab4d6;border-radius:22px;background:#f7faff;color:#112d4d;box-shadow:0 24px 80px #06182e70;font:inherit;text-align:left}
+.metricool-consent::backdrop{background:rgba(3,14,30,.76);backdrop-filter:blur(4px)}
+body:has(.metricool-consent[open]){overflow:hidden}
+.metricool-logo{display:block;width:90px;height:60px;object-fit:contain;margin:0 0 12px}
+.metricool-consent h2{color:inherit;font-size:clamp(1.45rem,4vw,1.9rem);line-height:1.15;margin:0 0 14px;letter-spacing:-.025em;outline:none}
+.metricool-consent p{color:inherit;margin:0 0 14px;line-height:1.55;font-size:1rem}
+.metricool-consent .metricool-detail{font-size:.875rem;opacity:.85}
+.metricool-buttons{display:flex;gap:.7rem;flex-wrap:wrap}
+.metricool-button{font:inherit;font-weight:650;cursor:pointer;background:#16365e;color:#fff;border:2px solid #16365e;border-radius:12px;padding:.85rem 1rem;min-height:48px;line-height:1.3}
+.metricool-consent .metricool-button{flex:1 1 190px}
+.metricool-button:hover{background:#234c7a;border-color:#234c7a}
+.metricool-button:focus-visible,.metricool-policy:focus-visible{outline:3px solid #44a6dc;outline-offset:3px}
+.metricool-policy{display:inline-block;margin-top:18px;color:inherit;text-decoration:underline;font-size:.875rem}
+#metricool-preferences .metricool-buttons{margin-top:.7rem}
+@media(max-width:480px){.metricool-consent{padding:24px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);border-radius:18px}.metricool-consent .metricool-button{flex-basis:100%}}
+@media(prefers-color-scheme:dark){.metricool-consent{background:#101f36;color:#edf5ff;border-color:#486380}.metricool-button{background:#d6e8ff;color:#10243e;border-color:#d6e8ff}.metricool-button:hover{background:#b8d8ff;border-color:#b8d8ff}}
