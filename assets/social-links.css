@@ -1,0 +1,14 @@
+/* Social links are plain hyperlinks, never embedded third-party trackers. */
+.tb-social{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem 1rem}
+.tb-social-home{justify-content:flex-start;margin:0 0 1.2rem;padding:.8rem 1rem;border:1px solid rgba(89,135,185,.24);border-radius:16px;background:rgba(127,168,211,.07)}
+.tb-social-footer{padding-block:1.05rem .85rem}
+.tb-social-label{font-size:.875rem;font-weight:650;line-height:1.35;color:inherit}
+.tb-social-links{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.tb-social-link{display:inline-flex!important;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.55rem .85rem;border:1px solid rgba(94,145,199,.44);border-radius:100px;font-size:.875rem;font-weight:680;line-height:1.2;color:inherit!important;background:rgba(127,168,211,.10);text-decoration:none!important;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.tb-social-instagram svg{color:#c13584}
+.tb-social-facebook svg{color:#1877f2}
+.tb-social-link:hover{border-color:#4491e3;background:rgba(91,161,235,.16);transform:translateY(-1px)}
+.tb-social-link:focus-visible{outline:2px solid #469ced;outline-offset:3px}
+@media(max-width:520px){.tb-social-home{justify-content:center;text-align:center;padding:.85rem .65rem}.tb-social-footer{text-align:center}.tb-social-label{flex-basis:100%}.tb-social-links{justify-content:center}.tb-social-link{padding:.55rem .8rem}}
+@media(prefers-color-scheme:dark){.tb-social-instagram svg{color:#f18cbf}.tb-social-facebook svg{color:#79b9ff}}
+@media(prefers-reduced-motion:reduce){.tb-social-link{transition:none}}
