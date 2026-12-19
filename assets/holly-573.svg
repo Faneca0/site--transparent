@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 86">
+<defs>
+<linearGradient id="l" x2=".6" y2="1"><stop stop-color="#67ab77"/><stop offset=".48" stop-color="#21835b"/><stop offset="1" stop-color="#074631"/></linearGradient>
+<radialGradient id="r" cx=".35" cy=".24" r=".8"><stop stop-color="#ff9174"/><stop offset=".36" stop-color="#f63534"/><stop offset=".8" stop-color="#bb1023"/><stop offset="1" stop-color="#771129"/></radialGradient>
+<g id="leaf"><path d="M0 0Q-5-10-15-16Q-15-9-33-14Q-31-7-55 0Q-34 4-33 14Q-17 10-15 17Q-13 8 0 0" fill="url(#l)" stroke="#15573d" stroke-width=".8"/><path d="M0 0Q-14 8-15 17Q-17 10-33 14Q-34 4-55 0Q-22-4 0 0" fill="#003f38" opacity=".45"/><path d="M0 0Q-20-3-50 0M-8-1L-14-10M-18-1L-30 9M-21-1L-31-10" fill="none" stroke="#bfd98c" stroke-width="1" opacity=".75"/></g>
+<g id="berry"><circle r="8" fill="url(#r)"/><ellipse cx="-2.6" cy="-3.6" rx="2" ry="1.3" fill="#fff6cb" transform="rotate(-20)" opacity=".8"/></g>
+</defs>
+<g transform="translate(59 39)"><use href="#leaf" transform="rotate(22)"/><use href="#leaf" transform="rotate(-62) scale(.91)"/><use href="#leaf" transform="rotate(137) scale(.85)"/><use href="#berry" x="-7" y="-3"/><use href="#berry" x="8" y="-5"/><use href="#berry" x="2" y="9"/><circle cx="-14" cy="10" r="3" fill="#ffc34e"/></g></svg>
