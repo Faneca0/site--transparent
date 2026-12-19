@@ -17,7 +17,7 @@ export function mountWinter(doc=document){
  adorn('.brand:has(> img.brand-image)','winter-hat');
  adorn('.site-header','festive-lights');
  if(doc.body.classList.contains('report-print'))return;
- adorn('.glass-tabbar,.premium-strip','festive-lights');
+ adorn('.glass-tabbar,.premium-strip,.page-footer,.folio-sheet,.plan-grid','festive-lights');
  adorn('.folio-sheet,.lux-steps,.plan-card,.upload-card,.lux-example-card,.analysis-intro,.topic-card,.service-card,.feature-card','holly-sprig');
 }
 if(typeof document!=='undefined')mountWinter();
