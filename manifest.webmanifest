@@ -1,5 +1,5 @@
 {
-  "name": "Transparent — Análise contratual",
+  "name": "Transparent.bond",
   "short_name": "Transparent",
   "start_url": "/",
   "scope": "/",
@@ -16,10 +16,28 @@
   ],
   "id": "/",
   "lang": "pt-PT",
-  "description": "Compreenda o seu contrato antes de decidir.",
+  "description": "Contratos, faturas e orçamento pessoal",
   "categories": [
     "business",
     "productivity",
     "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Verificar fatura",
+      "url": "/espaco.html#faturas"
+    },
+    {
+      "name": "Verificar mensagem",
+      "url": "/espaco.html#proteger"
+    },
+    {
+      "name": "Subscrições",
+      "url": "/espaco.html#subscricoes"
+    },
+    {
+      "name": "Contrato",
+      "url": "/analisar.html?plano=free"
+    }
   ]
 }

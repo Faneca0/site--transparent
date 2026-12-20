@@ -1,5 +1,9 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {winterSeason,flakeCount,snowflakeSegments,WINTER_START,WINTER_END} from '../assets/winter-v568.js';import {readFileSync} from 'node:fs';
+import test from 'node:test';import assert from 'node:assert/strict';import {winterSeason,WINTER_START,WINTER_END} from '../assets/winter-v568.js';import {readFileSync} from 'node:fs';
 test('Christmas season expires automatically after 6 January 2027',()=>{assert.equal(winterSeason(WINTER_START-1),false);assert.equal(winterSeason(WINTER_START),true);assert.equal(winterSeason(WINTER_END-1),true);assert.equal(winterSeason(WINTER_END),false);assert.equal(winterSeason(NaN),false);});
-test('mobile uses fewer particles and print/reduced motion suppress decorations',()=>{assert.equal(flakeCount(390),30);assert.equal(flakeCount(1440),56);const css=readFileSync(new URL('../assets/winter-v568.css',import.meta.url),'utf8');assert.match(css,/pointer-events:none/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);assert.match(css,/@media print/);});
-
-test('snowflakes have six arms and real branches instead of circles',()=>{const compact=snowflakeSegments(false),full=snowflakeSegments(true);assert.equal(compact.length,18);assert.equal(full.length,30);for(const shape of [compact,full]){assert.equal(shape.filter(([x,y])=>x===0&&y===0).length,6);for(const points of shape)assert.ok(points.every(Number.isFinite));}const js=readFileSync(new URL('../assets/winter-v568.js',import.meta.url),'utf8');assert.doesNotMatch(js,/ctx\.arc\(/);assert.match(js,/drawCrystal\(ctx,f\)/);});
+test('Christmas lights and holly remain decorative with a seasonal greeting and no snow',()=>{
+ const js=readFileSync(new URL('../assets/winter-v568.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../assets/winter-v568.css',import.meta.url),'utf8');
+ assert.match(js,/festive-lights/);assert.match(js,/holly-sprig/);assert.match(js,/fir-575.webp/);
+ assert.match(js,/setAttribute\('aria-hidden','true'\)/);assert.doesNotMatch(js,/snowflake|drawCrystal/i);
+ assert.match(css,/pointer-events:none/);assert.match(css,/@media\(prefers-reduced-motion:no-preference\)/);assert.match(css,/@media print/);
+});

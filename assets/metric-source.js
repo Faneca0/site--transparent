@@ -2,7 +2,7 @@
 const campaignSources=['google','bing','instagram','facebook','tiktok','whatsapp','linkedin'];
 export function metricSource(search,referrer,origin){
  const campaign=new URLSearchParams(search).get('utm_source')?.trim().toLowerCase();
- if(campaignSources.includes(campaign))return campaign;
+ if(campaign==='referral'||campaignSources.includes(campaign))return campaign;
  if(!referrer)return 'direct';
  try{
   const u=new URL(referrer);
