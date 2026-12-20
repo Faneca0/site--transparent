@@ -1,0 +1,8 @@
+mobile/
+test/
+tests/
+.github/
+docs/
+browser-results/
+node_modules/
+.git/

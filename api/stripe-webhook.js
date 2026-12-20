@@ -38,6 +38,7 @@ export default async function handler(req,res){const started=performance.now();t
  const raw=await rawBody(req);if(!verifyStripeSignature(raw,req.headers['stripe-signature'],secret))throw new HttpError(400,'invalid_signature');
  let event;try{event=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(400,'invalid_json');}
  const live=stripeMode()==='live',status=eventState(event,live);
+ if(process.env.TB_RECURRING&&event.livemode===live)await (await import('../lib/space-billing.js')).spaceWebhook(event);
  if(status){
   // Paid is terminal for the checkout event stream; duplicate/out-of-order notifications cannot downgrade it.
   // Store only technical session ID and state, never the event, document, customer data or report.

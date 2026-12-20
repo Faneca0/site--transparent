@@ -1,0 +1,9 @@
+{
+  "appId": "bond.transparent.app",
+  "appName": "Transparent.bond",
+  "webDir": "www",
+  "backgroundColor": "#f3f7fd",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" },
+  "plugins": { "LocalNotifications": { "iconColor": "#185BCC" } }
+}

@@ -1,3 +1,4 @@
+import {mountPortal,afterSave,dayList} from './portal.js';
 import {translate,supported,pairs} from './workspace-translate.js';
 import {catalogue,icon,tr,link,copy} from './workspace-info.js';
 import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,bill,summary,parseDate} from './workspace-core.js';
@@ -93,6 +94,7 @@ async function commit(change,event){
  if(profile){
   const payload=await seal(next,profile.key,profile.salt);
   profile.revision=await storeBox(profile.id,payload,profile.revision);
+  afterSave(profile,payload,next,message);
  }
  data=next;close();render(false);if(event)counted(event);
 }
@@ -236,10 +238,10 @@ function finance(){
  (data.goal?bar(t('Poupança|Savings|Ahorro'),Math.max(0,b.balance),data.goal)+note(t('Meta de poupança|Savings goal|Meta de ahorro')+' · '+money(data.goal)):'')+
  (!data.budget&&!data.goal?note('Escolha um limite de despesa ou uma meta de poupança.|Choose a spending limit or savings target.|Elija un límite de gasto o una meta de ahorro.'):'')+
  (data.people.length?`<div class="chart">${data.people.map(p=>bar(p,rows.filter(x=>x.person===p&&!x.income).reduce((a,x)=>a+x.amount,0),b.spent)).join('')}</div>`:''))+
- predictions()+card(head('Movimentos|Transactions|Movimientos')+list(rows.map(x=>item(x.name,[date(x.date),x.person,x.income?t('Receita|Income|Ingreso'):t(categories[x.category])].filter(Boolean).join(' · '),(x.income?'+':'−')+money(x.amount),controls('entries',x))).join('')));
+ portal()+predictions()+card(head('Movimentos|Transactions|Movimientos')+list(rows.map(x=>item(x.name,[date(x.date),x.person,x.income?t('Receita|Income|Ingreso'):t(categories[x.category])].filter(Boolean).join(' · '),(x.income?'+':'−')+money(x.amount),controls('entries',x))).join('')));
 }
 function reminders(){
- return title(route,add('reminders','Criar lembrete|Add reminder|Crear aviso'))+
+ return title(route,add('reminders','Criar lembrete|Add reminder|Crear aviso'))+portal()+
  card(head('Calendário de prazos|Due dates|Calendario',alerts(data).length?btn('allCal','Exportar tudo (.ics)|Export all (.ics)|Exportar todo (.ics)','secondary minor'):'')+alertList(true)+note('Importe o ficheiro .ics no seu calendário para ter avisos fora do site. As alterações posteriores não são sincronizadas. Os testes são projetados ao preço normal a partir da primeira cobrança.|Import the .ics file into your calendar for alerts outside the site. Later edits do not sync. Trials are projected at the regular rate from the first charge.|Importe el archivo .ics en su calendario. Los cambios posteriores no se sincronizan. Las pruebas se proyectan al precio normal desde el primer cobro.')+
  (typeof Notification==='function'&&alerts(data).length?actions(btn('notify','Avisos neste separador|Alerts in this tab|Avisos en esta pestaña'))+note('Apenas enquanto esta página estiver aberta e desbloqueada.|Only while this page is open and unlocked.|Solo con la página abierta y desbloqueada.'):''));
 }
@@ -323,7 +325,7 @@ async function configureOffline(install){
 }
 function account(){
  const passkey=passField('Palavra-passe (12 ou mais caracteres)|Password (12 or more characters)|Contraseña (12 caracteres o más)')+passField('Confirmar palavra-passe|Confirm password|Confirmar contraseña','confirm');
- const profileIntro=note('Só neste dispositivo. Memorize a palavra-passe e guarde uma cópia cifrada. Não há recuperação por email. O perfil bloqueia após dez minutos de inatividade.|Only on this device. Remember your password and keep an encrypted backup. There is no email recovery. Locks after ten idle minutes.|Solo en este dispositivo. Recuerde la contraseña y guarde una copia cifrada. No hay recuperación por email. El perfil se bloquea después de diez minutos de inactividad.');
+ const profileIntro=note('O perfil fica neste dispositivo até ativar a sincronização. Guarde uma cópia e memorize a palavra-passe do cofre. O perfil bloqueia após dez minutos de inatividade.|Your profile stays on this device until you enable sync. Keep a backup and remember the vault password. The profile locks after ten idle minutes.|El perfil permanece en este dispositivo hasta que active la sincronización. Guarde una copia y recuerde la contraseña de la caja. Se bloquea tras diez minutos de inactividad.');
  const unlocked=profile?card(head('Perfil local|Local profile|Perfil local',btn('lock',lockingText))+
  `<div class="notice"><strong>${esc(data.name)}</strong>${esc(profile.id.slice(0,8))} · ${data.currency}</div>`+profileIntro+actions(btn('export',backup,'')+btn('pass','Alterar palavra-passe|Change password|Cambiar contraseña')+btn('wipe','Eliminar perfil|Delete profile|Eliminar perfil','remove'))):'';
  const sign=ids.length&&!profile?card(head('Desbloquear perfil|Unlock profile|Desbloquear perfil')+form('enter',select('Perfil local|Local profile|Perfil local','key',ids.map(k=>[k,'ID · '+k.slice(0,8)]),ids[0])+passField(pass,'current')+actions(submit('Desbloquear|Unlock|Desbloquear')))):'';
@@ -335,13 +337,14 @@ function account(){
  const sharing=card(head('Orçamento familiar|Family budget|Presupuesto familiar')+note('Associe cada movimento a uma pessoa neste perfil. Não partilhe a sua palavra-passe.|Assign transactions to people in this profile. Keep your password private.|Asigne movimientos a personas en este perfil. No comparta su contraseña.')+
  form('family',field('Nome ou alcunha|Name or nickname|Nombre o apodo','name','','text','required')+actions(submit('Adicionar pessoa|Add person|Añadir persona')))+
  (data.people.length?list(data.people.map((p,i)=>item(p,'','',btn('person',remove,'remove',String(i)))).join('')):''));
- return title(route)+unlocked+sign+create+restore+currency+sharing+offlineSettings()+
+ return title(route)+portal()+unlocked+sign+create+restore+currency+sharing+offlineSettings()+
  card(head('Os meus dados|My data|Mis datos')+note(copy.about)+actions((!profile&&hasRows()?btn('reset','Limpar sessão|Clear session|Borrar sesión','remove'):'')+btn('share','Recomendar a um amigo|Tell a friend|Recomendar a un amigo')));
 }
 function hasMoney(){return data.budget||data.goal||data.entries.length||data.bills.length||data.subs.length||data.history.length}
-const renderers={resumo:dashboard,faturas:bills,proteger:()=>toolText('proteger','Verificar mensagem|Check message|Verificar mensaje'),comparar:compare,subscricoes:subscriptions,financas:finance,alertas:reminders,cofre:vault,assistente:assistant,conta:account};
+const portal=()=>'<div id="portal" class="stack" hidden></div>';
+const renderers={equipa:()=>title('equipa')+portal(),resumo:dashboard,faturas:bills,proteger:()=>toolText('proteger','Verificar mensagem|Check message|Verificar mensaje'),comparar:compare,subscricoes:subscriptions,financas:finance,alertas:reminders,cofre:vault,assistente:assistant,conta:account};
 function render(scroll=true){
- epoch++;const current=location.hash.slice(1);
+ epoch++;const current=location.hash.slice(1)==='conta-erro'?'conta':location.hash.slice(1);
  route=Object.hasOwn(renderers,current)?current:'resumo';
  document.title=t(catalogue[route][0])+' | Transparent.bond';
  document.documentElement.lang=lang==='pt'?'pt-PT':lang;
@@ -349,12 +352,28 @@ function render(scroll=true){
  $('#profile').innerHTML=icon('conta')+t(profile?'Perfil|Profile|Perfil':'Conta|Account|Cuenta');
  $('#privacy').textContent=t('Privacidade|Privacy|Privacidad');$('#terms').textContent=t('Condições|Terms|Condiciones');$('#help').textContent=t('Ajuda|Help|Ayuda');
  const nav=$('#nav');nav.setAttribute('aria-label',t(copy.tools));
- nav.innerHTML=['resumo','faturas','proteger','comparar','subscricoes','financas','cofre','alertas','assistente','conta'].map(k=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${icon(k)}${t(catalogue[k][0])}</a>`).join('');
+ nav.innerHTML=['resumo','faturas','proteger','comparar','subscricoes','financas','cofre','alertas','assistente','equipa','conta'].map(k=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${icon(k)}${t(catalogue[k][0])}</a>`).join('');
  const currentTab=nav.querySelector('[aria-current]');
  nav.scrollLeft=currentTab.offsetLeft-nav.offsetLeft-15;
  $('#storage-note').innerHTML=profile?`<span>${esc(data.name)} · ${data.currency}</span> ${btn('lock',lockingText,'secondary minor')}`:
  `<span>${t('Sessão temporária|Temporary session|Sesión temporal')} · ${data.currency}</span><a href="#conta">${t('Guardar neste dispositivo|Save on this device|Guardar en este dispositivo')}</a>`;
  view.innerHTML=renderers[route]();
+ if($('#portal')){
+  const start=epoch,pid=profile?.id;
+  mountPortal($('#portal'),{route,pid,currency:data.currency,days:dayList(data),notify:message,
+   backup:async()=>{if(!pid||pid!==profile?.id||start!==epoch)throw Error('unlock');return seal(data,profile.key,profile.salt)},
+   restore:async(box,password)=>{
+    if(!askSwitch())return;
+    const unpacked=await unseal(box,password);if(epoch!==start||busy)throw Error('conflict');
+    const id=uid(),revision=await storeBox(id,box);
+    if(epoch!==start)return;
+    data=unpacked.state;ids=await profiles();profile={id,revision,key:unpacked.key,salt:unpacked.salt};
+    history.replaceState(null,'','#resumo');render();return id;
+   },
+   importCsv:(csv,n,more)=>importStatement(csv,n,more),
+   lockIfOpen:()=>{if(profile)lock()}
+  });
+ }
  if(route==='comparar')compareMode();
  if(route==='subscricoes'&&$('#sim'))simulate();
  if(route==='assistente')setupAssistant();
@@ -432,17 +451,21 @@ async function openProfile(action,x){
   const unpacked=await unseal(box,x.current);next=unpacked.state;
   p={id:existing?x.key:uid(),key:unpacked.key,salt:unpacked.salt,revision:existing?box.revision:0};
  }
- if(!existing)p.revision=await storeBox(p.id,await seal(validate(next),p.key,p.salt),p.revision);
+ if(!existing){
+  const payload=await seal(validate(next),p.key,p.salt);
+  p.revision=await storeBox(p.id,payload,p.revision);
+  if(update)afterSave(p,payload,next,message);
+ }
  profile=p;data=next;ids=await profiles();close();history.replaceState(null,'','#resumo');render();message('Perfil desbloqueado.|Profile unlocked.|Perfil desbloqueado.');
 }
-function importStatement(text){
+function importStatement(text,n=0,more=false){
  const {rows,invalid}=statement(text);
  const flagged=markDuplicates(data.entries,rows);
  pending=rows;
  const selected=pending.length,skipped=flagged.filter(x=>x.duplicate).length;
  pop(form('import',head('Confirmar movimentos|Confirm transactions|Confirmar movimientos')+
  note('Confirme os sinais. Positivos são receitas e negativos são despesas. Desmarque linhas repetidas.|Check the signs. Positive is income and negative is spending. Uncheck duplicates.|Verifique los signos. Positivo indica ingreso y negativo gasto. Desmarque las repeticiones.')+
- `<p>${t('Possíveis repetições, desmarcadas|Possible repeats, unselected|Posibles repeticiones, desmarcadas')} · ${skipped} &nbsp; ${t('Inválidos|Invalid|No válidos')} · ${invalid}</p>`+
+ `<p>${t('Possíveis repetições, desmarcadas|Possible repeats, unselected|Posibles repeticiones, desmarcadas')} · ${skipped} &nbsp; ${t('Inválidos|Invalid|No válidos')} · ${invalid+n} ${more?t(' · Há mais movimentos no banco.| · More transactions are available at the bank.| · Hay más movimientos en el banco.'):''}</p>`+
  list(pending.map((x,i)=>`<label class="row"><input type="checkbox" name="r${i}" ${flagged[i].duplicate?'':'checked'}>${flagged[i].duplicate?'↺ ':''}${date(x.date)} · ${esc(x.name)} · ${x.income?'+':'−'}${money(x.amount)}</label>`).join(''))+actions((selected?submit('Importar|Import|Importar'):'')+btn('close',cancel))));
 }
 
@@ -617,9 +640,9 @@ document.addEventListener('change',e=>{
  if(el.id==='lang'){
   lang=el.value;
   try{localStorage.setItem('transparent:v2:language',lang)}catch{}
-  const fields=[...view.querySelectorAll('input:not([type=file]):not([type=password]),textarea,select')].map(x=>[x.name,x.value,x.checked]);
+  const fields=[...view.querySelectorAll('input:not([type=file]):not([type=password]):not(#portal *),textarea:not(#portal *),select:not(#portal *)')].map(x=>[x.name,x.value,x.checked]);
   render(false);
-  for(const [k,v,checked] of fields){const field=k&&view.querySelector('[name="'+k+'"]');if(field){field.value=v;field.checked=checked}}
+  for(const [k,v,checked] of fields){const field=k&&view.querySelector('[name="'+k+'"]:not(#portal *)');if(field){field.value=v;field.checked=checked}}
   if(route==='comparar')compareMode();
  }
 });

@@ -119,3 +119,12 @@ progress::-webkit-progress-bar{background:var(--tb-line)}progress::-webkit-progr
 }
 @media(max-width:370px){.top .profile-button svg{display:none}.grid.three,.grid.four,.grid{grid-template-columns:1fr}#go-contracts{display:none}}
 @media print{body{background:#fff;color:#111}.site-header,aside,footer,.actions,form,button,.btn,dialog,#notice{display:none!important}#space{display:block;width:100%;padding:0}.list,.report{max-height:none;overflow:visible}.card{box-shadow:none;background:white;color:#111;break-inside:avoid}.metric{background:#eee}.note,.metric small,.item small{color:#333}progress{print-color-adjust:exact}}
+
+#portal .portal-panel{padding-top:16px}
+#portal summary{cursor:pointer;color:var(--tb-accent);font-weight:620;font-size:15px}
+#portal details{border-top:1px solid var(--tb-line);padding-top:14px}
+#portal[aria-busy=true]{cursor:progress;opacity:.65;pointer-events:none}
+#portal .split,#portal .item,.portal-code{overflow-wrap:anywhere}
+#portal section:first-child{border-top:3px solid #3980df}
+.portal-code{font-size:17px;line-height:1.55;padding:16px;background:var(--tb-bg);border-radius:11px;user-select:all}
+@media print{#portal{display:none!important}}

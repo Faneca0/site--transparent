@@ -1,4 +1,6 @@
 {
+  "crons": [{"path":"/api/avisos","schedule":"0 8 * * *"}],
+  "rewrites": [{"source":"/api/avisos","destination":"/api/status?workspace=cron"}],
   "functions": {
     "api/status.js": {
       "maxDuration": 60

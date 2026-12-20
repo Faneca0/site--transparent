@@ -169,3 +169,17 @@ export function providerTrends(bills){
  }
  return out.sort((a,b)=>b.difference-a.difference);
 }
+
+export function dayList(data){
+ const start=today(),end=plusDays(start,365),days=new Set();
+ for(const x of alerts(data)){
+  for(let date=x.date;date&&date<=plusDays(end,365);){
+   const when=plusDays(date,-(x.days??7));
+   if(date>=start&&when<=end)days.add(Math.floor(Date.parse(when<start?start:when)/86400000));
+   if(!['sub','trial'].includes(x.type))break;
+   const source=data.subs.find(s=>s.id===x.id);if(!source)break;
+   date=nextDate(source.date,source.every,plusDays(date,1));
+  }
+ }
+ return [...days].sort((a,b)=>a-b);
+}
