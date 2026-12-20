@@ -67,6 +67,7 @@ const errors={
  readError:'Não foi possível ler o ficheiro. Tente colar o texto ou introduzir os dados.|Unable to read the file. Paste text or enter the details.|No se pudo leer el archivo. Pegue el texto o introduzca los datos.',
  invalid:'Verifique os campos e tente novamente.|Check your entries and try again.|Revise los campos e inténtelo de nuevo.',
  session:'Esta ação requer um perfil desbloqueado.|Unlock a profile first.|Abra un perfil primero.',
+ daily_limit:'O limite diário de IA foi atingido. Pode usar as ferramentas locais ou voltar amanhã.|The daily AI limit has been reached. Use the local tools or return tomorrow.|Se ha alcanzado el límite diario de IA. Utilice las herramientas locales o vuelva mañana.',
  limit:'Limite de utilização atingido. Tente mais tarde.|Usage limit reached. Try again later.|Límite alcanzado. Inténtelo más tarde.',
  unavailable:'Serviço indisponível. Tente mais tarde.|Service unavailable. Try again later.|Servicio no disponible. Inténtelo más tarde.'
 };
@@ -602,8 +603,9 @@ async function action(a,key){
    if(!w.consent.checked||!text.trim()||text.length>2500)throw Error('consent');
    w.consent.checked=false;
    const r=await fetch('/api/status?workspace=assistant',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:w.taskAI.value,lang:w.langAI.value,text,consent:true}),signal:AbortSignal.timeout(44000)});
-   if(!r.ok)throw Error(r.status===429?'limit':'unavailable');
-   const result=await r.json();if(start===epoch&&result.text)showText(result.text);break}
+   const result=await r.json().catch(()=>({}));
+   if(!r.ok||!result.text)throw Error(r.status===429?(result.error==='daily_limit'?'daily_limit':'limit'):'unavailable');
+   if(start===epoch)showText(result.text);break}
   case 'redact':{const area=$('#write textarea');if($('#write').elements.consent)$('#write').elements.consent.checked=false;area.value=redact(area.value);$('#output').hidden=true;message('Reveja o resultado. Podem restar dados pessoais.|Check the result. Personal data may remain.|Revise el resultado. Pueden quedar datos personales.');break}
   case 'copy':try{await navigator.clipboard.writeText($('#draft').value);message('Copiado|Copied|Copiado')}catch{$('#draft').select()}break;
   case 'txt':saveFile($('#draft').value,'Transparent.txt');break;

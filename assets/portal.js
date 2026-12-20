@@ -20,6 +20,8 @@ const errors={
  leave_team:'Saia da equipa antes de eliminar a conta.|Leave the team before deleting your account.|Salga del equipo antes de eliminar su cuenta.',
  active_plan:'Resolva os pagamentos e planos ativos no portal antes de eliminar a conta.|Resolve active plans or pending payments before deleting your account.|Resuelva los pagos y planes antes de eliminar la cuenta.',
  pending:'Pagamento pendente. Confirme o estado antes de voltar a tentar.|Payment pending. Check status before trying again.|Pago pendiente. Confirme el estado antes de reintentar.',
+ portal_off:'O portal de cancelamento está indisponível. Tente de novo antes de subscrever.|Cancellation portal unavailable. Try again before subscribing.|El portal de cancelación no está disponible. Inténtelo antes de suscribirse.',
+ billing_off:'As novas subscrições estão suspensas.|New subscriptions are paused.|Las nuevas suscripciones están en pausa.',
  existing:'Já existe uma subscrição. Use o portal.|A subscription exists. Use the portal.|Hay una suscripción. Use el portal.',
  unlock:'Verifique a palavra-passe do cofre.|Check your vault password.|Compruebe la contraseña de la caja.',
  offline:'Não foi possível ligar à conta online. As ferramentas locais continuam disponíveis.|Unable to connect to the account. Local tools remain available.|Sin conexión a la cuenta. Las herramientas locales siguen disponibles.',
@@ -120,15 +122,16 @@ function cloudPanel(s,ctx){
  btn('cloudDelete','Apagar cópia online|Delete online copy|Borrar copia en línea','','remove')));
 }
 function plans(s){
- if(!s.items?.length)return '';
  const a=s.account;
+ if(!s.items?.length&&!a.customer)return '';
  const planName=x=>({plus:'Plus',premium:'Premium',business:'Business'})[x];
  const price=c=>new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(c/100);
  return card('Subscrição da Transparent.bond|Transparent.bond membership|Suscripción de Transparent.bond',
  (a.plan?`<strong>${esc(planName(a.plan.tier))} · ${t(a.plan.ending?'Termina em|Ends on|Finaliza el':'Período até|Period until|Periodo hasta')} ${new Date(a.plan.through*1000).toLocaleDateString(document.documentElement.lang)}</strong>`:
+ !s.items?.length?desc('As novas subscrições estão suspensas. Pode gerir a sua na Stripe.|New sales are paused. Manage your subscription on Stripe.|Las nuevas ventas están en pausa. Gestione su suscripción en Stripe.'):
  desc('Renovação automática. Os planos aumentam a capacidade do quadro da equipa de que é titular. As análises de contratos continuam a ser pagas à parte.|Auto-renewing. Plans increase capacity for the team board you own. Contract reviews remain separate purchases.|Renovación automática. Los planes amplían el tablero de su equipo. Los análisis se pagan por separado.')+
  s.items.map(x=>`<div class="item"><div class="grow"><strong>${planName(x.tier)} · ${{plus:200,premium:400,business:800}[x.tier]} ${t('tarefas|tasks|tareas')}</strong><small>${price(x.cents)} / ${t(x.interval==='month'?'mês|month|mes':'ano|year|año')}</small></div>${btn('checkout','Rever na Stripe|Review on Stripe|Revisar en Stripe',x.code)}</div>`).join(''))+
- row((a.customer?btn('billingPortal','Gerir ou cancelar|Manage or cancel|Gestionar o cancelar'):'')+btn('billingSync',refresh)));
+ row((a.customer?btn('billingPortal','Gerir ou cancelar|Manage or cancel|Gestionar o cancelar'):'')+(a.customer?btn('billingSync',refresh):'')));
 }
 function signedIn(s,ctx){
  const a=s.account;
@@ -254,7 +257,10 @@ export function mountPortal(el,ctx){
     if(a==='deleteAccount')x.confirm=true;
     if(a==='checkout'){
      const item=state.items.find(i=>i.code===v);
-     if(!confirm(t('Continuar para uma subscrição com renovação automática na Stripe?|Continue to an auto-renewing subscription on Stripe?|¿Continuar a una suscripción con renovación automática?')))return;
+     const name={plus:'Plus',premium:'Premium',business:'Business'}[item.tier];
+     const amount=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(item.cents/100);
+     const interval=t(item.interval==='month'?'mês|month|mes':'ano|year|año');
+     if(!confirm(name+' · '+amount+' / '+interval+'\n\n'+t('Renovação automática até cancelar. O cancelamento produz efeito no fim do período pago. A análise de contratos é cobrada à parte. Continuar para a Stripe?|Renews automatically until cancelled. Cancellation takes effect at the end of the paid term. Contract reviews are separate. Continue to Stripe?|Renovación automática hasta que cancele. La cancelación se aplica al final del periodo pagado. Los análisis se cobran aparte. ¿Continuar a Stripe?')))return;
      Object.assign(x,{accept:true,code:item.code,cents:item.cents});
     }
     if(a==='teamDone'||a==='teamErase')x.task=v;
