@@ -1,5 +1,6 @@
+import {translate,supported,pairs} from './workspace-translate.js';
 import {catalogue,icon,tr,link,copy} from './workspace-info.js';
-import {today,iso,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,bill,summary,parseDate} from './workspace-core.js';
+import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,bill,summary,parseDate} from './workspace-core.js';
 import {empty,validate,seal,unseal,derive,encode,decode,random,profiles,getBox,storeBox,saveFile} from './workspace-store.js';
 import {readDocument} from './workspace-reader.js';
 import {redact} from './local.js';
@@ -59,6 +60,8 @@ const errors={
  storage:'Não foi possível guardar neste navegador. Exporte uma cópia antes de sair.|Unable to save here. Export a copy before leaving.|No se pudo guardar. Exporte una copia antes de salir.',
  conflict:'Este perfil foi alterado noutra janela. Volte a desbloqueá-lo.|This profile changed in another window. Unlock it again.|El perfil cambió en otra ventana. Vuelva a abrirlo.',
  password:'Use pelo menos 12 caracteres e confirme a mesma palavra-passe.|Use at least 12 characters and confirm the same password.|Use al menos 12 caracteres y confirme la contraseña.',
+ translation:'Não foi possível traduzir. Verifique os idiomas e o limite de 10 000 caracteres.|Translation failed. Check the languages and 10,000 character limit.|No se pudo traducir. Revise los idiomas y el límite de 10 000 caracteres.',
+ consent:'Selecione até 2500 caracteres e confirme a autorização.|Use up to 2,500 characters and authorise sending.|Use hasta 2500 caracteres y autorice el envío.',
  readError:'Não foi possível ler o ficheiro. Tente colar o texto ou introduzir os dados.|Unable to read the file. Paste text or enter the details.|No se pudo leer el archivo. Pegue el texto o introduzca los datos.',
  invalid:'Verifique os campos e tente novamente.|Check your entries and try again.|Revise los campos e inténtelo de nuevo.',
  session:'Esta ação requer um perfil desbloqueado.|Unlock a profile first.|Abra un perfil primero.',
@@ -127,8 +130,11 @@ function bills(){
  const rows=[...data.bills].sort((a,b)=>b.month.localeCompare(a.month));
  const totals=new Map();
  for(const x of rows)totals.set(x.month,(totals.get(x.month)||0)+x.amount);
- const max=Math.max(1,...totals.values());
- return toolText(route,'Ler fatura|Read bill|Leer factura')+card(head('Faturas registadas|Saved bills|Facturas guardadas',add('bills','Introduzir à mão|Enter manually|Introducir a mano'))+
+ const max=Math.max(1,...totals.values()),trends=providerTrends(rows);
+ return toolText(route,'Ler fatura|Read bill|Leer factura')+
+ (trends.length?card(head('Evolução por fornecedor|Changes by provider|Cambios por proveedor')+
+ note('Diferença entre os dois últimos meses com registos da mesma categoria.|Change between the last two recorded months in each category.|Cambio entre los dos últimos meses con registros de la misma categoría.')+
+ list(trends.map((v,i)=>item(v.name,[t(billCats[v.category]),v.from+' → '+v.to].join(' · '),(v.difference>0?'+':'')+money(v.difference),btn('negotiate','Pedir revisão|Request a review|Solicitar revisión','secondary',String(i)))).join(''))):'')+card(head('Faturas registadas|Saved bills|Facturas guardadas',add('bills','Introduzir à mão|Enter manually|Introducir a mano'))+
  (rows.length?`<div class="chart">${[...totals].slice(0,6).reverse().map(([m,n])=>bar(m,n,max)).join('')}</div>`:'')+
  list(rows.map(x=>item(x.name,[x.month,t(billCats[x.category]),x.done?t('Paga|Paid|Pagada'):date(x.date)].filter(Boolean).join(' · '),money(x.amount),(!x.done&&x.date?cal('bills',x):'')+controls('bills',x))).join(''))+note('Registar uma fatura não cria um movimento no orçamento. Assim pode importar o extrato sem duplicar a despesa.|Bills are separate from budget transactions so you can import a statement without double counting.|Las facturas se separan del presupuesto para no duplicar los gastos del extracto.'));
 }
@@ -195,14 +201,27 @@ function compareResult(x){
  note('Confirme duração, exclusões e custos de saída antes de decidir.|Review term, exclusions and exit fees before deciding.|Confirme duración, exclusiones y costes de salida.')+
  actions(btn('history','Guardar comparação|Save comparison|Guardar comparación')),'tool_compare');
 }
+function predictions(){
+ const candidates=recurring(data.entries,data.subs);
+ return candidates.length?card(head('Possíveis pagamentos recorrentes|Possible recurring payments|Posibles pagos recurrentes')+
+ note('Mesmo valor e descrição em dois meses consecutivos. Confirme se é uma subscrição e reveja a data de cobrança.|Same amount and description two months running. Confirm the subscription and review the billing date.|Mismo importe y descripción dos meses seguidos. Confirme la suscripción y la fecha.')+
+ list(candidates.map(x=>item(x.name,date(x.date),money(x.amount),btn('fromEntry','Rever subscrição|Review subscription|Revisar suscripción','secondary','entries:'+x.id))).join(''))):'';
+}
+function simulate(){
+ const selected=new Set([...document.querySelectorAll('#sim input:checked')].map(e=>e.value));
+ const amount=annual(data.subs.filter(x=>selected.has(x.id)));
+ $('#saving').innerHTML=grid(kpi('Poupança anual|Annual savings|Ahorro anual',money(amount))+kpi('Novo total mensal|New monthly cost|Nuevo coste mensual',money((annual(data.subs)-amount)/12)));
+}
 function subscriptions(){
  const total=annual(data.subs),duplicates=data.subs.filter((x,i,a)=>a.findIndex(y=>fold(y.name)===fold(x.name))<i);
  return title(route,add('subs','Adicionar subscrição|Add subscription|Añadir suscripción'))+grid(kpi('Média mensal|Monthly average|Media mensual',money(total/12))+kpi('Custo anual|Annual cost|Coste anual',money(total))+kpi('Serviços|Services|Servicios',data.subs.length),'three')+
  card(head('Serviços ativos|Active services|Servicios activos',print())+
  (duplicates.length?`<p class="warn">${t('Possíveis duplicados|Possible duplicates|Posibles duplicados')} · ${esc(duplicates.map(x=>x.name).join(', '))}</p>`:'')+
- list([...data.subs].sort((a,b)=>renew(a).localeCompare(renew(b))).map(x=>item(x.name,[x.person,t(cycles[[1,3,6,12].indexOf(x.every)]),x.trial&&x.date>=today()?t('Fim do teste|Trial ends|Fin de prueba'):t('Renovação|Renewal|Renovación'),date(renew(x))].filter(Boolean).join(' · '),money(x.amount),cal('subs',x)+controls('subs',x))).join(''),'Adicione o ginásio, o streaming ou o tarifário para calcular o custo anual.|Add your gym, streaming or phone plan to see yearly cost.|Añada gimnasio, streaming o teléfono para calcular su coste anual.')+
+ list([...data.subs].sort((a,b)=>renew(a).localeCompare(renew(b))).map(x=>item(x.name,[x.person,t(cycles[[1,3,6,12].indexOf(x.every)]),x.trial&&x.date>=today()?t('Fim do teste|Trial ends|Fin de prueba'):t('Renovação|Renewal|Renovación'),date(renew(x))].filter(Boolean).join(' · '),money(x.amount),cal('subs',x)+btn('cancelSub','Minuta de cancelamento|Draft cancellation|Carta de cancelación','secondary','subs:'+x.id)+controls('subs',x))).join(''),'Adicione o ginásio, o streaming ou o tarifário para calcular o custo anual.|Add your gym, streaming or phone plan to see yearly cost.|Añada gimnasio, streaming o teléfono para calcular su coste anual.')+
  note('Projeção de 12 meses ao preço normal após o teste. Apagar aqui não cancela o serviço junto do fornecedor.|12-month estimate at the post-trial price. Removing an entry does not cancel the provider’s service.|Proyección a 12 meses tras la prueba. Borrar no cancela el servicio con el proveedor.')+
- actions(loc('alertas')+btn('draft','Preparar cancelamento|Draft cancellation|Preparar cancelación')));
+ actions(loc('alertas')+btn('draft','Preparar cancelamento|Draft cancellation|Preparar cancelación')))+predictions()+
+ (data.subs.length?card(head('E se cancelar?|What if I cancel?|¿Y si cancelo?')+note('Escolha serviços para estimar a poupança a preços constantes, sem eventuais penalizações. A simulação não altera os registos.|Select services to estimate savings at current rates, excluding exit fees. Your records stay unchanged.|Elija servicios para estimar el ahorro al precio actual, sin penalizaciones. Sus registros no cambian.')+
+ `<div id="sim">${list(data.subs.map(x=>`<label class="row"><input type="checkbox" value="${x.id}">${esc(x.name)} · ${money(x.amount)}</label>`).join(''))}</div><div id="saving" aria-live="polite"></div>`):'');
 }
 function finance(){
  const b=budget(data,month),rows=[...b.rows].sort((a,b)=>b.date.localeCompare(a.date));
@@ -217,7 +236,7 @@ function finance(){
  (data.goal?bar(t('Poupança|Savings|Ahorro'),Math.max(0,b.balance),data.goal)+note(t('Meta de poupança|Savings goal|Meta de ahorro')+' · '+money(data.goal)):'')+
  (!data.budget&&!data.goal?note('Escolha um limite de despesa ou uma meta de poupança.|Choose a spending limit or savings target.|Elija un límite de gasto o una meta de ahorro.'):'')+
  (data.people.length?`<div class="chart">${data.people.map(p=>bar(p,rows.filter(x=>x.person===p&&!x.income).reduce((a,x)=>a+x.amount,0),b.spent)).join('')}</div>`:''))+
- card(head('Movimentos|Transactions|Movimientos')+list(rows.map(x=>item(x.name,[date(x.date),x.person,x.income?t('Receita|Income|Ingreso'):t(categories[x.category])].filter(Boolean).join(' · '),(x.income?'+':'−')+money(x.amount),controls('entries',x))).join('')));
+ predictions()+card(head('Movimentos|Transactions|Movimientos')+list(rows.map(x=>item(x.name,[date(x.date),x.person,x.income?t('Receita|Income|Ingreso'):t(categories[x.category])].filter(Boolean).join(' · '),(x.income?'+':'−')+money(x.amount),controls('entries',x))).join('')));
 }
 function reminders(){
  return title(route,add('reminders','Criar lembrete|Add reminder|Crear aviso'))+
@@ -234,10 +253,29 @@ function vault(){
 function docList(q){
  return list(data.docs.filter(x=>fold([x.name,x.file,x.notes,t(docCats[x.category])].join(' ')).includes(fold(q))).map(x=>item(x.name,[t(docCats[x.category]),x.file,date(x.date),x.notes].filter(Boolean).join(' · '),'',(x.file?btn('download','Descarregar|Download|Descargar','secondary',x.id)+btn('analyseDoc','Ler|Read|Leer','secondary',x.id):'')+(x.date?cal('docs',x):'')+controls('docs',x))).join(''),'Sem documentos a apresentar.|No matching documents.|Sin documentos que mostrar.');
 }
+function translateBox(){
+ if(!supported())return '';
+ return `<details><summary>${t('Traduzir no dispositivo|Translate on this device|Traducir en este dispositivo')}</summary><div class="stack">`+
+ note('Até 10 000 caracteres. O navegador pode precisar de descarregar um modelo de idioma. Confirme a tradução antes de a usar.|Up to 10,000 characters. Your browser may download a language model. Review the translation before using it.|Hasta 10 000 caracteres. El navegador puede descargar un modelo de idioma. Revise la traducción.')+
+ grid(select('De|From|De','source',pairs,lang==='en'?'pt':'en')+select('Para|To|A','target',pairs,lang))+
+ actions(btn('translate','Traduzir o texto acima|Translate text above|Traducir el texto anterior'))+'<span id="download" role="status"></span></div></details>';
+}
+function advanced(){
+ return `<details><summary>${t('Assistente online com IA|Online AI assistant|Asistente en línea con IA')}</summary><div class="stack">`+
+ note('Apenas o excerto acima, até 2500 caracteres, será enviado para o nosso servidor e para a OpenAI. Remova dados pessoais. Pode haver erros. Confirme sempre o resultado.|Only the passage above, up to 2,500 characters, goes to our server and OpenAI. Remove personal data and verify the result, as errors are possible.|Solo el fragmento anterior, hasta 2500 caracteres, se envía al servidor y a OpenAI. Quite los datos personales y revise la respuesta, puede contener errores.')+
+ grid(select('Objetivo|Task|Objetivo','taskAI',[['explain',t('Explicar|Explain|Explicar')],['summarize',t('Resumir|Summarise|Resumir')],['translate',t('Traduzir|Translate|Traducir')],['negotiate',t('Negociar|Negotiate|Negociar')]],'explain')+
+ select('Idioma da resposta|Answer language|Idioma de respuesta','langAI',[...pairs,['pt-BR','Português (Brasil)']],lang))+
+ checkbox('Autorizo o envio deste excerto à OpenAI.|I agree to send this passage to OpenAI.|Autorizo el envío de este fragmento a OpenAI.','consent')+
+ actions(btn('askAI','Enviar excerto|Send passage|Enviar fragmento'))+'</div></details>';
+}
+function setupAssistant(){
+ const el=$('#online');
+ fetch('/api/status?workspace=assistant',{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():{}).then(s=>{if(s.enabled===true&&el?.isConnected)el.innerHTML=advanced()}).catch(()=>{});
+}
 function assistant(){
  return title(route,demo())+card(form('write',select('O que quer preparar?|What do you need?|¿Qué necesita?','task',['Extrair trechos importantes|Extract key passages|Extraer fragmentos clave','Reclamação|Complaint|Reclamación','Pedido de esclarecimento|Request information|Solicitud de información','Pedido de cancelamento|Cancellation request|Solicitud de cancelación','Email de negociação|Negotiation email|Correo de negociación'],0)+
  reader(route)+textBox('Texto ou descrição da situação|Text or description of the situation|Texto o descripción de la situación','text',100000)+
- actions(submit('Preparar texto|Prepare text|Preparar texto')+btn('redact','Ocultar dados comuns|Mask common identifiers|Ocultar datos comunes')+btn('clear','Limpar|Clear|Limpiar'))+note('Ferramenta local de excertos e minutas. Reveja o texto antes de o utilizar. Nada é enviado ao destinatário.|Local extracts and templates. Review before use. Nothing is sent to the recipient.|Extractos y plantillas locales. Revise el texto antes de usarlo. No se envía al destinatario.')))+
+ actions(submit('Preparar texto|Prepare text|Preparar texto')+btn('redact','Ocultar dados comuns|Mask common identifiers|Ocultar datos comunes')+btn('clear','Limpar|Clear|Limpiar'))+note('Ferramenta local de excertos e minutas. Reveja o texto antes de o utilizar. Nada é enviado ao destinatário.|Local extracts and templates. Review before use. Nothing is sent to the recipient.|Extractos y plantillas locales. Revise el texto antes de usarlo. No se envía al destinatario.')+translateBox()+'<div id="online"></div>'))+
  '<div id="output" hidden tabindex="-1"></div>'+card(head('Perguntas sobre um contrato|Questions about a contract|Preguntas sobre un contrato')+note('O chat de IA está incluído nas análises Completa e Premium.|AI chat is included in Complete and Premium contract reviews.|El chat de IA se incluye en el análisis Completo y Premium.')+actions(loc('contratos',copy.contract)));
 }
 function draft(x){
@@ -253,6 +291,36 @@ function showText(s){
 const passField=(label,key='password')=>field(label,key,'','password','minlength="12" maxlength="256" required autocomplete="'+(key==='current'?'current-password':'new-password')+'"');
 const pass='Palavra-passe|Password|Contraseña',lockingText='Bloquear|Lock|Bloquear',backup='Exportar cópia cifrada|Export encrypted backup|Exportar copia cifrada';
 function hasRows(){return ['subs','entries','docs','history','bills','reminders','people'].some(k=>data[k].length)||data.goal||data.budget}
+let offlineReady=false;
+function offlineSettings(){
+ if(!navigator.serviceWorker||!('caches' in window))return '';
+ return card(head('No telemóvel e sem rede|On mobile and offline|En el móvil y sin conexión')+
+ note('Pode adicionar esta página ao ecrã principal pelo menu do navegador. Para a abrir sem rede, guarde os ficheiros da aplicação antes de sair.|You can add this page to your home screen from the browser menu. To open offline, save the app files first.|Puede añadir esta página a la pantalla de inicio desde el menú del navegador. Para abrirla sin conexión, guarde primero los archivos de la aplicación.')+
+ note('O modo offline permite consultar registos e usar as ferramentas de texto e cálculo. PDF, fotografias, análises online e pagamentos podem exigir internet.|Offline mode covers records, text tools and calculations. PDFs, photos, online reviews and payments may require internet.|El modo sin conexión permite consultar registros, usar texto y hacer cálculos. PDF, fotos, análisis en línea y pagos pueden requerir internet.')+
+ `<div id="offline-state">${offlineControl()}</div>`);
+}
+function offlineControl(){
+ return actions(offlineReady?btn('offlineRemove','Retirar cópia da aplicação|Remove offline app files|Retirar copia de la aplicación'):btn('offline','Ativar modo offline|Enable offline mode|Activar modo sin conexión',''));
+}
+async function configureOffline(install){
+ if(install){
+  const registration=await navigator.serviceWorker.register('/espaco-worker.js',{scope:'/espaco.html',updateViaCache:'none'});
+  const worker=registration.installing||registration.waiting||registration.active;
+  if(!worker)throw Error('storage');
+  if(worker.state!=='activated')await new Promise((ok,fail)=>{
+   const timer=setTimeout(()=>fail(Error('storage')),45000);
+   const check=()=>{if(worker.state==='activated'){clearTimeout(timer);ok()}else if(worker.state==='redundant'){clearTimeout(timer);fail(Error('storage'))}};
+   worker.addEventListener('statechange',check);check();
+  });
+ }else{
+  const r=await navigator.serviceWorker.getRegistration('/espaco.html');
+  if(r?.scope===location.origin+'/espaco.html')await r.unregister();
+  for(const key of await caches.keys())if(key.startsWith('tb-espaco-static-'))await caches.delete(key);
+ }
+ offlineReady=install;
+ if($('#offline-state'))$('#offline-state').innerHTML=offlineControl();
+ message(install?'Ficheiros da aplicação guardados.|Application files saved.|Archivos de aplicación guardados.':'Modo offline removido. Os perfis foram mantidos.|Offline app removed. Profiles have been retained.|Se ha retirado el modo sin conexión. Se conservan los perfiles.');
+}
 function account(){
  const passkey=passField('Palavra-passe (12 ou mais caracteres)|Password (12 or more characters)|Contraseña (12 caracteres o más)')+passField('Confirmar palavra-passe|Confirm password|Confirmar contraseña','confirm');
  const profileIntro=note('Só neste dispositivo. Memorize a palavra-passe e guarde uma cópia cifrada. Não há recuperação por email. O perfil bloqueia após dez minutos de inatividade.|Only on this device. Remember your password and keep an encrypted backup. There is no email recovery. Locks after ten idle minutes.|Solo en este dispositivo. Recuerde la contraseña y guarde una copia cifrada. No hay recuperación por email. El perfil se bloquea después de diez minutos de inactividad.');
@@ -267,7 +335,7 @@ function account(){
  const sharing=card(head('Orçamento familiar|Family budget|Presupuesto familiar')+note('Associe cada movimento a uma pessoa neste perfil. Não partilhe a sua palavra-passe.|Assign transactions to people in this profile. Keep your password private.|Asigne movimientos a personas en este perfil. No comparta su contraseña.')+
  form('family',field('Nome ou alcunha|Name or nickname|Nombre o apodo','name','','text','required')+actions(submit('Adicionar pessoa|Add person|Añadir persona')))+
  (data.people.length?list(data.people.map((p,i)=>item(p,'','',btn('person',remove,'remove',String(i)))).join('')):''));
- return title(route)+unlocked+sign+create+restore+currency+sharing+
+ return title(route)+unlocked+sign+create+restore+currency+sharing+offlineSettings()+
  card(head('Os meus dados|My data|Mis datos')+note(copy.about)+actions((!profile&&hasRows()?btn('reset','Limpar sessão|Clear session|Borrar sesión','remove'):'')+btn('share','Recomendar a um amigo|Tell a friend|Recomendar a un amigo')));
 }
 function hasMoney(){return data.budget||data.goal||data.entries.length||data.bills.length||data.subs.length||data.history.length}
@@ -288,6 +356,8 @@ function render(scroll=true){
  `<span>${t('Sessão temporária|Temporary session|Sesión temporal')} · ${data.currency}</span><a href="#conta">${t('Guardar neste dispositivo|Save on this device|Guardar en este dispositivo')}</a>`;
  view.innerHTML=renderers[route]();
  if(route==='comparar')compareMode();
+ if(route==='subscricoes'&&$('#sim'))simulate();
+ if(route==='assistente')setupAssistant();
  if(scroll){window.scrollTo(0,0);view.focus({preventScroll:true})}
  activity();
 }
@@ -367,15 +437,15 @@ async function openProfile(action,x){
 }
 function importStatement(text){
  const {rows,invalid}=statement(text);
- const seen=new Set(data.entries.map(rowKey));
- pending=rows.filter(x=>!seen.has(rowKey(x)));
- const selected=pending.length,skipped=rows.length-selected;
+ const flagged=markDuplicates(data.entries,rows);
+ pending=rows;
+ const selected=pending.length,skipped=flagged.filter(x=>x.duplicate).length;
  pop(form('import',head('Confirmar movimentos|Confirm transactions|Confirmar movimientos')+
  note('Confirme os sinais. Positivos são receitas e negativos são despesas. Desmarque linhas repetidas.|Check the signs. Positive is income and negative is spending. Uncheck duplicates.|Verifique los signos. Positivo indica ingreso y negativo gasto. Desmarque las repeticiones.')+
- `<p>${t('Já existentes|Already present|Ya existentes')} · ${skipped} &nbsp; ${t('Inválidos|Invalid|No válidos')} · ${invalid}</p>`+
- list(pending.map((x,i)=>`<label class="row"><input type="checkbox" name="r${i}" checked>${date(x.date)} · ${esc(x.name)} · ${x.income?'+':'−'}${money(x.amount)}</label>`).join(''))+actions((selected?submit('Importar|Import|Importar'):'')+btn('close',cancel))));
+ `<p>${t('Possíveis repetições, desmarcadas|Possible repeats, unselected|Posibles repeticiones, desmarcadas')} · ${skipped} &nbsp; ${t('Inválidos|Invalid|No válidos')} · ${invalid}</p>`+
+ list(pending.map((x,i)=>`<label class="row"><input type="checkbox" name="r${i}" ${flagged[i].duplicate?'':'checked'}>${flagged[i].duplicate?'↺ ':''}${date(x.date)} · ${esc(x.name)} · ${x.income?'+':'−'}${money(x.amount)}</label>`).join(''))+actions((selected?submit('Importar|Import|Importar'):'')+btn('close',cancel))));
 }
-const rowKey=r=>JSON.stringify([r.date,fold(r.name),r.amount,r.income]);
+
 function example(){
  if(route==='comparar'){
   const f=$('#offers');f.reset();compareMode();
@@ -383,7 +453,9 @@ function example(){
  }else{
   const area=view.querySelector('textarea');
   area.value=t(({faturas:'Luz Exemplo\nEletricidade\nConsumo 26,00 €\nTaxa de serviço 2,00 €\nIVA 6,44 €\nTotal a pagar 34,44 €\nPagar até |Example Power\nElectricity 26.00 €\nService fee 2.00 €\nVAT 6.44 €\nTotal due 34.44 €\nDue date |Energía Ejemplo\nElectricidad 26,00 €\nTasa de servicio 2,00 €\nIVA 6,44 €\nTotal a pagar 34,44 €\nVencimiento ',proteger:'Urgente! A sua encomenda está bloqueada. Pague uma taxa de entrega e confirme o código SMS em http://envio.example|Urgent! Your delivery is on hold. Pay now and enter your verification code at http://delivery.example|¡Urgente! Su paquete está bloqueado. Pague y confirme el código SMS en http://envio.example',assistente:'O contrato tem uma duração de 12 meses. A mensalidade é de 25 €. A renovação é automática. O cancelamento exige 30 dias de aviso prévio.|The contract lasts 12 months. The fee is €25 per month. It automatically renews. Cancellation requires 30 days notice.|El contrato dura 12 meses. El coste es de 25 € al mes. Se renueva automáticamente. La cancelación exige 30 días de aviso.'})[route]);
+  if(route==='assistente')$('#write').elements.task.value='0';
   if(route==='faturas')area.value=area.value.replaceAll('€',data.currency)+plusDays(today(),12);
+  if($('#write')?.elements.consent)$('#write').elements.consent.checked=false;
   area.dataset.sample='1';
  }
  view.querySelector('form').requestSubmit();
@@ -405,6 +477,7 @@ async function readFile(file){
   el.textContent=t('A ler…|Reading…|Leyendo…');
   const raw=await readDocument(file,n=>{if(Number.isFinite(n))el.textContent=Math.floor(n)+'%'});
   if(epoch!==token)return;
+  if(f.elements.consent)f.elements.consent.checked=false;
   area.value=raw;area.dataset.sample='';el.textContent=t('Texto extraído. Confirme a leitura.|Text extracted. Check it before continuing.|Texto extraído. Revise el contenido.');
   $('#output').hidden=true;
  }catch{el.textContent=t(errors.readError);area.value='';$('#output')&&($('#output').hidden=true)}
@@ -417,6 +490,7 @@ function report(){
 async function action(a,key){
  const [k,rid]=key.split(':'),row=data[k]?.find?.(x=>x.id===rid);
  switch(a){
+  case 'offline':case 'offlineRemove':await configureOffline(a==='offline');break;
   case 'close':close();break;
   case 'add':edit(key);break;
   case 'edit':edit(k,rid);break;
@@ -440,6 +514,14 @@ async function action(a,key){
    const content=route==='proteger'?[...view.querySelectorAll('#output li')].map(e=>e.textContent).join('\n')||t('Sem correspondências|No matches|Sin coincidencias'):body;
    await commit(d=>{d.history.unshift({id:id(),date:today(),name:t(catalogue[route][0]),content:content.slice(0,20000)});d.history=d.history.slice(0,100)});saved();break}
   case 'readHistory':pop(`<div class="stack"><div class="report">${esc(data.history.find(x=>x.id===key).content)}</div>${btn('close','Fechar|Close|Cerrar')}</div>`);break;
+  case 'fromEntry':{
+   edit('subs');const f=$('#edit').elements;f.namedItem('name').value=row.name;f.amount.value=local(row.amount);f.date.value=nextDate(row.date,1,plusDays(row.date,1)>today()?plusDays(row.date,1):today());if(f.person&&row.person)f.person.value=row.person;break}
+  case 'cancelSub':case 'negotiate':{
+   const aBill=a==='negotiate'?providerTrends(data.bills)[Number(key)]:null;
+   const body=aBill?aBill.name+' · '+aBill.to+' · '+money(aBill.amount)+'\n'+t('Variação face a |Change since |Variación desde ')+aBill.from+' · '+(aBill.difference>0?'+':'')+money(aBill.difference):row.name+' · '+t('Próxima cobrança|Next charge|Próximo cobro')+' '+date(renew(row))+' · '+money(row.amount);
+   history.pushState(null,'','#assistente');render();
+   const w=$('#write');w.elements.task.value=aBill?'4':'3';w.elements.text.value=body;
+   showText(draft({task:w.elements.task.value,text:body}));break}
   case 'draft':history.pushState(null,'','#assistente');render();$('#write').elements.task.value='3';break;
   case 'print':window.print();break;
   case 'report':report();break;
@@ -454,7 +536,21 @@ async function action(a,key){
   case 'pass':pop(form('password',head('Nova palavra-passe|New password|Nueva contraseña')+passField(pass)+passField('Confirmar|Confirm|Confirmar','confirm')+note('As cópias anteriores mantêm a palavra-passe antiga.|Existing backups keep the old password.|Las copias anteriores conservan la contraseña antigua.')+actions(submit(save)+btn('close',cancel))));break;
   case 'wipe':confirmAction('Eliminar perfil|Delete profile|Eliminar perfil','Apaga definitivamente todos os dados deste perfil neste navegador.|Permanently deletes this browser’s profile and its data.|Borra de forma permanente los datos locales de este perfil.','wipeNow','',true);break;
   case 'wipeNow':await storeBox(profile.id,null,profile.revision);ids=ids.filter(x=>x!==profile.id);lock();break;
-  case 'redact':{const area=$('#write textarea');area.value=redact(area.value);$('#output').hidden=true;message('Reveja o resultado. Podem restar dados pessoais.|Check the result. Personal data may remain.|Revise el resultado. Pueden quedar datos personales.');break}
+  case 'translate':{
+   const w=$('#write').elements,el=$('#download'),start=epoch;
+   el.textContent=t('A preparar tradução…|Preparing translation…|Preparando traducción…');
+   try{
+    const text=await translate(w.text.value,w.source.value,w.target.value,n=>{el.textContent=n+'%'});
+    if(start===epoch)showText(text);
+   }finally{el.textContent=''}break}
+  case 'askAI':{
+   const w=$('#write').elements,start=epoch,text=w.text.value;
+   if(!w.consent.checked||!text.trim()||text.length>2500)throw Error('consent');
+   w.consent.checked=false;
+   const r=await fetch('/api/status?workspace=assistant',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:w.taskAI.value,lang:w.langAI.value,text,consent:true}),signal:AbortSignal.timeout(44000)});
+   if(!r.ok)throw Error(r.status===429?'limit':'unavailable');
+   const result=await r.json();if(start===epoch&&result.text)showText(result.text);break}
+  case 'redact':{const area=$('#write textarea');if($('#write').elements.consent)$('#write').elements.consent.checked=false;area.value=redact(area.value);$('#output').hidden=true;message('Reveja o resultado. Podem restar dados pessoais.|Check the result. Personal data may remain.|Revise el resultado. Pueden quedar datos personales.');break}
   case 'copy':try{await navigator.clipboard.writeText($('#draft').value);message('Copiado|Copied|Copiado')}catch{$('#draft').select()}break;
   case 'txt':saveFile($('#draft').value,'Transparent.txt');break;
   case 'download':case 'analyseDoc':{
@@ -508,11 +604,13 @@ document.addEventListener('input',e=>{
  if(e.target.id==='filter')$('#documents').innerHTML=docList(e.target.value);
  if(e.target.closest('#tool,#write,#offers')){
   if(e.target.tagName==='TEXTAREA')delete e.target.dataset.sample;
+  if(e.target.closest('#write')&&e.target.name!=='consent'&&$('#write').elements.consent)$('#write').elements.consent.checked=false;
   $('#output').hidden=true;
  }
 });
 document.addEventListener('change',e=>{
  const el=e.target;
+ if(el.closest('#sim'))simulate();
  if(el.id==='period'&&parseDate(el.value+'-01')){month=el.value;render(false)}
  if(el.name==='kind'&&el.closest('#offers'))compareMode();
  if(el.id==='reader')readFile(el.files[0]);
@@ -533,5 +631,9 @@ window.addEventListener('beforeunload',e=>{if(busy||!profile&&hasRows()){e.preve
 window.addEventListener('pagehide',()=>{if(profile)lock()});
 render(false);
 counted('tool_open');
+if(navigator.serviceWorker)navigator.serviceWorker.getRegistration('/espaco.html').then(r=>{
+ offlineReady=!!r?.active&&r.scope===location.origin+'/espaco.html';
+ if($('#offline-state'))$('#offline-state').innerHTML=offlineControl();
+}).catch(()=>{});
 profiles().then(v=>{ids=v;if(route==='conta'&&!busy&&!view.contains(document.activeElement))render(false)}).catch(()=>{if(route==='conta')message(errors.storage)});
 

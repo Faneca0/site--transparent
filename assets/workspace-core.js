@@ -127,3 +127,45 @@ export function summary(text){
  const pieces=text.slice(0,30000).split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(x=>x.length>5);
  return [...new Set(pieces)].map((s,i)=>({s,i,score:(i===0?3:0)+(/(?:[€$%]|\d[\d/.-]+|eur\b)/i.test(s)?3:0)+(/(renova|cancel|prazo|penal|custo|cost|deadline|notice|venc|durac|due|taxa|payment|termin|reembolso|pagar|fecha)/.test(fold(s))?4:0)})).sort((a,b)=>b.score-a.score).slice(0,5).sort((a,b)=>a.i-b.i).map(x=>x.s.slice(0,450)).join('\n\n');
 }
+
+// Suggest a recurring debit only after observing the same payee and amount in two consecutive months.
+export function recurring(entries,subs){
+ const payees=new Set(subs.map(s=>fold(s.name)));
+ const groups=new Map();
+ for(const x of entries){
+  if(x.income||!x.amount||payees.has(fold(x.name)))continue;
+  const key=JSON.stringify([fold(x.name),x.amount]);
+  if(!groups.has(key))groups.set(key,new Map());
+  const byMonth=groups.get(key),m=x.date.slice(0,7);
+  if(!byMonth.has(m)||byMonth.get(m).date<x.date)byMonth.set(m,x);
+ }
+ const rows=[];
+ for(const dates of groups.values()){
+  const [a,b]=[...dates.values()].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!b)continue;
+  const apply=d=>Number(d.date.slice(0,4))*12+Number(d.date.slice(5,7));
+  if(apply(a)-apply(b)===1&&Math.abs(Number(a.date.slice(-2))-Number(b.date.slice(-2)))<=5)rows.push(a);
+ }
+ return rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+}
+// Keep identical purchases visible for review instead of assuming they are duplicates.
+export function markDuplicates(existing,rows){
+ const key=r=>JSON.stringify([r.date,fold(r.name),r.amount,r.income]);
+ const seen=new Set(existing.map(key));
+ return rows.map(r=>{const k=key(r),duplicate=seen.has(k);seen.add(k);return {...r,duplicate}});
+}
+export function providerTrends(bills){
+ const groups=new Map(),out=[];
+ for(const row of bills){
+  const k=JSON.stringify([fold(row.name),row.category]);
+  if(!groups.has(k))groups.set(k,new Map());
+  const m=groups.get(k);
+  m.set(row.month,{...row,amount:(m.get(row.month)?.amount||0)+row.amount});
+ }
+ for(const months of groups.values()){
+  const [now,prev]=[...months.values()].sort((a,b)=>b.month.localeCompare(a.month));
+  if(!prev)continue;
+  out.push({name:now.name,category:now.category,from:prev.month,to:now.month,amount:now.amount,difference:now.amount-prev.amount});
+ }
+ return out.sort((a,b)=>b.difference-a.difference);
+}

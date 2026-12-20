@@ -86,18 +86,19 @@ function initialize(){
       if(!optedOut())buttons(settings,c,p);
     }
     if(!settings&&!optedOut()&&!p&&main){
-      notice=document.createElement('dialog');
-      notice.className='metricool-consent';notice.setAttribute('aria-labelledby','metricool-title');notice.setAttribute('aria-describedby','metricool-description');
-      const logo=add(notice,'img',null,'metricool-logo');logo.src='/assets/logo-v51.png';logo.alt='Transparent.bond';logo.width=90;logo.height=60;
-      const title=add(notice,'h2',c.title);title.id='metricool-title';title.tabIndex=-1;
-      const desc=add(notice,'p',c.message);desc.id='metricool-description';
-      add(notice,'p',c.remember,'metricool-detail');
+      // Keep navigation and tools available without requiring an analytics decision.
+      notice=document.createElement('section');
+      notice.className='metricool-consent';notice.setAttribute('aria-labelledby','metricool-title');
+      const info=add(notice,'div',null,'metricool-info');
+      add(info,'h2',c.title).id='metricool-title';
+      add(info,'p',c.message);
+      const details=add(info,'details');
+      add(details,'summary',c.privacy);
+      add(details,'p',c.remember,'metricool-detail');
+      const link=add(details,'a',c.privacy,'metricool-policy');link.href='/privacidade.html#estatisticas-metricool';
       buttons(notice,c,p);
-      const link=add(notice,'a',c.privacy,'metricool-policy');link.href='/privacidade.html#estatisticas-metricool';link.target='_blank';link.rel='noopener noreferrer';
-      notice.addEventListener('cancel',e=>{e.preventDefault();choose('no');});
-      document.body.appendChild(notice);
-      if(typeof notice.showModal==='function'){try{notice.showModal();}catch{notice.setAttribute('open','');}}else notice.setAttribute('open','');
-      title.focus({preventScroll:true});
+      const grid=document.getElementById('ferramentas');
+      if(grid)grid.after(notice);else main.after(notice);
     }
   }
   function choose(value){

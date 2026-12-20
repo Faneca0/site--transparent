@@ -1,0 +1,51 @@
+{
+  "name": "Transparent.bond · Área pessoal",
+  "short_name": "Transparent",
+  "start_url": "/espaco.html#resumo",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#edf5ff",
+  "theme_color": "#0758d5",
+  "icons": [
+    {
+      "src": "/assets/mark-v51.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app-v6-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app-v6-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/espaco.html",
+  "lang": "pt-PT",
+  "description": "Contratos, faturas e orçamento pessoal",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Verificar fatura",
+      "url": "/espaco.html#faturas"
+    },
+    {
+      "name": "Verificar mensagem",
+      "url": "/espaco.html#proteger"
+    },
+    {
+      "name": "Subscrições",
+      "url": "/espaco.html#subscricoes"
+    }
+  ]
+}
