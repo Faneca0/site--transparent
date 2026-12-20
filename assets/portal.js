@@ -29,8 +29,8 @@ const errors={
  provider:'O serviço externo não concluiu o pedido. Tente mais tarde.|Provider unavailable. Try again later.|El servicio no completó la solicitud. Inténtelo más tarde.'
 };
 const err=e=>t(errors[e?.message]||errors.invalid);
-async function request(action,params={}){
- const response=await fetch(end,{method:action?'POST':'GET',credentials:'same-origin',cache:'no-store',referrerPolicy:'origin',signal:AbortSignal.timeout(38000),...(action?{headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...params})}:{})}).catch(()=>{throw Error('offline')});
+async function request(action,params={},timeout=38000){
+ const response=await fetch(end,{method:action?'POST':'GET',credentials:'same-origin',cache:'no-store',referrerPolicy:'origin',signal:AbortSignal.timeout(timeout),...(action?{headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...params})}:{})}).catch(()=>{throw Error('offline')});
  const content=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(content.error||'offline');return content;
 }
@@ -54,8 +54,21 @@ const refCode=()=>{try{const r=new URLSearchParams(location.search).get('ref');i
 const chosen=()=>{try{return JSON.parse(localStorage.getItem('tb-sync-v1')||'null')}catch{return null}};
 function link(data){if(data)localStorage.setItem('tb-sync-v1',JSON.stringify(data));else localStorage.removeItem('tb-sync-v1')}
 let queue=Promise.resolve();
+// Only pull into a linked local revision that is known to have reached this account.
+export async function fetchLinked(pid,localRevision){
+ const selected=chosen();
+ if(!selected||selected.pid!==pid||!navigator.onLine)return;
+ await queue;
+ const cfg=chosen();if(!cfg||cfg.pid!==pid||cfg.uid!==selected.uid)return;
+ const {doc}=await request('cloudGet',{uid:cfg.uid},5500);
+ if(!doc||doc.revision===cfg.revision)return;
+ if(localRevision!==cfg.localRevision)throw Error('conflict');
+ const current=()=>{const v=chosen();return v?.pid===pid&&v?.uid===cfg.uid&&v?.revision===cfg.revision&&v?.localRevision===localRevision};
+ if(!current())return;
+ return {box:doc.box,current,applied:revision=>{if(current())link({...cfg,localRevision:revision,revision:doc.revision})}};
+}
 export function afterSave(profile,box,data,notify){
- const pid=profile?.id;if(!pid)return;
+ const pid=profile?.id,localRevision=profile?.revision;if(!pid)return;
  const uid=chosen()?.uid;
  if(!uid||chosen()?.pid!==pid)return;
  const days=dayList(data);
@@ -65,7 +78,7 @@ export function afterSave(profile,box,data,notify){
   const current=await request();if(current.account?.uid!==uid)throw Error('login');
   if(chosen()?.pid!==pid||chosen()?.uid!==uid)return;
   const r=await request('cloudPut',{revision:conf.revision,box,uid});
-  if(chosen()?.pid===pid&&chosen()?.uid===uid)link({...conf,revision:r.revision});
+  if(chosen()?.pid===pid&&chosen()?.uid===uid)link({...conf,revision:r.revision,localRevision});
   if(current.account.notices.push||current.account.notices.email)await request('alertsUpdate',{days,uid});
  }).catch(e=>notify(t('Só foi guardada a cópia local. |Saved locally only. |Solo se guardó localmente. ')+err(e)));
 }
@@ -74,7 +87,7 @@ function signedOut(s){
  const start=desc('Entre para sincronizar um perfil ou colaborar com a equipa. As ferramentas locais também funcionam sem conta.|Sign in to sync a profile or work with your team. Local tools also work without an account.|Entre para sincronizar o colaborar con su equipo. Las herramientas locales también funcionan sin cuenta.');
  const sign=form('login',grid(login()+pass('password',true)),'Entrar|Sign in|Entrar');
  const register=form('register',login()+grid(pass()+confirmPass())+
- (ref?desc('Convite recebido. A recompensa exige uma conta verificada.|Invitation received. Rewards require a verified account.|Invitación recibida. La recompensa requiere una cuenta verificada.'):'')+
+ (ref?desc('Convite recebido. Crie a primeira tarefa na equipa ou verifique a conta para receber a recompensa.|Invitation received. Add your first team task or verify your account to claim your reward.|Invitación recibida. Cree su primera tarea de equipo o verifique su cuenta para recibir la recompensa.'):'')+
  desc('Use uma palavra-passe diferente da do cofre. Guarde o código de recuperação apresentado no final.|Choose a password different from your vault password. Save the recovery code shown afterwards.|Elija una contraseña distinta de la caja. Guarde el código de recuperación.')+
  `<label class="row"><input type="checkbox" required>${t('Li e aceito as |I agree to the |Acepto las ')}<a target="_blank" rel="noopener" href="/termos.html#espaco">${t('condições|terms|condiciones')}</a> · <a target="_blank" rel="noopener" href="/privacidade.html#espaco">${t('privacidade|privacy|privacidad')}</a></label>`,join);
  const recover=fold('Recuperar a conta|Recover account|Recuperar la cuenta',desc('O código permite redefinir a palavra-passe da conta. A chave do cofre mantém-se independente.|The code resets the account password only. The vault password is independent.|El código restablece la contraseña de la cuenta. La clave de la caja es independiente.')+
@@ -100,7 +113,7 @@ function cloudPanel(s,ctx){
  const linked=chosen(),sameUser=linked?.uid===s.account.uid;
  return card('Sincronização cifrada|Encrypted sync|Sincronización cifrada',
  desc('Uma cópia por conta, até 300 KB. O perfil e a chave do cofre ficam separados da conta online. Apenas o navegador decifra o conteúdo. Guarde uma cópia local antes de mudar de dispositivo.|One backup per account, up to 300 KB. Your vault key stays separate from your online account. Only the browser decrypts contents. Keep a local backup before changing devices.|Una copia por cuenta, hasta 300 KB. La clave de la caja es independiente de la cuenta. Solo el navegador descifra el contenido. Guarde una copia local antes de cambiar de dispositivo.')+
- (sameUser?desc('As alterações do perfil ligado são enviadas quando guarda. Para receber alterações de outro dispositivo, importe a versão online. A versão local anterior mantém-se separada.|Changes to the linked profile upload on save. Import to receive changes from another device. The previous local version stays separate.|Los cambios del perfil vinculado se envían al guardar. Importe la versión en línea para recibir cambios de otro dispositivo. Se conserva la copia local anterior.'):desc('Ative apenas se pretende enviar o perfil cifrado para o servidor.|Enable only to upload your encrypted profile to the server.|Active solo para enviar el perfil cifrado al servidor.'))+
+ (sameUser?desc('Ao guardar o perfil ligado, envia as alterações. Ao desbloqueá-lo, recebe a última versão se não houver alterações locais pendentes. Noutro dispositivo, comece por importar a versão online.|Saving a linked profile uploads changes. Unlocking it retrieves updates if no local changes are pending. Import the online copy once on a new device.|Guardar un perfil vinculado envía los cambios. Al desbloquearlo se reciben actualizaciones si no hay cambios locales pendientes. En otro dispositivo importe la copia una vez.'):desc('Ao ligar, o perfil cifrado é enviado quando guarda e atualizado ao desbloquear. Só pode ligar um perfil por dispositivo.|Linking uploads the encrypted profile when saved and updates it on unlock. One linked profile per device.|Al vincular, el perfil cifrado se envía al guardar y se actualiza al desbloquear. Un perfil por dispositivo.'))+
  row((ctx.pid?btn('backup',sameUser&&linked.pid===ctx.pid?'Sincronizar agora|Sync now|Sincronizar ahora':'Ligar este perfil|Connect this profile|Vincular este perfil','',''):'')+
  (sameUser?btn('unlink','Parar sincronização|Stop sync|Desconectar'):'')+
  btn('cloudGet','Importar versão online|Import online version|Importar versión en línea')+
@@ -127,7 +140,7 @@ function signedIn(s,ctx){
  (a.method==='password'?form('password',pass('current',true)+grid(pass()+confirmPass()),'Alterar palavra-passe|Change password|Cambiar contraseña'):'')+
  row(btn('disconnect','Desligar outros dispositivos|Sign out other devices|Desconectar otros dispositivos')+btn('deleteAccount','Apagar conta online|Delete online account|Eliminar cuenta en línea','','remove'))))+
  cloudPanel(s,ctx)+plans(s)+card('Recomendar a um amigo|Refer a friend|Recomendar a un amigo',
- desc('Cada nova conta verificada através da ligação dá a ambos mais 10 tarefas para o próprio quadro de equipa, até 100 adicionais. A verificação requer email ou um fornecedor compatível.|Each verified new referral gives both accounts 10 more tasks on the board they own, up to 100. Verification requires email or a supported provider.|Cada nueva cuenta verificada añade 10 tareas al tablero propio de ambos, hasta 100. Se requiere correo o proveedor compatible.')+
+ desc('Partilhe a ligação. Quando a pessoa criar uma conta através dela e adicionar a primeira tarefa na equipa ou verificar a conta, ambos ganham espaço para mais 10 tarefas no próprio quadro. Limite de 100 tarefas adicionais.|Share the link. When a new account joins with it and adds a first team task or verifies the account, you both get 10 extra slots on your own boards. Limit of 100 additional tasks.|Comparta el enlace. Cuando alguien se registre con él y añada su primera tarea de equipo o verifique la cuenta, ambos ganarán 10 tareas en su propio tablero. Máximo de 100 adicionales.')+
  `<div class="split"><strong>+${a.bonus*10} ${t('tarefas|tasks|tareas')}</strong>${btn('refer','Copiar ligação|Copy link|Copiar enlace')}</div>`);
 }
 function notices(s){
@@ -215,14 +228,14 @@ export function mountPortal(el,ctx){
      if(box.box.length>409600)throw Error('size');
      if(doc&&(!chosen()||chosen().revision!==doc.revision||chosen().pid!==ctx.pid)&&!confirm(t('Substituir a cópia online por este perfil? A versão online anterior será perdida.|Replace the online backup with this profile? The earlier online version will be lost.|¿Sustituir la copia en línea? Se perderá la versión anterior.')))return;
      const r=await request('cloudPut',{uid,box,revision:doc?.revision||''});
-     link({uid,pid:ctx.pid,revision:r.revision});
+     link({uid,pid:ctx.pid,revision:r.revision,localRevision:ctx.localRevision});
     }else if(!doc){ctx.notify(t('Não existe uma cópia online.|No online copy yet.|Sin copia en línea.'));return}
     else if(a==='cloudDelete'){await request(a,{uid,revision:doc.revision,confirm:true});link(null)}
     else{
      const password=await vaultPassword();
      if(!password||!el.isConnected)return;
      const pid=await ctx.restore(doc.box,password);
-     if(pid)link({uid,pid,revision:doc.revision});
+     if(pid)link({uid,pid,revision:doc.revision,localRevision:1});
     }
    }else if(a==='unlink')link(null);
    else if(a==='bankList'){

@@ -89,3 +89,16 @@ test('entitlements match one active EUR item, price, interval, quantity and time
 test('account, sharing and notification information in all three languages',()=>{
  for(const key of ['about','online','notifications','collaboration','services'])assert.equal(new Set(['pt','en','es'].map(l=>tr(copy[key],l))).size,3);
 });
+
+import {deviceSummary} from '../assets/workspace-translate.js';
+test('explicit browser summary uses the selected language and closes its model',async()=>{
+ let released=0;
+ const model={availability:async()=>'available',create:async opts=>{
+  assert.equal(opts.outputLanguage,'pt');
+  return {summarize:async text=>text.slice(0,8),destroy:()=>released++};
+ }};
+ assert.equal(await deviceSummary('Exemplo. Dados locais.','pt',()=>{},model),'Exemplo.');
+ assert.equal(released,1);
+ await assert.rejects(deviceSummary('Exemplo','pt',()=>{},{availability:async()=>'unavailable'}),/aiLocal/);
+ await assert.rejects(deviceSummary('x'.repeat(10001),'pt',()=>{},model),/aiLocal/);
+});

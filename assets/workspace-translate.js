@@ -13,3 +13,18 @@ export async function translate(text,from,to,progress,engine=globalThis.Translat
   return result;
  }catch{throw Error('translation')}finally{session?.destroy?.()}
 }
+
+// Prefer a local, browser-managed model when the user explicitly asks for it.
+export const summarySupported=()=>typeof globalThis.Summarizer?.create==='function';
+export async function deviceSummary(text,lang,progress,engine=globalThis.Summarizer){
+ if(!engine||!text?.trim()||text.length>10000||!['pt','en','es'].includes(lang))throw Error('aiLocal');
+ const options={type:'key-points',format:'plain-text',length:'medium',outputLanguage:lang};
+ let session;
+ try{
+  if(await engine.availability(options)==='unavailable')throw Error();
+  session=await engine.create({...options,monitor:m=>m.addEventListener('downloadprogress',e=>progress(Math.round(e.loaded*100)))});
+  const result=await session.summarize(text);
+  if(!result?.trim())throw Error();
+  return result.trim();
+ }catch{throw Error('aiLocal')}finally{session?.destroy?.()}
+}

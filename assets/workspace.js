@@ -1,5 +1,5 @@
-import {mountPortal,afterSave,dayList} from './portal.js';
-import {translate,supported,pairs} from './workspace-translate.js';
+import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js';
+import {translate,supported,pairs,summarySupported,deviceSummary} from './workspace-translate.js';
 import {catalogue,icon,tr,link,copy} from './workspace-info.js';
 import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,bill,summary,parseDate} from './workspace-core.js';
 import {empty,validate,seal,unseal,derive,encode,decode,random,profiles,getBox,storeBox,saveFile} from './workspace-store.js';
@@ -54,6 +54,7 @@ const clean=(s,n=100)=>{if(!s?.trim()||s.length>n)throw Error('invalid');return 
 const uid=()=>crypto.randomUUID();
 function message(s){const el=$('#notice');clearTimeout(timeout);el.textContent=t(s);el.hidden=false;timeout=setTimeout(()=>el.hidden=true,4700)}
 const errors={
+ aiLocal:'O resumo local não ficou disponível. Experimente um trecho mais curto ou escolha Extrair trechos importantes.|Local summary unavailable. Shorten the passage or use Extract key passages.|Resumen local no disponible. Acorte el fragmento o use Extraer fragmentos clave.',
  amount:'Confirme os valores e use até duas casas decimais.|Check amounts and use up to two decimal places.|Revise los importes y use hasta dos decimales.',
  csv:'Use um CSV com Data, Descrição e Valor. Até 1 000 linhas.|Use a CSV with Date, Description and Amount. Up to 1,000 rows.|Use un CSV con Fecha, Descripción e Importe. Máximo 1.000 filas.',
  unlock:'Palavra-passe errada ou cópia inválida.|Incorrect password or invalid backup.|Contraseña incorrecta o copia no válida.',
@@ -262,6 +263,12 @@ function translateBox(){
  grid(select('De|From|De','source',pairs,lang==='en'?'pt':'en')+select('Para|To|A','target',pairs,lang))+
  actions(btn('translate','Traduzir o texto acima|Translate text above|Traducir el texto anterior'))+'<span id="download" role="status"></span></div></details>';
 }
+function deviceBox(){
+ if(!summarySupported())return '';
+ return `<details><summary>${t('Resumo com IA neste dispositivo|On-device AI summary|Resumen con IA en este dispositivo')}</summary><div class="stack">`+
+ note('Até 10 000 caracteres. O texto fica no dispositivo. O navegador pode descarregar um modelo de vários GB. Use Wi-Fi e confirme os valores e prazos no original.|Up to 10,000 characters. Text stays on your device. The browser may download a model of several GB. Use Wi-Fi and check amounts and dates against the original.|Hasta 10 000 caracteres. El texto queda en el dispositivo. El navegador puede descargar un modelo de varios GB. Use wifi y confirme importes y plazos en el original.')+
+ actions(btn('deviceSummary','Resumir neste dispositivo|Summarise on this device|Resumir en este dispositivo'))+'<span id="ai-progress" role="status"></span></div></details>';
+}
 function advanced(){
  return `<details><summary>${t('Assistente online com IA|Online AI assistant|Asistente en línea con IA')}</summary><div class="stack">`+
  note('Apenas o excerto acima, até 2500 caracteres, será enviado para o nosso servidor e para a OpenAI. Remova dados pessoais. Pode haver erros. Confirme sempre o resultado.|Only the passage above, up to 2,500 characters, goes to our server and OpenAI. Remove personal data and verify the result, as errors are possible.|Solo el fragmento anterior, hasta 2500 caracteres, se envía al servidor y a OpenAI. Quite los datos personales y revise la respuesta, puede contener errores.')+
@@ -277,7 +284,7 @@ function setupAssistant(){
 function assistant(){
  return title(route,demo())+card(form('write',select('O que quer preparar?|What do you need?|¿Qué necesita?','task',['Extrair trechos importantes|Extract key passages|Extraer fragmentos clave','Reclamação|Complaint|Reclamación','Pedido de esclarecimento|Request information|Solicitud de información','Pedido de cancelamento|Cancellation request|Solicitud de cancelación','Email de negociação|Negotiation email|Correo de negociación'],0)+
  reader(route)+textBox('Texto ou descrição da situação|Text or description of the situation|Texto o descripción de la situación','text',100000)+
- actions(submit('Preparar texto|Prepare text|Preparar texto')+btn('redact','Ocultar dados comuns|Mask common identifiers|Ocultar datos comunes')+btn('clear','Limpar|Clear|Limpiar'))+note('Ferramenta local de excertos e minutas. Reveja o texto antes de o utilizar. Nada é enviado ao destinatário.|Local extracts and templates. Review before use. Nothing is sent to the recipient.|Extractos y plantillas locales. Revise el texto antes de usarlo. No se envía al destinatario.')+translateBox()+'<div id="online"></div>'))+
+ actions(submit('Preparar texto|Prepare text|Preparar texto')+btn('redact','Ocultar dados comuns|Mask common identifiers|Ocultar datos comunes')+btn('clear','Limpar|Clear|Limpiar'))+note('Ferramenta local de excertos e minutas. Reveja o texto antes de o utilizar. Nada é enviado ao destinatário.|Local extracts and templates. Review before use. Nothing is sent to the recipient.|Extractos y plantillas locales. Revise el texto antes de usarlo. No se envía al destinatario.')+deviceBox()+translateBox()+'<div id="online"></div>'))+
  '<div id="output" hidden tabindex="-1"></div>'+card(head('Perguntas sobre um contrato|Questions about a contract|Preguntas sobre un contrato')+note('O chat de IA está incluído nas análises Completa e Premium.|AI chat is included in Complete and Premium contract reviews.|El chat de IA se incluye en el análisis Completo y Premium.')+actions(loc('contratos',copy.contract)));
 }
 function draft(x){
@@ -360,7 +367,7 @@ function render(scroll=true){
  view.innerHTML=renderers[route]();
  if($('#portal')){
   const start=epoch,pid=profile?.id;
-  mountPortal($('#portal'),{route,pid,currency:data.currency,days:dayList(data),notify:message,
+  mountPortal($('#portal'),{route,pid,localRevision:profile?.revision,currency:data.currency,days:dayList(data),notify:message,
    backup:async()=>{if(!pid||pid!==profile?.id||start!==epoch)throw Error('unlock');return seal(data,profile.key,profile.salt)},
    restore:async(box,password)=>{
     if(!askSwitch())return;
@@ -438,7 +445,7 @@ function askSwitch(){
 async function openProfile(action,x){
  if((action==='enter'||action==='restore')&&!askSwitch())return;
  const create=action==='create',existing=action==='enter',update=action==='password';
- let p,next;
+ let p,next,info='';
  if(create||update){
   if(x.password!==x.confirm)throw Error('password');
   const salt=random(16),key=await derive(x.password,salt);
@@ -448,7 +455,24 @@ async function openProfile(action,x){
   if(action==='restore'&&(!x.file?.size||x.file.size>37000000))throw Error('unlock');
   let box;
   try{box=existing?await getBox(x.key):JSON.parse(await x.file.text())}catch{throw Error('unlock')}
-  const unpacked=await unseal(box,x.current);next=unpacked.state;
+  let unpacked=await unseal(box,x.current);
+  if(existing){
+   try{
+    const remote=await fetchLinked(x.key,box.revision);
+    if(remote){
+     if(remote.box.salt!==box.salt)throw Error('conflict');
+     const updated=await unseal(remote.box,x.current);
+     if(!remote.current())throw Error('conflict');
+     const revision=await storeBox(x.key,remote.box,box.revision);
+     box={...remote.box,revision};unpacked=updated;
+     remote.applied(revision);
+     info='Perfil atualizado e desbloqueado.|Profile updated and unlocked.|Perfil actualizado y desbloqueado.';
+    }
+   }catch{
+    info='Abriu a cópia local. Reveja a sincronização em Conta e dados.|Local copy opened. Check sync under Account & data.|Copia local abierta. Revise la sincronización en Cuenta y datos.';
+   }
+  }
+  next=unpacked.state;
   p={id:existing?x.key:uid(),key:unpacked.key,salt:unpacked.salt,revision:existing?box.revision:0};
  }
  if(!existing){
@@ -456,7 +480,7 @@ async function openProfile(action,x){
   p.revision=await storeBox(p.id,payload,p.revision);
   if(update)afterSave(p,payload,next,message);
  }
- profile=p;data=next;ids=await profiles();close();history.replaceState(null,'','#resumo');render();message('Perfil desbloqueado.|Profile unlocked.|Perfil desbloqueado.');
+ profile=p;data=next;ids=await profiles();close();history.replaceState(null,'','#resumo');render();message(info||'Perfil desbloqueado.|Profile unlocked.|Perfil desbloqueado.');
 }
 function importStatement(text,n=0,more=false){
  const {rows,invalid}=statement(text);
@@ -564,6 +588,13 @@ async function action(a,key){
    el.textContent=t('A preparar tradução…|Preparing translation…|Preparando traducción…');
    try{
     const text=await translate(w.text.value,w.source.value,w.target.value,n=>{el.textContent=n+'%'});
+    if(start===epoch)showText(text);
+   }finally{el.textContent=''}break}
+  case 'deviceSummary':{
+   const w=$('#write').elements,el=$('#ai-progress'),start=epoch;
+   el.textContent=t('A preparar o resumo…|Preparing summary…|Preparando el resumen…');
+   try{
+    const text=await deviceSummary(clean(w.text.value,10000),lang,n=>{el.textContent=n+'%'});
     if(start===epoch)showText(text);
    }finally{el.textContent=''}break}
   case 'askAI':{

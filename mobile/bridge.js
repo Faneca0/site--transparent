@@ -7,6 +7,7 @@ import {tr} from '../assets/workspace-info.js';
 import {dayList} from '../assets/workspace-core.js';
 import {encode} from '../assets/workspace-store.js';
 export {dayList};
+export const fetchLinked=async()=>undefined;
 const t=s=>tr(s,document.documentElement.lang.slice(0,2));
 const host='https://transparent.bond';
 const open=async path=>{

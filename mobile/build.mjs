@@ -18,6 +18,9 @@ write('www/assets/workspace.css',text('../assets/workspace.css')+'\nbody{padding
 const ui=text('../assets/workspace.js')
  .replace(/function counted\(action\)\{[\s\S]*?\n\}/,'function counted(){}')
  .replace(/function setupAssistant\(\)\{[\s\S]*?\n\}/,'function setupAssistant(){}')
+ .replace('O perfil fica neste dispositivo até ativar a sincronização.','O perfil fica nesta aplicação.')
+ .replace('Your profile stays on this device until you enable sync.','Your profile stays in this app.')
+ .replace('El perfil permanece en este dispositivo hasta que active la sincronización.','El perfil se guarda en esta aplicación.')
  .replace('function offlineSettings(){',"function offlineSettings(){return '';")
  .replace('if(navigator.serviceWorker)navigator.serviceWorker.getRegistration','if(false)navigator.serviceWorker.getRegistration');
 write('www/assets/workspace.js',ui);
