@@ -34,7 +34,7 @@ const errors={
 };
 const err=e=>t(errors[e?.message]||errors.invalid);
 async function request(action,params={},timeout=38000){
- const response=await fetch(end,{method:action?'POST':'GET',credentials:'same-origin',cache:'no-store',referrerPolicy:'origin',signal:AbortSignal.timeout(timeout),...(action?{headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...params})}:{})}).catch(()=>{throw Error('offline')});
+ const response=await fetch(end,{method:action?'POST':'GET',credentials:'same-origin',cache:'no-store',referrerPolicy:'origin',signal:AbortSignal.timeout(timeout),...(action?{headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...params,language:document.documentElement.lang.slice(0,2)})}:{})}).catch(()=>{throw Error('offline')});
  const content=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(content.error||'offline');return content;
 }
