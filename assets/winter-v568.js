@@ -14,11 +14,10 @@ export function mountWinter(doc=document){
    deco.className=name;deco.setAttribute('aria-hidden','true');el.append(deco);
   }
  }
- adorn('.brand:has(> img.brand-image)','winter-hat');
+ adorn('.site-header .brand:has(> img.brand-image)','winter-hat');
  adorn('.site-header','festive-lights');
  if(doc.body.classList.contains('report-print'))return;
- adorn('.glass-tabbar,.premium-strip,.page-footer,.folio-sheet,.plan-grid,.lux-steps,.upload-card,.lux-home-pricing,.home-links','festive-lights');
- adorn('.folio-sheet,.lux-steps,.plan-card,.upload-card,.lux-example-card,.analysis-intro,.topic-card,.service-card,.feature-card,.lux-price-tile,.home-tile,.premium-strip,.folio-copy','holly-sprig');
+ adorn('.home-page .folio-demo','holly-sprig');
 }
 if(typeof document!=='undefined')mountWinter();
 
@@ -28,8 +27,6 @@ function decorateChristmas(doc){
  if(!hub||hub.querySelector('.christmas-greeting'))return;
  const scene=doc.createElement('div');
  scene.className='christmas-greeting';
- const garland=doc.createElement('span');
- garland.className='festive-lights';garland.setAttribute('aria-hidden','true');
  const message=doc.createElement('p');
  const wish=doc.createElement('em');
  const words=doc.createElement('span');
@@ -42,8 +39,8 @@ function decorateChristmas(doc){
  };
  translate();
  new MutationObserver(translate).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
- const tree=doc.createElement('img');tree.src='/assets/fir-575.webp';tree.alt='';tree.loading='lazy';tree.decoding='async';
- scene.append(garland,message,tree);
- hub.insertBefore(scene,hub.querySelector('.tb-social-home')||null);
+ const tree=doc.createElement('img');tree.src='/assets/pinheiro.png';tree.width=72;tree.height=90;tree.alt='';tree.loading='lazy';tree.decoding='async';
+ scene.append(tree,message);
+ hub.append(scene);
 }
 if(typeof document!=='undefined')decorateChristmas(document);

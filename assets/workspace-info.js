@@ -27,6 +27,13 @@ export const toolPlans=Object.freeze({
 export const canOpen=(tier,key)=>Object.hasOwn(planPrice,tier)&&Object.hasOwn(toolPlans,key)&&planPrice[tier]>=planPrice[toolPlans[key]];
 export const planCost=(tier,lang)=>new Intl.NumberFormat(lang==='pt'?'pt-PT':lang,{style:'currency',currency:'EUR'}).format(planPrice[tier]/100);
 export const copy={
+ detailsFooter:'Segurança, pagamentos e apoio|Security, payments and support|Seguridad, pagos y ayuda',
+ socialFollow:'Siga-nos nas redes sociais|Follow us on social media|Síguenos en redes sociales',
+ showAll:'Ver todas as ferramentas|Show all tools|Ver todas las herramientas',
+ showLess:'Mostrar menos|Show less|Mostrar menos',
+ types:'Tipos de contratos|Contract types|Tipos de contratos',
+ steps:'Como funciona|How it works|Cómo funciona',
+ faq:'Ajuda|Help|Ayuda',
  planFree:'Pré-análise do contrato e verificação de mensagens coladas, no dispositivo.|Contract screening and checks on pasted messages, on your device.|Preanálisis de contratos y comprobación de mensajes pegados en el dispositivo.',
  planStandard:'Faturas, orçamento, subscrições, alertas, cofre local e assistente com 3 perguntas por análise.|Bills, budget, subscriptions, reminders, local vault and assistant with 3 questions per review.|Facturas, presupuesto, suscripciones, avisos, caja local y asistente con 3 preguntas por análisis.',
  planPremium:'Tudo da Completa, mais o comparador, a negociação, a sincronização cifrada e a equipa. Inclui 8 perguntas no total.|Everything in Complete plus offer comparison, negotiation, encrypted sync and team access. Includes 8 questions in total.|Todo lo de Completo más comparador, negociación, sincronización cifrada y equipo. Incluye 8 preguntas en total.',

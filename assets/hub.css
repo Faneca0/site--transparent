@@ -77,3 +77,30 @@ html.winter-2026 .home-page .tb-welcome:after{content:'';position:absolute;top:-
 #plan-details{margin:.65rem 0 1.15rem;font-size:.875rem;padding:.8rem 1rem}
 #review-window[hidden]{display:none}
 @media print{.tb-plan-info{break-inside:avoid}}
+#tb-tools a[hidden],.tb-more[hidden]{display:none!important}
+.tb-more{display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px;margin:12px auto 0;padding:7px 16px;border:0;border-radius:20px;font:600 14px/1.4 system-ui;background:transparent;color:var(--tb-accent);cursor:pointer}
+.tb-more:hover{background:var(--tb-soft)}
+.tb-more:after{content:'';border:solid currentColor;border-width:0 1.6px 1.6px 0;width:7px;height:7px;transform:translateY(-2px) rotate(45deg)}
+.tb-more[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+.tb-shortcuts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px}
+.tb-shortcuts a{display:inline-flex;align-items:center;min-height:44px;color:var(--tb-accent);font:550 14px/1.35 system-ui}
+.page-footer .tb-social-footer{display:flex;gap:4px 16px;justify-content:center;align-items:center;padding:12px 0}
+.page-footer .tb-social-link{border:0;border-radius:12px;background:none;padding:6px 9px;min-height:44px;font-size:13px;font-weight:550}
+.page-footer .tb-social-links{gap:4px;justify-content:center}
+.page-footer .tb-social-link svg{width:17px;height:17px}
+.page-footer .tb-social-label{color:var(--tb-note);font-size:13px;font-weight:500}
+@media(max-width:410px){.page-footer .tb-social-link{padding-inline:6px;font-size:12px;gap:4px}.page-footer .tb-social-links{gap:0}.tb-shortcuts{gap:0 15px}.tb-shortcuts a{font-size:12px}}
+@media(max-width:720px){
+ body .page-header .nav.mobile-nav-ready nav.mobile-open{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:3px;gap:2px}
+ body .page-header .nav.mobile-nav-ready nav.mobile-open a{min-height:42px;font-size:14px;padding:5px}
+ body .page-header .brand img.brand-image{width:66px;height:auto}
+ body .glass-tabbar{padding-block:4px}
+}
+
+html body.home-page .home-hub .lux-home-pricing a.lux-premium{background:#123d78!important;border-color:#123d78!important;color:#fff!important}
+html body.home-page .lux-home-pricing a.lux-premium :is(b,strong){color:#fff!important}
+html body.home-page .lux-home-pricing a.lux-premium p{color:#e4efff!important}
+.page-footer .footer-info{padding:0;margin:6px auto;border:0;background:transparent;box-shadow:none}
+.page-footer .footer-info summary{font:550 14px/1.35 system-ui;color:var(--tb-accent);text-align:center;cursor:pointer;padding:12px}
+.page-footer .footer-info[open] summary{margin-bottom:6px}
+html body .plan-card.premium-card .premium-value{color:white!important;background:#143f80!important;border-color:#76a2da!important}

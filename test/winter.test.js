@@ -3,7 +3,7 @@ test('Christmas season expires automatically after 6 January 2027',()=>{assert.e
 test('Christmas lights and holly remain decorative with a seasonal greeting and no snow',()=>{
  const js=readFileSync(new URL('../assets/winter-v568.js',import.meta.url),'utf8');
  const css=readFileSync(new URL('../assets/winter-v568.css',import.meta.url),'utf8');
- assert.match(js,/festive-lights/);assert.match(js,/holly-sprig/);assert.match(js,/fir-575.webp/);
+ assert.match(js,/festive-lights/);assert.match(js,/holly-sprig/);assert.match(js,/pinheiro\.png/);
  assert.match(js,/setAttribute\('aria-hidden','true'\)/);assert.doesNotMatch(js,/snowflake|drawCrystal/i);
  assert.match(css,/pointer-events:none/);assert.match(css,/@media\(prefers-reduced-motion:no-preference\)/);assert.match(css,/@media print/);
 });

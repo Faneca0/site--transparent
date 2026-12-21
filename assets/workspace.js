@@ -418,9 +418,14 @@ function render(scroll=true){
  $('#profile').innerHTML=icon('conta')+t(profile?'Perfil|Profile|Perfil':'Conta|Account|Cuenta');
  $('#privacy').textContent=t('Privacidade|Privacy|Privacidad');$('#terms').textContent=t('Condições|Terms|Condiciones');$('#help').textContent=t('Ajuda|Help|Ayuda');
  const nav=$('#nav');nav.setAttribute('aria-label',t(copy.tools));
- nav.innerHTML=['resumo','faturas','proteger','comparar','subscricoes','financas','cofre','alertas','assistente','equipa','conta'].map(k=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${icon(k)}${t(catalogue[k][0])}${!canOpen(level(),k)?lockedIcon:''}</a>`).join('');
- const currentTab=nav.querySelector('[aria-current]');
- nav.scrollLeft=currentTab.offsetLeft-nav.offsetLeft-15;
+ const entry=k=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${icon(k)}<span>${t(catalogue[k][0])}</span>${!canOpen(level(),k)?lockedIcon:''}</a>`;
+ const groups=[
+  ['Documentos|Documents|Documentos',['proteger','comparar','assistente','cofre']],
+  ['Finanças|Finances|Finanzas',['faturas','subscricoes','financas']],
+  ['Organização|Planning|Organización',['alertas','equipa','conta']]
+ ];
+ nav.innerHTML=entry('resumo')+groups.map(([name,keys])=>`<details name="tools" ${keys.includes(route)?'class="selected"':''}><summary>${t(name)}</summary><div>${keys.map(entry).join('')}</div></details>`).join('');
+ nav.onclick=e=>{if(e.target.closest('a'))nav.querySelectorAll('details').forEach(el=>el.open=false)};
  $('#storage-note').innerHTML=profile?`<span>${esc(data.name)} · ${data.currency}</span> ${btn('lock',lockingText,'secondary minor')}`:
  `<span>${t('Sessão temporária|Temporary session|Sesión temporal')} · ${data.currency}</span><a href="#conta">${t(paid()?'Guardar neste dispositivo|Save on this device|Guardar en este dispositivo':'Abrir perfil guardado|Open saved profile|Abrir perfil guardado')}</a>`;
  const allowed=canOpen(level(),route);
@@ -749,6 +754,9 @@ document.addEventListener('change',e=>{
 });
 for(const evt of ['dragover','drop'])document.addEventListener(evt,e=>{if(e.target.closest('.drop')){e.preventDefault();if(evt==='drop')readFile(e.dataTransfer.files[0])}});
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)close()});
+function dismissTools(){document.querySelectorAll('#nav details[open]').forEach(x=>x.open=false)}
+document.addEventListener('click',e=>{if(!e.target.closest('#nav'))dismissTools()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('#nav details[open] summary')?.focus();dismissTools()}});
 window.addEventListener('hashchange',()=>{close();render()});
 for(const key of ['keydown','pointerdown'])window.addEventListener(key,activity,{passive:true});
 window.addEventListener('beforeunload',e=>{if(busy||!profile&&hasRows()){e.preventDefault();e.returnValue=''}});
