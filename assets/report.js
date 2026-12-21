@@ -53,6 +53,7 @@ function setupExtras(data,report){
  form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled||remaining<=0)return;const q=question.value.trim();if(q.length<3)return;send.disabled=true;question.disabled=true;const user=element('article',null,'chat-message user-message');user.append(element('strong',u('you')),element('p',q));log.append(user);question.value='';status.hidden=false;stateText.textContent=u('chatWorking');chat.setAttribute('aria-busy','true');
  const timer=setTimeout(()=>{if(!status.hidden)stateText.textContent=u('chatPreparing');},1800);
  try{const result=await request('/api/chat',{...identity(),question:q});const answer=element('article',null,'chat-message operator-message');answer.append(element('strong',u('operatorReply')),element('p',result.answer));if(result.evidence)answer.append(element('blockquote',result.evidence));log.append(answer);}catch(e){log.append(element('p',e.message==='chat_limit'?u('chatLimit'):u('chatError'),'muted'));}finally{clearTimeout(timer);status.hidden=true;chat.removeAttribute('aria-busy');question.disabled=false;await refresh();}});refresh();
+ window.addEventListener('focus',()=>{if(chat.isConnected&&!question.disabled&&!leaving)refresh()});
  }
 }
 function renderDecision(root,report){
@@ -71,6 +72,18 @@ function attachReader(root){
 function render(report,data={}){
  $('report-type').textContent=report.documentType||'';
  const root=$('report-body');root.replaceChildren();if(beta)root.append(element('p',betaText(lang,'report'),'message'));
+ if(data.accessUntil>Date.now()/1000&&['standard','premium'].includes(data.tier)){
+  const end=new Intl.DateTimeFormat(lang==='pt'?'pt-PT':lang,{dateStyle:'medium',timeStyle:'short'}).format(new Date(data.accessUntil*1000));
+  const accessText={
+   pt:['Abrir ferramentas da '+(data.tier==='premium'?'Premium':'Completa'),'Disponíveis neste navegador até '+end+'. O assistente e o relatório partilham as '+data.questions+' perguntas.'],
+   en:['Open '+(data.tier==='premium'?'Premium':'Complete')+' tools','Available in this browser until '+end+'. The assistant and the report share '+data.questions+' questions.'],
+   es:['Abrir herramientas de '+(data.tier==='premium'?'Premium':'Completo'),'Disponibles en este navegador hasta '+end+'. El asistente y el informe comparten las '+data.questions+' preguntas.']
+  };
+  const [label,description]=accessText[lang]||accessText.pt;
+  const notice=element('aside',null,'no-print'),link=element('a',label,'button secondary');
+  link.href='/espaco.html#resumo';link.target='_blank';link.rel='noopener noreferrer';
+  notice.append(link,element('p',description,'small-text muted'));root.append(notice);
+ }
  renderReportOverview(root,report,lang);
  renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data,report);
  $('loading').hidden=true;$('failure').hidden=true;$('report').hidden=false;

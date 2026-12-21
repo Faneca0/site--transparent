@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {portalConfiguration} from '../lib/space-billing.js';
 import {allowance,assist,prompt} from '../lib/workspace-assistant.js';
+import {issueReview} from '../lib/plan-access.js';
+import {sha} from '../lib/server.js';
 import {canMail,mail} from '../lib/space-identity.js';
 
 const settings={STRIPE_SECRET_KEY:'sk_test_example',VERCEL_ENV:'preview'};
@@ -28,21 +30,32 @@ function response(){
 const env={...process.env};
 test.afterEach(()=>{process.env={...env}});
 test('the daily limit and same-origin filter stop requests before paid processing',async t=>{
- Object.assign(process.env,{WORKSPACE_AI_DAILY_LIMIT:'1',OPENAI_API_KEY:'test',VERCEL_ENV:'production',STRIPE_SECRET_KEY:'sk_test_example',KV_REST_API_URL:'https://test.invalid/',KV_REST_API_TOKEN:'test'});
+ Object.assign(process.env,{WORKSPACE_AI_DAILY_LIMIT:'1',OPENAI_API_KEY:'test',TB_ACCOUNT_KEY:'k'.repeat(44),VERCEL_ENV:'production',STRIPE_SECRET_KEY:'sk_live_simulated',KV_REST_API_URL:'https://test.invalid/',KV_REST_API_TOKEN:'test'});
  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+ const now=Math.floor(Date.now()/1000),id='cs_live_simulatedOnly1234',proof='b'.repeat(64),tier='standard';
+ const res=response();
+ issueReview(res,id,proof,{tier,expiresAt:now+3600});
+ const payment={id,mode:'payment',status:'complete',payment_status:'paid',livemode:true,created:now,amount_total:699,currency:'eur',
+  metadata:{tier,version:'2',proof_hash:sha(proof),document_hash:'c'.repeat(64)},
+  payment_intent:{status:'succeeded',amount_received:699,currency:'eur',latest_charge:{paid:true,captured:true,amount:699,currency:'eur',refunded:false,disputed:false,amount_refunded:0}}};
  let used=0,apiRequests=0;
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   if(url==='https://test.invalid/'){
-   const [op,,count,key]=JSON.parse(options.body);assert.equal(op,'EVAL');assert.equal(count,1);
+   const [op,code,count,key]=JSON.parse(options.body);
+   if(op==='GET')return Response.json({result:code==='tr:v4:report:'+id?'done':0});
+   assert.equal(op,'EVAL');assert.equal(count,1);
    return Response.json({result:key.startsWith('tr:v6:assistant:')?(used++?-1:1):1});
   }
+  if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'+id+'?'))return Response.json(payment);
   assert.equal(url,'https://api.openai.com/v1/chat/completions');
-  const b=JSON.parse(options.body);assert.equal(b.store,false);assert.equal(b.max_completion_tokens,1100);
+  const b=JSON.parse(options.body);assert.equal(b.store,false);assert.equal(b.max_completion_tokens,800);
   apiRequests++;
   return Response.json({choices:[{finish_reason:'stop',message:{content:'Example'}}]});
  });
  const request={method:'POST',headers:{origin:'https://transparent.bond','content-type':'application/json'},body:excerpt};
  assert.equal((await assist({...request,headers:{origin:'https://test.invalid'}},response())).statusCode,403);
+ assert.equal((await assist(request,response())).statusCode,402);
+ request.headers.cookie=res.headers['Set-Cookie'].split(';')[0];
  assert.equal((await assist({...request,body:{...excerpt,consent:false}},response())).statusCode,400);
  assert.equal(apiRequests,0);
  assert.equal((await assist(request,response())).statusCode,200);

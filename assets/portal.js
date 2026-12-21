@@ -7,6 +7,8 @@ const end='/api/status?workspace=account';
 const esc=s=>String(s??'').replace(/[<>&"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const t=s=>tr(s,document.documentElement.lang.slice(0,2));
 const errors={
+ paid_required:'Escolha a análise Completa ou Premium para aceder a esta ferramenta.|Choose Complete or Premium to use this tool.|Elija Completa o Premium para usar esta herramienta.',
+ premium_required:'Esta ferramenta faz parte da análise Premium.|This tool is included in Premium.|Esta herramienta forma parte del análisis Premium.',
  login:'Entre na sua conta online.|Sign in to your online account.|Entre en su cuenta en línea.',
  name:'Use um email ou um nome de 4 a 48 caracteres, sem espaços.|Use an email or a username of 4–48 characters without spaces.|Use un correo o nombre de 4 a 48 caracteres, sin espacios.',
  credentials:'Dados de acesso incorretos.|Incorrect sign-in details.|Datos de acceso incorrectos.',
@@ -112,6 +114,11 @@ function team(s){
  row((g.owner?btn('teamInvite','Criar convite de 24 h|Create 24h invitation|Crear invitación de 24 h'):'')+btn('teamLeave',g.owner?'Encerrar equipa|Close team|Cerrar equipo':'Sair da equipa|Leave team|Salir del equipo','','remove'))));
 }
 function cloudPanel(s,ctx){
+ if(ctx.tier!=='premium')return card('Sincronização cifrada · Premium|Encrypted sync · Premium|Sincronización cifrada · Premium',
+  desc('Pode importar ou apagar uma cópia existente. A ligação e a atualização de perfis requerem a análise Premium.|Import or remove an existing backup. Linking and updating profiles require Premium.|Puede importar o borrar una copia existente. Vincular y actualizar perfiles requiere Premium.')+
+  row(btn('cloudGet','Importar versão online|Import online version|Importar versión en línea')+
+  (chosen()?.uid===s.account.uid?btn('unlink','Desligar perfil|Unlink profile|Desvincular perfil'):'')+
+  btn('cloudDelete','Apagar cópia online|Delete online copy|Borrar copia en línea','','remove')));
  const linked=chosen(),sameUser=linked?.uid===s.account.uid;
  return card('Sincronização cifrada|Encrypted sync|Sincronización cifrada',
  desc('Uma cópia por conta, até 300 KB. O perfil e a chave do cofre ficam separados da conta online. Apenas o navegador decifra o conteúdo. Guarde uma cópia local antes de mudar de dispositivo.|One backup per account, up to 300 KB. Your vault key stays separate from your online account. Only the browser decrypts contents. Keep a local backup before changing devices.|Una copia por cuenta, hasta 300 KB. La clave de la caja es independiente de la cuenta. Solo el navegador descifra el contenido. Guarde una copia local antes de cambiar de dispositivo.')+
@@ -122,16 +129,8 @@ function cloudPanel(s,ctx){
  btn('cloudDelete','Apagar cópia online|Delete online copy|Borrar copia en línea','','remove')));
 }
 function plans(s){
- const a=s.account;
- if(!s.items?.length&&!a.customer)return '';
- const planName=x=>({plus:'Plus',premium:'Premium',business:'Business'})[x];
- const price=c=>new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(c/100);
- return card('Subscrição da Transparent.bond|Transparent.bond membership|Suscripción de Transparent.bond',
- (a.plan?`<strong>${esc(planName(a.plan.tier))} · ${t(a.plan.ending?'Termina em|Ends on|Finaliza el':'Período até|Period until|Periodo hasta')} ${new Date(a.plan.through*1000).toLocaleDateString(document.documentElement.lang)}</strong>`:
- !s.items?.length?desc('As novas subscrições estão suspensas. Pode gerir a sua na Stripe.|New sales are paused. Manage your subscription on Stripe.|Las nuevas ventas están en pausa. Gestione su suscripción en Stripe.'):
- desc('Renovação automática. Os planos aumentam a capacidade do quadro da equipa de que é titular. As análises de contratos continuam a ser pagas à parte.|Auto-renewing. Plans increase capacity for the team board you own. Contract reviews remain separate purchases.|Renovación automática. Los planes amplían el tablero de su equipo. Los análisis se pagan por separado.')+
- s.items.map(x=>`<div class="item"><div class="grow"><strong>${planName(x.tier)} · ${{plus:200,premium:400,business:800}[x.tier]} ${t('tarefas|tasks|tareas')}</strong><small>${price(x.cents)} / ${t(x.interval==='month'?'mês|month|mes':'ano|year|año')}</small></div>${btn('checkout','Rever na Stripe|Review on Stripe|Revisar en Stripe',x.code)}</div>`).join(''))+
- row((a.customer?btn('billingPortal','Gerir ou cancelar|Manage or cancel|Gestionar o cancelar'):'')+(a.customer?btn('billingSync',refresh):'')));
+ if(!s.account?.customer)return '';
+ return card('Pagamentos anteriores|Previous payments|Pagos anteriores',row(btn('billingPortal','Gerir pagamentos|Manage payments|Gestionar pagos')));
 }
 function signedIn(s,ctx){
  const a=s.account;
@@ -173,7 +172,12 @@ function renderPortal(s,ctx){
  if(ctx.route==='financas')return !s.bank?'':card('Ligar banco em Portugal|Connect a bank in Portugal|Conectar banco en Portugal',s.account?
  desc('Acesso de leitura através da Enable Banking por até 24 horas. Autorize no banco e reveja os últimos 90 dias antes de importar. Nunca introduza a senha bancária aqui.|Read-only access via Enable Banking for up to 24 hours. Authorise at your bank and review the last 90 days. Never enter your bank password here.|Acceso de lectura por Enable Banking hasta 24 horas. Autorice en el banco y revise los últimos 90 días. Nunca introduzca su contraseña bancaria aquí.')+
  row(btn('bankList','Consultar bancos e contas|View banks and accounts|Ver bancos y cuentas'))+'<div id="bankbox"></div>':nav('conta',account));
+ if(ctx.route==='equipa'&&ctx.tier!=='premium'&&!s.account?.team)return '';
  if(ctx.route==='equipa')return s.account?team(s):card(account,row(nav('conta','Entrar ou criar conta|Sign in or register|Entrar o registrarse')));
+ if(ctx.route==='alertas'&&ctx.tier==='free'){
+  const p=s.account?.notices;
+  return p?.email||p?.push?card('Avisos existentes|Existing alerts|Avisos existentes',btn('stopAlerts','Desativar avisos|Turn off reminders|Desactivar avisos','','remove')):'';
+ }
  if(ctx.route==='alertas')return notices(s);
  return s.account?signedIn(s,ctx):signedOut(s);
 }
@@ -205,6 +209,9 @@ export function mountPortal(el,ctx){
   state=await request();
   if(!el.isConnected)return;
   el.innerHTML=renderPortal(state,ctx);
+  if(ctx.tier!=='premium'&&ctx.route==='equipa'){
+   el.querySelectorAll('form,[data-online="teamInvite"],[data-online="teamDone"]').forEach(x=>x.remove());
+  }
   el.hidden=!el.innerHTML;
   if(location.hash==='#conta-erro')ctx.notify(t(errors.provider));
  };
@@ -255,14 +262,6 @@ export function mountPortal(el,ctx){
     if(a==='connect')x.provider=v;
     if(a==='bankStart'){x.provider='bank';a='connect';x.consent=true}
     if(a==='deleteAccount')x.confirm=true;
-    if(a==='checkout'){
-     const item=state.items.find(i=>i.code===v);
-     const name={plus:'Plus',premium:'Premium',business:'Business'}[item.tier];
-     const amount=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(item.cents/100);
-     const interval=t(item.interval==='month'?'mês|month|mes':'ano|year|año');
-     if(!confirm(name+' · '+amount+' / '+interval+'\n\n'+t('Renovação automática até cancelar. O cancelamento produz efeito no fim do período pago. A análise de contratos é cobrada à parte. Continuar para a Stripe?|Renews automatically until cancelled. Cancellation takes effect at the end of the paid term. Contract reviews are separate. Continue to Stripe?|Renovación automática hasta que cancele. La cancelación se aplica al final del periodo pagado. Los análisis se cobran aparte. ¿Continuar a Stripe?')))return;
-     Object.assign(x,{accept:true,code:item.code,cents:item.cents});
-    }
     if(a==='teamDone'||a==='teamErase')x.task=v;
     if(a==='teamRemove')x.member=v;
     if(a.startsWith('team'))x.version=u.team?.version;

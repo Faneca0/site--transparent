@@ -128,3 +128,16 @@ progress::-webkit-progress-bar{background:var(--tb-line)}progress::-webkit-progr
 #portal section:first-child{border-top:3px solid #3980df}
 .portal-code{font-size:17px;line-height:1.55;padding:16px;background:var(--tb-bg);border-radius:11px;user-select:all}
 @media print{#portal{display:none!important}}
+
+#nav .plan-lock{width:14px;height:14px;flex-shrink:0;opacity:.72;margin-left:auto}
+.review-offer,.review-gate{align-content:start;align-items:start;gap:14px}
+.review-offer small{font-size:14px;font-weight:450;color:var(--tb-note)}
+.review-offer p{color:var(--tb-note);margin:0}
+.review-offer .btn{width:fit-content}
+.review-offer .btn svg{width:17px}
+.review-gate .tb-sign{margin:0}
+.review-gate .note{max-width:72ch}
+#storage-note .tb-level{display:flex;width:fit-content;margin:0 0 7px}
+.question-balance{color:var(--tb-accent);margin-top:12px}
+#view summary{cursor:pointer}
+@media(max-width:850px){#nav .plan-lock{margin-left:1px;width:12px}#storage-note .tb-level{margin:0 6px 0 0;display:inline-flex;font-size:11px}#storage-note{flex-wrap:wrap}}

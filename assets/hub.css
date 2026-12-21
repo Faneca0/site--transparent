@@ -38,10 +38,10 @@ html.winter-2026 .home-page .tb-welcome:after{content:'';position:absolute;top:-
 @media(max-width:720px){
  .home-page .shell.home-hub{gap:15px;padding-top:10px}
  .home-page .home-hub>.tb-welcome{display:block;border-radius:24px}
- .tb-welcome img{height:auto;max-width:none;width:43%;inset:4% -4% auto auto;mask-image:radial-gradient(closest-side,#000 70%,transparent)}
+ .tb-welcome img{height:auto;max-width:none;width:32%;max-height:clamp(85px,23vw,141px);inset:4% 0 auto auto;object-fit:contain;mask-image:radial-gradient(closest-side,#000 70%,transparent)}
  .tb-message{padding:clamp(26px,7vw,46px) 6% 22px}
  .tb-welcome h1#tb-title{font-size:clamp(31px,7.9vw,54px);max-width:75%;text-wrap:initial}
- .tb-welcome .tb-message p{font-size:15px;line-height:1.45;margin:18px 0;max-width:90%}
+ .tb-welcome .tb-message p{font-size:15px;line-height:1.45;margin:20px 0 18px;max-width:100%}
  .tb-start{gap:8px;display:grid;grid-template-columns:1fr 1fr}
  .tb-start a{padding:10px 5px;text-align:center;min-height:46px;font-size:13px;gap:4px;line-height:1.2}
  .tb-start svg{display:none}
@@ -64,3 +64,16 @@ html.winter-2026 .home-page .tb-welcome:after{content:'';position:absolute;top:-
  .tb-welcome h1#tb-title{color:#fff}#tb-title em{color:#a7cdff}.tb-welcome .tb-message p,.tb-message small{color:#deebff}
 }
 @media(prefers-reduced-motion:reduce){#tb-tools a{transition:none}}
+
+/* Consistent plan markers on the home page and in the workspace. */
+.tb-level,#tb-tools .tb-level{display:inline-flex;align-items:center;width:fit-content;max-width:100%;border-radius:8px;font:650 12px/1.35 system-ui,sans-serif;letter-spacing:.01em;padding:4px 9px;background:#e6efff;color:#184f9f}
+.tb-level.is-free,#tb-tools .tb-level.is-free{background:#e2f5ee;color:#126346}
+.tb-level.is-premium,#tb-tools .tb-level.is-premium{background:#f9edda;color:#81490f}
+#tb-tools .tb-level{margin:0 0 3px}
+@media(max-width:480px){#tb-tools .tb-level{font-size:11px;padding:3px 7px}}
+.tb-plan-info{display:block;box-sizing:border-box;margin:1.15rem auto;padding:1rem 1.2rem;background:rgba(125,170,221,.105);border:1px solid rgba(88,137,201,.24);border-radius:1rem;font-size:.925rem;line-height:1.55;text-align:left;overflow-wrap:anywhere;max-width:100%;grid-column:1/-1}
+.tb-plan-info p{margin:0;color:inherit;font:inherit;line-height:inherit;max-width:none}
+.tb-plan-info p+p,.tb-plan-info strong+p{margin-top:.4rem}
+#plan-details{margin:.65rem 0 1.15rem;font-size:.875rem;padding:.8rem 1rem}
+#review-window[hidden]{display:none}
+@media print{.tb-plan-info{break-inside:avoid}}

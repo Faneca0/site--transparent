@@ -1,6 +1,6 @@
 import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js';
 import {translate,supported,pairs,summarySupported,deviceSummary} from './workspace-translate.js';
-import {catalogue,icon,tr,link,copy} from './workspace-info.js';
+import {catalogue,icon,tr,link,copy,planLabels,planCost,canOpen,toolPlans} from './workspace-info.js';
 import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,bill,summary,parseDate} from './workspace-core.js';
 import {empty,validate,seal,unseal,derive,encode,decode,random,profiles,getBox,storeBox,saveFile} from './workspace-store.js';
 import {readDocument} from './workspace-reader.js';
@@ -33,7 +33,7 @@ const note=s=>`<p class="note">${t(s)}</p>`;
 const kpi=(title,v,sub='')=>`<div class="metric"><small>${t(title)}</small><strong>${esc(v)}</strong>${sub?note(sub):''}</div>`;
 const form=(a,s)=>`<form id="${a}" class="stack" autocomplete="off">${s}<p class="form-error" role="alert"></p></form>`;
 const loc=(key,label=catalogue[key][0],cls='btn secondary')=>`<a class="${cls}" href="${link(key)}">${icon(key)}${t(label)}</a>`;
-const title=(key,actions='')=>`<div class="titleline"><div class="title"><h1>${t(catalogue[key][0])}</h1><p>${t(catalogue[key][1])}</p></div>${actions}</div>`;
+const title=(key,actions='')=>`<div class="titleline"><div class="title"><h1>${t(catalogue[key][0])}</h1><p>${t(key==='resumo'&&!paid()?'Escolha uma ferramenta ou consulte o que já guardou.|Choose a tool or view your saved records.|Elija una herramienta o consulte sus datos guardados.':catalogue[key][1])}</p></div>${actions}</div>`;
 const print=()=>btn('print','Imprimir / PDF|Print / PDF|Imprimir / PDF','secondary minor');
 const save='Guardar|Save|Guardar',cancel='Cancelar|Cancel|Cancelar',remove='Apagar|Delete|Borrar',loadExample='Usar exemplo|Try example|Usar ejemplo',details='Detalhes|Details|Detalles';
 const demo=()=>btn('example',loadExample,'secondary minor');
@@ -67,7 +67,7 @@ const errors={
  readError:'Não foi possível ler o ficheiro. Tente colar o texto ou introduzir os dados.|Unable to read the file. Paste text or enter the details.|No se pudo leer el archivo. Pegue el texto o introduzca los datos.',
  invalid:'Verifique os campos e tente novamente.|Check your entries and try again.|Revise los campos e inténtelo de nuevo.',
  session:'Esta ação requer um perfil desbloqueado.|Unlock a profile first.|Abra un perfil primero.',
- daily_limit:'O limite diário de IA foi atingido. Pode usar as ferramentas locais ou voltar amanhã.|The daily AI limit has been reached. Use the local tools or return tomorrow.|Se ha alcanzado el límite diario de IA. Utilice las herramientas locales o vuelva mañana.',
+ daily_limit:'O limite diário do assistente online foi atingido. Pode usar as ferramentas locais ou voltar amanhã.|The daily online assistant limit has been reached. Use the local tools or return tomorrow.|Se ha alcanzado el límite diario del asistente en línea. Utilice las herramientas locales o vuelva mañana.',
  limit:'Limite de utilização atingido. Tente mais tarde.|Usage limit reached. Try again later.|Límite alcanzado. Inténtelo más tarde.',
  unavailable:'Serviço indisponível. Tente mais tarde.|Service unavailable. Try again later.|Servicio no disponible. Inténtelo más tarde.'
 };
@@ -96,7 +96,7 @@ async function commit(change,event){
  if(profile){
   const payload=await seal(next,profile.key,profile.salt);
   profile.revision=await storeBox(profile.id,payload,profile.revision);
-  afterSave(profile,payload,next,message);
+  if(topTier())afterSave(profile,payload,next,message);
  }
  data=next;close();render(false);if(event)counted(event);
 }
@@ -109,7 +109,55 @@ function alertList(all=false){
   return item(x.name,info,x.amount!=null?money(x.amount):'',cal(k,x)+(all?(k==='reminders'?controls(k,x):k==='bills'||k==='docs'?btn('done','Concluir|Done|Completar','secondary',k+':'+x.id):btn('edit','Editar|Edit|Editar','secondary',k+':'+x.id)):''));
  }).join(''),'Sem prazos registados. Adicione a primeira data para receber um aviso no calendário.|No deadlines yet. Add a date for a calendar reminder.|Sin fechas. Añada una para recibir un aviso en el calendario.');
 }
+let access={tier:'free',expiresAt:null},expiryTimer,accessReady=false;
+const paid=()=>access.tier!=='free'&&access.expiresAt>Date.now()/1000;
+const topTier=()=>paid()&&access.tier==='premium';
+const level=()=>paid()?access.tier:'free';
+const planBadge=tier=>`<span class="tb-level is-${tier}">${t(planLabels[tier])}</span>`;
+const lockedIcon=`<svg class="plan-lock" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`;
+const plansLink=()=>`<a class="btn secondary" href="/planos.html">${t(copy.comparePlans)}</a>`;
+function accessTile(tier){
+ const features=tier==='premium'?copy.planPremium:copy.planStandard;
+ const next=tier==='premium'?'Escolher Premium|Choose Premium|Elegir Premium':'Escolher Completa|Choose Complete|Elegir Completa';
+ return `<section class="card stack review-offer">${planBadge(tier)}<h2>${planCost(tier,lang)} <small>${t('por análise|per review|por análisis')}</small></h2><p>${t(features)}</p><a class="btn" href="/analisar.html?plano=${tier}">${t(next)}${icon('up')}</a></section>`;
+}
+function freeDashboard(){
+ const hero=`<section class="card stack" id="wallet-hero"><div class="stack">${planBadge('free')}<h2>${t('Antes de assinar ou responder|Before signing or replying|Antes de firmar o responder')}</h2><p>${t(copy.planFree)}</p>${actions(loc('contratos',copy.contract,'btn')+loc('proteger',copy.bill))}</div></section>`;
+ return title('resumo',plansLink())+hero+grid(accessTile('standard')+accessTile('premium'),'wide')+note(copy.planWindow)+archive();
+}
+function archive(){
+ if(!profile&&!hasRows())return '';
+ const sections=[['bills','faturas'],['subs','subscricoes'],['entries','financas'],['docs','cofre'],['reminders','alertas'],['history','assistente']];
+ const rows=sections.map(([key,label])=>data[key]?.length?`<details><summary>${t(catalogue[label][0])} · ${data[key].length}</summary>${list(data[key].map(x=>item(x.name||x.file||'', [x.date||x.month,x.person,x.notes].filter(Boolean).join(' · '),Number.isSafeInteger(x.amount)?money(x.amount):'',(x.file&&key==='docs'?btn('download','Descarregar|Download|Descargar','secondary',x.id):'')+(key==='history'?btn('readHistory','Ler|Read|Leer','secondary',x.id):'')+btn('delete',remove,'remove',key+':'+x.id))).join(''))}</details>`:'').join('');
+ return card(head('Registos guardados|Saved records|Registros guardados')+note('Pode sempre consultar, exportar e eliminar os dados que já guardou.|You can always view, export and remove existing data.|Siempre puede revisar, exportar y eliminar los datos guardados.')+rows+(profile?actions(btn('export',backup)):''));
+}
+function lockedFeature(key){
+ const min=toolPlans[key];
+ return title(key)+`<section class="card stack review-gate"><span class="tb-sign">${icon(key)}</span>${planBadge(min)}<h2>${t(min==='premium'?'Incluído na Premium|Included in Premium|Incluido en Premium':'Incluído na Completa e na Premium|Included in Complete and Premium|Incluido en Completo y Premium')}</h2>${note(copy.planWindow)}${actions(plansLink()+loc('resumo','Voltar à área pessoal|Back to my space|Volver a mi espacio'))}</section>`+
+ grid((min==='standard'?accessTile('standard'):'')+accessTile('premium'),min==='standard'?'wide':'full')+
+ (key==='equipa'||key==='alertas'?portal():'')+(key==='cofre'?(profile?archive():card(actions(loc('conta','Abrir perfil e recuperar dados|Open profile and recover data|Abrir perfil y recuperar datos')))):'');
+}
+function accessPanel(){
+ if(!paid())return card(head('O meu plano|My plan|Mi plan',planBadge('free'))+note(copy.planFree)+actions(plansLink()));
+ return card(head('O meu plano|My plan|Mi plan',planBadge(level()))+note(copy.planWindow)+`<strong>${t('Acesso até|Access until|Acceso hasta')} ${new Date(access.expiresAt*1000).toLocaleString(document.documentElement.lang)}</strong>`+actions(btn('forgetReview','Remover acesso deste navegador|Remove access on this browser|Quitar acceso en este navegador','remove')));
+}
+async function loadAccess(){
+ let a;
+ try{
+  const r=await fetch('/api/status?workspace=access',{cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
+  if(r.ok)a=await r.json();
+ }catch{}
+ const current=access;
+ if(a&&['standard','premium'].includes(a.tier)&&Number.isSafeInteger(a.expiresAt)&&a.expiresAt>Date.now()/1000)access=a;
+ else if(a?.tier==='free'||!paid())access={tier:'free',expiresAt:null};
+ const refresh=!accessReady||access.tier!==current.tier||access.expiresAt!==current.expiresAt;
+ accessReady=true;clearTimeout(expiryTimer);
+ if(paid())expiryTimer=setTimeout(()=>{if(busy)return void loadAccess();close();render(false);loadAccess()},Math.min(604800000,Math.max(500,access.expiresAt*1000-Date.now()+30)));
+ if(refresh&&!busy){close();render(false)}
+ else if(!busy&&paid()&&route==='assistente'&&$('#online'))setupAssistant();
+}
 function dashboard(){
+ if(!paid())return freeDashboard();
  const b=budget(data,today().slice(0,7)),rec=annual(data.subs);
  const hero=`<section class="card" id="wallet-hero"><div class="stack"><h2>${profile?esc(data.name):t('Comece pelo que tem em mãos.|Start with what you have.|Empiece por lo que tiene a mano.')}</h2>${actions(loc('faturas',copy.bill,'btn')+loc('proteger','Verificar mensagem|Check a message|Verificar mensaje'))}</div><img src="/assets/folder-v6.webp" alt=""></section>`;
  return title(route,print())+hero+grid(kpi('Despesas do mês|Monthly spending|Gastos del mes',money(b.spent))+kpi('Subscrições / mês|Subscriptions / month|Suscripciones / mes',money(rec/12))+kpi('Prazos nos próximos 30 dias|Due in 30 days|Próximos 30 días',alerts(data).filter(x=>x.date>=today()&&x.date<=plusDays(today(),30)).length),'three')+
@@ -122,6 +170,7 @@ function reader(key,allowFile=true){
  return `<label class="drop">${icon(key)}<strong>${t('Escolha um ficheiro ou arraste-o para aqui|Choose or drop a file here|Elija un archivo o arrástrelo aquí')}</strong><small>PDF, JPG, PNG, TXT · 20 MB · ${t('até 25 páginas|up to 25 pages|hasta 25 páginas')}</small><input type="file" id="reader" accept=".pdf,.jpg,.jpeg,.png,.txt"><span id="reading" class="note" role="status"></span></label>`;
 }
 function toolText(key,button){
+ if(!paid()&&key==='proteger')return title(key,demo())+card(form('tool',textBox('Cole uma mensagem ou ligação|Paste a message or link|Pegue un mensaje o enlace','text',5000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Verificação por regras neste dispositivo. Não abrimos os links.|Local checks on this device. Links are never opened.|Comprobación local en el dispositivo. No abrimos los enlaces.')))+'<div id="output" hidden tabindex="-1"></div>';
  return title(key,demo())+card(form('tool',reader(key)+textBox('Ou cole o texto aqui|Or paste the text here|O pegue el texto aquí','text',100000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Leitura local no navegador. Remova dados pessoais desnecessários.|Read locally in your browser. Remove unnecessary personal details.|Lectura local en el navegador. Elimine los datos personales innecesarios.')))+`<div id="output" hidden tabindex="-1"></div>`;
 }
 function output(html,event){
@@ -138,7 +187,7 @@ function bills(){
  return toolText(route,'Ler fatura|Read bill|Leer factura')+
  (trends.length?card(head('Evolução por fornecedor|Changes by provider|Cambios por proveedor')+
  note('Diferença entre os dois últimos meses com registos da mesma categoria.|Change between the last two recorded months in each category.|Cambio entre los dos últimos meses con registros de la misma categoría.')+
- list(trends.map((v,i)=>item(v.name,[t(billCats[v.category]),v.from+' → '+v.to].join(' · '),(v.difference>0?'+':'')+money(v.difference),btn('negotiate','Pedir revisão|Request a review|Solicitar revisión','secondary',String(i)))).join(''))):'')+card(head('Faturas registadas|Saved bills|Facturas guardadas',add('bills','Introduzir à mão|Enter manually|Introducir a mano'))+
+ list(trends.map((v,i)=>item(v.name,[t(billCats[v.category]),v.from+' → '+v.to].join(' · '),(v.difference>0?'+':'')+money(v.difference),(topTier()?btn('negotiate','Pedir revisão|Request a review|Solicitar revisión','secondary',String(i)):loc('comparar','Comparar · Premium|Compare · Premium|Comparar · Premium','btn secondary minor')))).join(''))):'')+card(head('Faturas registadas|Saved bills|Facturas guardadas',add('bills','Introduzir à mão|Enter manually|Introducir a mano'))+
  (rows.length?`<div class="chart">${[...totals].slice(0,6).reverse().map(([m,n])=>bar(m,n,max)).join('')}</div>`:'')+
  list(rows.map(x=>item(x.name,[x.month,t(billCats[x.category]),x.done?t('Paga|Paid|Pagada'):date(x.date)].filter(Boolean).join(' · '),money(x.amount),(!x.done&&x.date?cal('bills',x):'')+controls('bills',x))).join(''))+note('Registar uma fatura não cria um movimento no orçamento. Assim pode importar o extrato sem duplicar a despesa.|Bills are separate from budget transactions so you can import a statement without double counting.|Las facturas se separan del presupuesto para no duplicar los gastos del extracto.'));
 }
@@ -149,7 +198,7 @@ function readBill(text,sample){
  const result=(wrongCurrency?'A moeda detetada difere da do espaço. Verifique a moeda na conta antes de registar o valor.|Detected currency differs from your workspace. Check account currency first.|La divisa no coincide con su espacio. Revise la moneda de la cuenta antes de guardar.':b.ambiguous?'Encontrei vários totais. Confirme o valor.|Several totals found. Confirm the amount.|Hay varios totales. Confirme el importe.':b.amount===null?'Não consegui identificar o total. Introduza-o manualmente.|No clear total. Enter it manually.|No se identificó el total. Introdúzcalo a mano.':'Verifique os valores extraídos antes de guardar.|Check the extracted values before saving.|Compruebe los importes antes de guardar.');
  output(head(sample?'Exemplo fictício|Fictional example|Ejemplo ficticio':'Rever a fatura|Review bill|Revisar factura')+note(result)+
  (b.lines.length?`<details open><summary>${t('Taxas, serviços e descontos detetados|Fees, services and discounts found|Tasas, servicios y descuentos detectados')}</summary><p class="report">${esc(b.lines.join('\n'))}</p></details>`:'')+
- form('bill',billFields({...b,name})+num('Total anterior (opcional)|Previous total (optional)|Total anterior (opcional)','previous',sample?3200:null,false)+`<div id="delta" aria-live="polite"></div>`+actions(submit('Guardar fatura|Save bill|Guardar factura')+btn('compareBill','Comparar propostas|Compare offers|Comparar ofertas'))),'tool_bill');
+ form('bill',billFields({...b,name})+num('Total anterior (opcional)|Previous total (optional)|Total anterior (opcional)','previous',sample?3200:null,false)+`<div id="delta" aria-live="polite"></div>`+actions(submit('Guardar fatura|Save bill|Guardar factura')+btn('compareBill',topTier()?'Comparar propostas|Compare offers|Comparar ofertas':'Comparar · Premium|Compare · Premium|Comparar · Premium'))),'tool_bill');
  delta();
 }
 function delta(){
@@ -157,7 +206,7 @@ function delta(){
  const x=Object.fromEntries(new FormData(f)),current=cents(x.amount);
  const prev=data.bills.filter(b=>fold(b.name)===fold(x.name)&&b.month<x.month&&b.category===Number(x.category)).sort((a,b)=>b.month.localeCompare(a.month))[0];
  const before=x.previous?cents(x.previous):prev?.amount,el=$('#delta');el.replaceChildren();if(current==null||before==null||before<0||current<0)return;
- const n=current-before;el.innerHTML=grid(kpi('Anterior|Previous|Anterior',money(before))+kpi('Diferença|Difference|Diferencia',(n>0?'+':'')+money(n),before?((n/before)*100).toFixed(1)+'%':'')); 
+ const n=current-before;el.innerHTML=grid(kpi('Anterior|Previous|Anterior',money(before))+kpi('Diferença|Difference|Diferencia',(n>0?'+':'')+money(n),before?((n/before)*100).toFixed(1)+'%':''));
 }
 const riskText={
  urgency:'Pressão para agir imediatamente ou ameaça de bloqueio.|Pressure to act quickly or threats of suspension.|Presión para actuar o amenaza de bloqueo.',
@@ -177,7 +226,7 @@ function checkMessage(text,sample){
  (hits.length?`<ul>${hits.map(x=>`<li>${t(riskText[x])}</li>`).join('')}</ul>`:'')+
  (domains.length?`<h3>${t('Domínios encontrados|Domains found|Dominios detectados')}</h3><div class="report">${esc(domains.join('\n'))}</div>`:'')+
  `<div class="notice">${t('Esta verificação é indicativa. Não abrimos os links nem confirmamos a identidade do remetente. Mesmo sem alertas, confirme o pedido na aplicação ou num contacto oficial que já conheça. Não partilhe códigos.|These checks are indicative. We do not visit links or confirm the sender. Even without alerts, verify in the official app or via a known contact. Do not share codes.|Esta revisión es orientativa. No abrimos enlaces ni verificamos al remitente. Incluso sin alertas, confirme por un canal oficial conocido. No comparta códigos.')}</div>`+
- actions(btn('history','Guardar só os sinais|Save flags only|Guardar solo las señales')+print()),'tool_scam');
+ (paid()?actions(btn('history','Guardar só os sinais|Save flags only|Guardar solo las señales')+print()):''),'tool_scam');
 }
 function compare(){
  const fieldset=k=>card(head('Proposta '+k+'|Offer '+k+'|Oferta '+k)+field('Nome|Name|Nombre','name'+k,k)+num('Preço mensal|Monthly price|Precio mensual','price'+k)+num('Taxas únicas|One-off fees|Cargos únicos','fee'+k,0)+num('Desconto por mês|Monthly discount|Descuento mensual','off'+k,0)+field('Meses de desconto|Discounted months|Meses con descuento','promo'+k,0,'number','min="0" max="120" required')+field('Condições a rever|Terms to check|Condiciones a revisar','terms'+k));
@@ -258,7 +307,7 @@ function docList(q){
  return list(data.docs.filter(x=>fold([x.name,x.file,x.notes,t(docCats[x.category])].join(' ')).includes(fold(q))).map(x=>item(x.name,[t(docCats[x.category]),x.file,date(x.date),x.notes].filter(Boolean).join(' · '),'',(x.file?btn('download','Descarregar|Download|Descargar','secondary',x.id)+btn('analyseDoc','Ler|Read|Leer','secondary',x.id):'')+(x.date?cal('docs',x):'')+controls('docs',x))).join(''),'Sem documentos a apresentar.|No matching documents.|Sin documentos que mostrar.');
 }
 function translateBox(){
- if(!supported())return '';
+ if(!paid()||!supported())return '';
  return `<details><summary>${t('Traduzir no dispositivo|Translate on this device|Traducir en este dispositivo')}</summary><div class="stack">`+
  note('Até 10 000 caracteres. O navegador pode precisar de descarregar um modelo de idioma. Confirme a tradução antes de a usar.|Up to 10,000 characters. Your browser may download a language model. Review the translation before using it.|Hasta 10 000 caracteres. El navegador puede descargar un modelo de idioma. Revise la traducción.')+
  grid(select('De|From|De','source',pairs,lang==='en'?'pt':'en')+select('Para|To|A','target',pairs,lang))+
@@ -266,30 +315,39 @@ function translateBox(){
 }
 function deviceBox(){
  if(!summarySupported())return '';
- return `<details><summary>${t('Resumo com IA neste dispositivo|On-device AI summary|Resumen con IA en este dispositivo')}</summary><div class="stack">`+
+ return `<details><summary>${t('Resumo com o assistente no dispositivo|On-device summary assistant|Resumen con el asistente en el dispositivo')}</summary><div class="stack">`+
  note('Até 10 000 caracteres. O texto fica no dispositivo. O navegador pode descarregar um modelo de vários GB. Use Wi-Fi e confirme os valores e prazos no original.|Up to 10,000 characters. Text stays on your device. The browser may download a model of several GB. Use Wi-Fi and check amounts and dates against the original.|Hasta 10 000 caracteres. El texto queda en el dispositivo. El navegador puede descargar un modelo de varios GB. Use wifi y confirme importes y plazos en el original.')+
- actions(btn('deviceSummary','Resumir neste dispositivo|Summarise on this device|Resumir en este dispositivo'))+'<span id="ai-progress" role="status"></span></div></details>';
+ actions(btn('deviceSummary','Resumir neste dispositivo|Summarise on this device|Resumir en este dispositivo'))+'<span id="summary-progress" role="status"></span></div></details>';
 }
-function advanced(){
- return `<details><summary>${t('Assistente online com IA|Online AI assistant|Asistente en línea con IA')}</summary><div class="stack">`+
+function advanced(status){
+ const usage=`<strong class="question-balance">${status.remaining} / ${status.limit} ${t('perguntas disponíveis|questions available|preguntas disponibles')}</strong>`;
+ if(status.remaining===0)return usage+note('As perguntas desta análise terminaram. Pode continuar a usar as ferramentas locais.|All questions for this review have been used. Local tools remain available.|Se han agotado las preguntas de este análisis. Puede seguir usando las herramientas locales.');
+
+ return `<details><summary>${t('Assistente online|Online assistant|Asistente en línea')}</summary><div class="stack">`+
+ usage+note('Cada envio utiliza uma das perguntas incluídas na análise paga, partilhadas com o relatório.|Each request uses one question from your paid review, shared with the report.|Cada envío utiliza una pregunta del análisis de pago, compartida con el informe.')+
  note('Apenas o excerto acima, até 2500 caracteres, será enviado para o nosso servidor e para a OpenAI. Remova dados pessoais. Pode haver erros. Confirme sempre o resultado.|Only the passage above, up to 2,500 characters, goes to our server and OpenAI. Remove personal data and verify the result, as errors are possible.|Solo el fragmento anterior, hasta 2500 caracteres, se envía al servidor y a OpenAI. Quite los datos personales y revise la respuesta, puede contener errores.')+
- grid(select('Objetivo|Task|Objetivo','taskAI',[['explain',t('Explicar|Explain|Explicar')],['summarize',t('Resumir|Summarise|Resumir')],['translate',t('Traduzir|Translate|Traducir')],['negotiate',t('Negociar|Negotiate|Negociar')]],'explain')+
+ grid(select('Objetivo|Task|Objetivo','taskAI',[['explain',t('Explicar|Explain|Explicar')],['summarize',t('Resumir|Summarise|Resumir')],['translate',t('Traduzir|Translate|Traducir')],...(topTier()?[['negotiate',t('Negociar|Negotiate|Negociar')]]:[])],'explain')+
  select('Idioma da resposta|Answer language|Idioma de respuesta','langAI',[...pairs,['pt-BR','Português (Brasil)']],lang))+
  checkbox('Autorizo o envio deste excerto à OpenAI.|I agree to send this passage to OpenAI.|Autorizo el envío de este fragmento a OpenAI.','consent')+
  actions(btn('askAI','Enviar excerto|Send passage|Enviar fragmento'))+'</div></details>';
 }
 function setupAssistant(){
  const el=$('#online');
- fetch('/api/status?workspace=assistant',{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():{}).then(s=>{if(s.enabled===true&&el?.isConnected)el.innerHTML=advanced()}).catch(()=>{});
+ fetch('/api/status?workspace=assistant',{cache:'no-store',credentials:'same-origin',referrerPolicy:'origin'}).then(r=>r.ok?r.json():{}).then(s=>{if(s.enabled===true&&el?.isConnected){
+  const balance=el.querySelector('.question-balance');
+  if(balance&&s.remaining>0&&el.querySelector('details'))balance.textContent=s.remaining+' / '+s.limit+' '+t('perguntas disponíveis|questions available|preguntas disponibles');
+  else el.innerHTML=advanced(s);
+ }}).catch(()=>{});
 }
 function assistant(){
- return title(route,demo())+card(form('write',select('O que quer preparar?|What do you need?|¿Qué necesita?','task',['Extrair trechos importantes|Extract key passages|Extraer fragmentos clave','Reclamação|Complaint|Reclamación','Pedido de esclarecimento|Request information|Solicitud de información','Pedido de cancelamento|Cancellation request|Solicitud de cancelación','Email de negociação|Negotiation email|Correo de negociación'],0)+
+ return title(route,demo())+card(form('write',select('O que quer preparar?|What do you need?|¿Qué necesita?','task',['Extrair trechos importantes|Extract key passages|Extraer fragmentos clave','Reclamação|Complaint|Reclamación','Pedido de esclarecimento|Request information|Solicitud de información','Pedido de cancelamento|Cancellation request|Solicitud de cancelación',...(topTier()?['Email de negociação|Negotiation email|Correo de negociación']:[])],0)+
  reader(route)+textBox('Texto ou descrição da situação|Text or description of the situation|Texto o descripción de la situación','text',100000)+
  actions(submit('Preparar texto|Prepare text|Preparar texto')+btn('redact','Ocultar dados comuns|Mask common identifiers|Ocultar datos comunes')+btn('clear','Limpar|Clear|Limpiar'))+note('Ferramenta local de excertos e minutas. Reveja o texto antes de o utilizar. Nada é enviado ao destinatário.|Local extracts and templates. Review before use. Nothing is sent to the recipient.|Extractos y plantillas locales. Revise el texto antes de usarlo. No se envía al destinatario.')+deviceBox()+translateBox()+'<div id="online"></div>'))+
- '<div id="output" hidden tabindex="-1"></div>'+card(head('Perguntas sobre um contrato|Questions about a contract|Preguntas sobre un contrato')+note('O chat de IA está incluído nas análises Completa e Premium.|AI chat is included in Complete and Premium contract reviews.|El chat de IA se incluye en el análisis Completo y Premium.')+actions(loc('contratos',copy.contract)));
+ '<div id="output" hidden tabindex="-1"></div>'+card(head('Perguntas sobre um contrato|Questions about a contract|Preguntas sobre un contrato')+note('O relatório e o assistente partilham as 3 perguntas da Completa ou as 8 da Premium.|The report and the assistant share the 3 questions in Complete or the 8 in Premium.|El informe y el asistente comparten las 3 preguntas de Completo o las 8 de Premium.')+actions(loc('contratos',copy.contract)));
 }
 function draft(x){
  const text=clean(x.text,100000);
+ if(x.task==='4'&&!topTier())throw Error('invalid');
  if(x.task==='0')return summary(text)||text.slice(0,450);
  const subject=t(['','Reclamação sobre o serviço|Service complaint|Reclamación sobre el servicio','Esclarecimento de condições|Clarification of terms|Aclaración de condiciones','Pedido de cancelamento|Cancellation request|Solicitud de cancelación','Revisão das condições comerciais|Request for revised terms|Revisión de condiciones comerciales'][x.task]);
  const ask=t(['','Solicito que verifiquem a situação descrita e me indiquem, por escrito, como propõem resolvê-la.|Please investigate and confirm in writing how you propose to resolve the matter.|Les solicito que revisen el caso y me indiquen por escrito cómo resolverlo.','Podem esclarecer estes pontos por escrito e indicar as cláusulas em que se baseia a resposta?|Could you clarify these points in writing and identify the applicable clauses?|¿Pueden aclarar estos puntos por escrito e indicar las cláusulas pertinentes?','Solicito o cancelamento do serviço. Peço que confirmem por escrito a data de cessação e o detalhe de quaisquer valores a pagar.|Please cancel the service and confirm the end date and any fees in writing.|Solicito la cancelación del servicio. Confirmen por escrito la fecha y los posibles gastos.','Podem enviar-me uma proposta revista com o custo total, duração e condições de saída?|Could you send a revised offer including total cost, duration and cancellation terms?|¿Pueden enviarme una oferta revisada con el coste total, duración y condiciones de salida?'][x.task]);
@@ -345,7 +403,7 @@ function account(){
  const sharing=card(head('Orçamento familiar|Family budget|Presupuesto familiar')+note('Associe cada movimento a uma pessoa neste perfil. Não partilhe a sua palavra-passe.|Assign transactions to people in this profile. Keep your password private.|Asigne movimientos a personas en este perfil. No comparta su contraseña.')+
  form('family',field('Nome ou alcunha|Name or nickname|Nombre o apodo','name','','text','required')+actions(submit('Adicionar pessoa|Add person|Añadir persona')))+
  (data.people.length?list(data.people.map((p,i)=>item(p,'','',btn('person',remove,'remove',String(i)))).join('')):''));
- return title(route)+portal()+unlocked+sign+create+restore+currency+sharing+offlineSettings()+
+ return title(route)+accessPanel()+portal()+unlocked+sign+(paid()?create:'')+restore+(paid()?currency+sharing:archive())+offlineSettings()+
  card(head('Os meus dados|My data|Mis datos')+note(copy.about)+actions((!profile&&hasRows()?btn('reset','Limpar sessão|Clear session|Borrar sesión','remove'):'')+btn('share','Recomendar a um amigo|Tell a friend|Recomendar a un amigo')));
 }
 function hasMoney(){return data.budget||data.goal||data.entries.length||data.bills.length||data.subs.length||data.history.length}
@@ -360,15 +418,17 @@ function render(scroll=true){
  $('#profile').innerHTML=icon('conta')+t(profile?'Perfil|Profile|Perfil':'Conta|Account|Cuenta');
  $('#privacy').textContent=t('Privacidade|Privacy|Privacidad');$('#terms').textContent=t('Condições|Terms|Condiciones');$('#help').textContent=t('Ajuda|Help|Ayuda');
  const nav=$('#nav');nav.setAttribute('aria-label',t(copy.tools));
- nav.innerHTML=['resumo','faturas','proteger','comparar','subscricoes','financas','cofre','alertas','assistente','equipa','conta'].map(k=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${icon(k)}${t(catalogue[k][0])}</a>`).join('');
+ nav.innerHTML=['resumo','faturas','proteger','comparar','subscricoes','financas','cofre','alertas','assistente','equipa','conta'].map(k=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${icon(k)}${t(catalogue[k][0])}${!canOpen(level(),k)?lockedIcon:''}</a>`).join('');
  const currentTab=nav.querySelector('[aria-current]');
  nav.scrollLeft=currentTab.offsetLeft-nav.offsetLeft-15;
  $('#storage-note').innerHTML=profile?`<span>${esc(data.name)} · ${data.currency}</span> ${btn('lock',lockingText,'secondary minor')}`:
- `<span>${t('Sessão temporária|Temporary session|Sesión temporal')} · ${data.currency}</span><a href="#conta">${t('Guardar neste dispositivo|Save on this device|Guardar en este dispositivo')}</a>`;
- view.innerHTML=renderers[route]();
+ `<span>${t('Sessão temporária|Temporary session|Sesión temporal')} · ${data.currency}</span><a href="#conta">${t(paid()?'Guardar neste dispositivo|Save on this device|Guardar en este dispositivo':'Abrir perfil guardado|Open saved profile|Abrir perfil guardado')}</a>`;
+ const allowed=canOpen(level(),route);
+ $('#storage-note').insertAdjacentHTML('afterbegin',planBadge(level()));
+ view.innerHTML=allowed?renderers[route]():lockedFeature(route);
  if($('#portal')){
   const start=epoch,pid=profile?.id;
-  mountPortal($('#portal'),{route,pid,localRevision:profile?.revision,currency:data.currency,days:dayList(data),notify:message,
+  mountPortal($('#portal'),{route,tier:level(),pid,localRevision:profile?.revision,currency:data.currency,days:dayList(data),notify:message,
    backup:async()=>{if(!pid||pid!==profile?.id||start!==epoch)throw Error('unlock');return seal(data,profile.key,profile.salt)},
    restore:async(box,password)=>{
     if(!askSwitch())return;
@@ -382,9 +442,9 @@ function render(scroll=true){
    lockIfOpen:()=>{if(profile)lock()}
   });
  }
- if(route==='comparar')compareMode();
+ if(route==='comparar'&&$('#offers'))compareMode();
  if(route==='subscricoes'&&$('#sim'))simulate();
- if(route==='assistente')setupAssistant();
+ if(route==='assistente'&&$('#online'))setupAssistant();
  if(scroll){window.scrollTo(0,0);view.focus({preventScroll:true})}
  activity();
 }
@@ -459,7 +519,7 @@ async function openProfile(action,x){
   let unpacked=await unseal(box,x.current);
   if(existing){
    try{
-    const remote=await fetchLinked(x.key,box.revision);
+    const remote=topTier()?await fetchLinked(x.key,box.revision):null;
     if(remote){
      if(remote.box.salt!==box.salt)throw Error('conflict');
      const updated=await unseal(remote.box,x.current);
@@ -479,7 +539,7 @@ async function openProfile(action,x){
  if(!existing){
   const payload=await seal(validate(next),p.key,p.salt);
   p.revision=await storeBox(p.id,payload,p.revision);
-  if(update)afterSave(p,payload,next,message);
+  if(update&&topTier())afterSave(p,payload,next,message);
  }
  profile=p;data=next;ids=await profiles();close();history.replaceState(null,'','#resumo');render();message(info||'Perfil desbloqueado.|Profile unlocked.|Perfil desbloqueado.');
 }
@@ -538,6 +598,11 @@ function report(){
 async function action(a,key){
  const [k,rid]=key.split(':'),row=data[k]?.find?.(x=>x.id===rid);
  switch(a){
+  case 'forgetReview':{
+   if(!confirm(t('O acesso pago neste navegador será removido. Guarde os seus dados antes de continuar. Remover agora?|Paid access on this browser will be removed. Save your data first. Remove now?|Se eliminará el acceso de pago de este navegador. Guarde sus datos primero. ¿Continuar?')))break;
+   const r=await fetch('/api/status?workspace=access',{method:'POST',referrerPolicy:'origin',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'forget'})});
+   if(!r.ok)throw Error('unavailable');
+   access={tier:'free',expiresAt:null};if(profile)lock();else render(false);break}
   case 'offline':case 'offlineRemove':await configureOffline(a==='offline');break;
   case 'close':close();break;
   case 'add':edit(key);break;
@@ -555,6 +620,7 @@ async function action(a,key){
   case 'example':example();break;
   case 'clear':render(false);break;
   case 'compareBill':{
+   if(!topTier()){location.hash='comparar';break}
    const form=$('#bill'),n=form.elements.amount.value,name=form.elements.name.value;
    history.pushState(null,'','#comparar');render();$('#offers').elements.priceA.value=n;$('#offers').elements.nameA.value=name||'A';break}
   case 'history':{
@@ -565,6 +631,7 @@ async function action(a,key){
   case 'fromEntry':{
    edit('subs');const f=$('#edit').elements;f.namedItem('name').value=row.name;f.amount.value=local(row.amount);f.date.value=nextDate(row.date,1,plusDays(row.date,1)>today()?plusDays(row.date,1):today());if(f.person&&row.person)f.person.value=row.person;break}
   case 'cancelSub':case 'negotiate':{
+   if(a==='negotiate'&&!topTier())throw Error('invalid');
    const aBill=a==='negotiate'?providerTrends(data.bills)[Number(key)]:null;
    const body=aBill?aBill.name+' · '+aBill.to+' · '+money(aBill.amount)+'\n'+t('Variação face a |Change since |Variación desde ')+aBill.from+' · '+(aBill.difference>0?'+':'')+money(aBill.difference):row.name+' · '+t('Próxima cobrança|Next charge|Próximo cobro')+' '+date(renew(row))+' · '+money(row.amount);
    history.pushState(null,'','#assistente');render();
@@ -592,7 +659,7 @@ async function action(a,key){
     if(start===epoch)showText(text);
    }finally{el.textContent=''}break}
   case 'deviceSummary':{
-   const w=$('#write').elements,el=$('#ai-progress'),start=epoch;
+   const w=$('#write').elements,el=$('#summary-progress'),start=epoch;
    el.textContent=t('A preparar o resumo…|Preparing summary…|Preparando el resumen…');
    try{
     const text=await deviceSummary(clean(w.text.value,10000),lang,n=>{el.textContent=n+'%'});
@@ -602,8 +669,9 @@ async function action(a,key){
    const w=$('#write').elements,start=epoch,text=w.text.value;
    if(!w.consent.checked||!text.trim()||text.length>2500)throw Error('consent');
    w.consent.checked=false;
-   const r=await fetch('/api/status?workspace=assistant',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:w.taskAI.value,lang:w.langAI.value,text,consent:true}),signal:AbortSignal.timeout(44000)});
+   const r=await fetch('/api/status?workspace=assistant',{method:'POST',credentials:'same-origin',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:w.taskAI.value,lang:w.langAI.value,text,consent:true}),signal:AbortSignal.timeout(44000)});
    const result=await r.json().catch(()=>({}));
+   if(start===epoch)setupAssistant();
    if(!r.ok||!result.text)throw Error(r.status===429?(result.error==='daily_limit'?'daily_limit':'limit'):'unavailable');
    if(start===epoch)showText(result.text);break}
   case 'redact':{const area=$('#write textarea');if($('#write').elements.consent)$('#write').elements.consent.checked=false;area.value=redact(area.value);$('#output').hidden=true;message('Reveja o resultado. Podem restar dados pessoais.|Check the result. Personal data may remain.|Revise el resultado. Pueden quedar datos personales.');break}
@@ -676,7 +744,7 @@ document.addEventListener('change',e=>{
   const fields=[...view.querySelectorAll('input:not([type=file]):not([type=password]):not(#portal *),textarea:not(#portal *),select:not(#portal *)')].map(x=>[x.name,x.value,x.checked]);
   render(false);
   for(const [k,v,checked] of fields){const field=k&&view.querySelector('[name="'+k+'"]:not(#portal *)');if(field){field.value=v;field.checked=checked}}
-  if(route==='comparar')compareMode();
+  if(route==='comparar'&&$('#offers'))compareMode();
  }
 });
 for(const evt of ['dragover','drop'])document.addEventListener(evt,e=>{if(e.target.closest('.drop')){e.preventDefault();if(evt==='drop')readFile(e.dataTransfer.files[0])}});
@@ -685,11 +753,13 @@ window.addEventListener('hashchange',()=>{close();render()});
 for(const key of ['keydown','pointerdown'])window.addEventListener(key,activity,{passive:true});
 window.addEventListener('beforeunload',e=>{if(busy||!profile&&hasRows()){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{if(profile)lock()});
-render(false);
+view.textContent=t('A abrir a área pessoal…|Opening your space…|Abriendo su área…');
+loadAccess();
+window.addEventListener('pageshow',e=>{if(e.persisted)loadAccess()});
+window.addEventListener('focus',()=>{if(accessReady&&!busy)loadAccess()});
 counted('tool_open');
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistration('/espaco.html').then(r=>{
  offlineReady=!!r?.active&&r.scope===location.origin+'/espaco.html';
  if($('#offline-state'))$('#offline-state').innerHTML=offlineControl();
 }).catch(()=>{});
-profiles().then(v=>{ids=v;if(route==='conta'&&!busy&&!view.contains(document.activeElement))render(false)}).catch(()=>{if(route==='conta')message(errors.storage)});
-
+profiles().then(v=>{ids=v;if(accessReady&&route==='conta'&&!busy&&!view.contains(document.activeElement))render(false)}).catch(()=>{if(route==='conta')message(errors.storage)});
