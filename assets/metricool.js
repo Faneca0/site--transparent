@@ -22,9 +22,9 @@ function safeStorage(){
   }catch{return false;}
 }
 const COPY={
- pt:{title:'Cookies e privacidade',message:'Utilizamos armazenamento necessário para o funcionamento do site. Com a tua autorização, o Metricool ajuda-nos a perceber que páginas são visitadas e a melhorar a Transparent.bond. As estatísticas são opcionais e não incluem o conteúdo dos contratos.',remember:'Um cookie de preferência guarda a tua escolha durante 180 dias. Podes alterá-la em qualquer momento na Política de Privacidade.',yes:'Aceitar estatísticas',no:'Continuar sem estatísticas',privacy:'Política de Privacidade',allowed:'Estatísticas autorizadas.',denied:'Estatísticas recusadas.',blocked:'Estatísticas desativadas pelas tuas preferências de privacidade.',change:'Retirar autorização'},
- en:{title:'Cookies and privacy',message:'We use storage necessary for the website to work. With your permission, Metricool helps us understand which pages are visited and improve Transparent.bond. Statistics are optional and do not include contract contents.',remember:'A preference cookie remembers your choice for 180 days. You can change it at any time in the Privacy Policy.',yes:'Accept statistics',no:'Continue without statistics',privacy:'Privacy Policy',allowed:'Statistics enabled.',denied:'Statistics declined.',blocked:'Statistics disabled by your privacy preferences.',change:'Withdraw permission'},
- es:{title:'Cookies y privacidad',message:'Utilizamos el almacenamiento necesario para que funcione el sitio. Con tu autorización, Metricool nos ayuda a conocer qué páginas se visitan y a mejorar Transparent.bond. Las estadísticas son opcionales y no incluyen el contenido de los contratos.',remember:'Una cookie de preferencias recuerda tu elección durante 180 días. Puedes cambiarla en cualquier momento en la Política de Privacidad.',yes:'Aceptar estadísticas',no:'Continuar sin estadísticas',privacy:'Política de Privacidad',allowed:'Estadísticas autorizadas.',denied:'Estadísticas rechazadas.',blocked:'Estadísticas desactivadas por tus preferencias de privacidad.',change:'Retirar autorización'}
+ pt:{title:'Cookies e privacidade',message:'O Metricool só mede visitas se autorizar. Os seus documentos ficam fora das estatísticas.',remember:'Um cookie de preferência guarda a tua escolha durante 180 dias. Podes alterá-la em qualquer momento na Política de Privacidade.',yes:'Aceitar estatísticas',no:'Continuar sem estatísticas',privacy:'Política de Privacidade',allowed:'Estatísticas autorizadas.',denied:'Estatísticas recusadas.',blocked:'Estatísticas desativadas pelas tuas preferências de privacidade.',change:'Retirar autorização'},
+ en:{title:'Cookies and privacy',message:'Metricool measures visits only with your permission. Your documents are excluded.',remember:'A preference cookie remembers your choice for 180 days. You can change it at any time in the Privacy Policy.',yes:'Accept statistics',no:'Continue without statistics',privacy:'Privacy Policy',allowed:'Statistics enabled.',denied:'Statistics declined.',blocked:'Statistics disabled by your privacy preferences.',change:'Withdraw permission'},
+ es:{title:'Cookies y privacidad',message:'Metricool solo mide visitas con tu permiso. Tus documentos quedan fuera de las estadísticas.',remember:'Una cookie de preferencias recuerda tu elección durante 180 días. Puedes cambiarla en cualquier momento en la Política de Privacidad.',yes:'Aceptar estadísticas',no:'Continuar sin estadísticas',privacy:'Política de Privacidad',allowed:'Estadísticas autorizadas.',denied:'Estadísticas rechazadas.',blocked:'Estadísticas desactivadas por tus preferencias de privacidad.',change:'Retirar autorización'}
 };
 let started=false,tag=null;
 function start(){
@@ -98,7 +98,7 @@ function initialize(){
       const link=add(details,'a',c.privacy,'metricool-policy');link.href='/privacidade.html#estatisticas-metricool';
       buttons(notice,c,p);
       const grid=document.getElementById('ferramentas');
-      if(grid)grid.after(notice);else main.after(notice);
+      if(grid)main.append(notice);else main.after(notice);
     }
   }
   function choose(value){

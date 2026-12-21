@@ -104,3 +104,120 @@ html body.home-page .lux-home-pricing a.lux-premium p{color:#e4efff!important}
 .page-footer .footer-info summary{font:550 14px/1.35 system-ui;color:var(--tb-accent);text-align:center;cursor:pointer;padding:12px}
 .page-footer .footer-info[open] summary{margin-bottom:6px}
 html body .plan-card.premium-card .premium-value{color:white!important;background:#143f80!important;border-color:#76a2da!important}
+
+/* Quiet public layout */
+html body:is(.home-page,.topic-page):not(.report-print){
+ background:var(--tb-card)!important;color:var(--tb-text);--rule:1px solid var(--tb-line);
+}
+html body:is(.home-page,.topic-page) .page-header{background:var(--tb-card)!important;box-shadow:none!important;border-bottom:var(--rule)}
+html body:is(.home-page,.topic-page) .page-header .nav-cta{box-shadow:none!important;border-radius:28px!important;background:var(--tb-text)!important;color:var(--tb-card)!important}
+html body .page-header .nav nav a{font-size:14px;font-weight:500}
+html body .page-header .language{border:none!important;background-color:transparent!important;box-shadow:none}
+html body .festive-lights,html body .winter-hat,html body .holly-sprig,html.winter-2026 body.home-page .tb-welcome:after{display:none!important}
+html body.home-page .shell.home-hub{width:min(1120px,90%);gap:0;padding:0}
+html body.home-page .home-hub>.tb-welcome{background:none;border:none;box-shadow:none;border-radius:0;grid-template-columns:58% 42%;overflow:visible}
+.home-page .tb-welcome img{width:47%;max-width:none;max-height:100%;object-fit:contain;inset:0 -1% 0 auto;mask-image:radial-gradient(ellipse 52% 51% at 50% 49%,black 55%,transparent 99%)}
+.home-page .tb-message{padding:clamp(64px,7vw,100px) 0}
+.home-page .tb-message h1#tb-title{font-size:clamp(40px,5.25vw,72px);line-height:1.04;letter-spacing:-.055em;max-width:none}
+.home-page .tb-welcome .tb-message p{max-width:405px;margin:24px 0 30px;font-size:18px;line-height:1.55}
+.home-page .tb-start{gap:26px;display:flex}
+.home-page .tb-start a{min-height:50px;padding:12px 23px;font-size:15px;box-shadow:none}
+.home-page .tb-start .example-open{background:none;border:0;padding:4px 0;color:var(--tb-text);font-weight:550;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--tb-line)}
+.home-page .tb-start .example-open:hover{text-decoration-color:currentColor}
+.home-page .tb-message small{font-size:13px;font-weight:400;margin-top:16px;justify-content:start}
+.home-page .tb-library{border-block:var(--rule);padding:30px 0 18px}
+.home-page .tb-tools-title{padding:0 0 18px}
+.home-page .tb-tools-title h2{font-size:32px}
+.home-page #tb-tools{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-page #tb-tools a{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 12px;align-items:center;border:0;box-shadow:none;border-radius:16px;padding:22px 15px;background:var(--tb-bg);color:var(--tb-text);transition:background .2s}
+.home-page #tb-tools a:hover{background:var(--tb-soft);transform:none}
+.home-page #tb-tools a .tb-sign{grid-row:1/3;align-self:center;background:transparent;color:var(--tb-accent);margin:0;width:42px;height:42px}
+.home-page #tb-tools .tb-sign svg{width:26px;height:26px}
+.home-page #tb-tools a strong{grid-area:1/2;font-size:16px;line-height:1.25;font-weight:620;letter-spacing:-.025em}
+.home-page #tb-tools a .tb-level{grid-area:2/2;color:var(--tb-note);font-size:13px;font-weight:400;padding:0;margin:0;background:none}
+.home-page #tb-tools a .tb-go{display:none}
+.home-page #tb-tools a>span:not([class]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.home-page .tb-more{font-size:14px;margin:14px auto 0;font-weight:500}
+html body.home-page .home-hub>.lux-home-pricing{display:grid!important;grid-template-columns:1.1fr repeat(3,1fr);padding:58px 0!important;gap:0!important;margin:0!important;align-items:stretch}
+html body.home-page .home-hub .lux-home-pricing a.lux-price-tile:is(.lux-premium,.lux-standard,.lux-free){background:none!important;color:var(--tb-text)!important;padding:6px 24px!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-left:var(--rule)!important;min-height:0!important;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;transform:none}
+html body.home-page .home-hub .lux-home-pricing a.lux-price-tile :is(b,strong,p){color:inherit!important;margin:0!important}
+html body.home-page .home-hub .lux-home-pricing a.lux-price-tile strong{font:550 15px/1.3 system-ui!important;text-transform:none!important}
+html body.home-page .home-hub .lux-home-pricing a.lux-price-tile b{font:550 28px/1.2 system-ui!important;letter-spacing:-.04em}
+html body.home-page .home-hub .lux-home-pricing a.lux-price-tile p{font-size:13px!important;color:var(--tb-note)!important}
+html body.home-page .home-hub .lux-home-pricing a.lux-price-tile:hover b{color:var(--tb-accent)!important}
+.home-page .lux-home-pricing .lux-icon,.home-page .lux-pricing-intro .kicker{display:none!important}
+html body.home-page .lux-pricing-intro{padding:0 20px 0 0}
+html body.home-page .lux-pricing-intro h2{font:400 32px/1.1 Georgia,serif!important;letter-spacing:-.04em}
+html body.home-page .christmas-greeting{margin:0 auto 24px!important}
+html body.home-page .christmas-greeting img{width:45px!important;height:56px!important}
+html body.home-page .christmas-greeting p{font-size:18px!important}
+html body.home-page .page-footer{margin:0!important;border-top:var(--rule);background:var(--tb-bg)!important}
+html body.home-page section.metricool-consent{border:0;border-top:var(--rule);border-radius:0;background:none;width:min(1120px,90%);padding:20px 0;margin:0 auto}
+html body.home-page .metricool-consent .metricool-buttons{display:flex;gap:8px;width:auto;flex-wrap:wrap}
+html body.home-page .metricool-buttons button.metricool-button{width:auto;min-height:42px;padding:8px 14px;background:var(--tb-card)!important;color:var(--tb-text)!important;border:var(--rule)!important;font-size:13px;margin:0;box-shadow:none}
+#sample-view{position:fixed;inset:0;margin:auto;padding:0;width:min(500px,92vw);max-height:90dvh;border:0;border-radius:24px;background:var(--tb-card);color:var(--tb-text);box-shadow:0 24px 88px #001c4730}
+#sample-view::backdrop{background:#071d3b70;backdrop-filter:blur(6px)}
+#sample-view :is(.folio,.folio-demo,.folio-sheet){position:static;display:block;margin:0!important;padding:0!important;min-height:0!important;max-width:none!important;width:100%!important;border:none!important;box-shadow:none!important;transform:none!important;background:none!important}
+#sample-view .folio .folio-sheet{padding:clamp(19px,5vw,36px)!important}
+#sample-view :is(.folio,.folio-demo,.folio-sheet):before,#sample-view :is(.folio,.folio-demo,.folio-sheet):after{display:none!important}
+#sample-view .sample-close{position:absolute;top:10px;right:10px;width:42px;height:42px;border:0;border-radius:50%;font-size:24px;color:var(--tb-text);background:var(--tb-bg);cursor:pointer;z-index:5}
+html body.analysis-page .analysis-section{background:none!important;padding-block:20px 48px!important}
+html body.analysis-page .analysis-grid{align-items:start;gap:clamp(18px,5vw,76px)!important}
+html body.analysis-page .analysis-intro{background:none!important;border:0!important;box-shadow:none!important;padding:14px 0!important}
+html body.analysis-page :is(.analysis-intro>.kicker,.analysis-intro>p[data-i18n="analysisDesc"],.analysis-glass-art,.card-heading,.workflow54){display:none!important}
+html body.analysis-page .upload-card{background:var(--tb-card)!important;box-shadow:0 14px 50px #1939640a!important;border:var(--rule)!important}
+@media(max-width:980px){
+ .home-page #tb-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body.home-page .home-hub>.lux-home-pricing{grid-template-columns:1fr 1fr 1fr;padding:30px 0!important;row-gap:24px!important}
+ html body.home-page .lux-pricing-intro{grid-column:1/-1}
+}
+@media(max-width:760px){
+ html body.home-page .home-hub>.tb-welcome{display:flex;flex-direction:column;text-align:center}
+ .home-page .tb-welcome img{position:relative;inset:auto;order:-1;width:100%;height:clamp(145px,44vw,212px);object-fit:contain;object-position:center;margin:14px auto 2px}
+ .home-page .tb-message{padding:4px 0 32px}
+ .home-page .tb-message h1#tb-title{font-size:clamp(32px,10.6vw,57px);line-height:1.03}
+ .home-page .tb-welcome .tb-message p{margin:16px auto 22px;max-width:360px;font-size:16px}
+ .home-page .tb-start{gap:20px;justify-content:center}
+ .home-page .tb-start a{font-size:14px;padding:12px 18px}
+ .home-page .tb-start svg{display:block}
+ .home-page .tb-message small{justify-content:center;font-size:12px}
+ .home-page #tb-tools a{grid-template-columns:28px minmax(0,1fr);padding:16px 10px;column-gap:7px}
+ .home-page #tb-tools a strong{font-size:14px}
+ .home-page #tb-tools a .tb-sign{width:28px}
+ .home-page #tb-tools .tb-sign svg{width:21px;height:21px}
+ .home-page .tb-tools-title h2{font-size:27px}
+ html body.home-page .home-hub>.lux-home-pricing{grid-template-columns:1fr;row-gap:0!important}
+ html body.home-page .lux-pricing-intro{margin-bottom:20px}
+ html body.home-page .home-hub .lux-home-pricing a.lux-price-tile:is(.lux-premium,.lux-standard,.lux-free){display:grid!important;grid-template-columns:1fr auto;gap:4px 8px;padding:16px 0!important;border:0!important;border-top:var(--rule)!important}
+ html body.home-page .home-hub .lux-home-pricing a.lux-price-tile p{grid-column:1/-1}
+ html body.home-page .home-hub .lux-home-pricing a.lux-price-tile b{font-size:21px!important}
+ html body.home-page .metricool-buttons button.metricool-button{flex:1;padding:7px;font-size:12px}
+ html body.analysis-page .analysis-intro .price-card,html body.analysis-page .analysis-price-link,html body.analysis-page .breadcrumb{display:none!important}
+ html body.analysis-page .analysis-intro h1{margin:0!important}
+ html body.analysis-page .analysis-intro{padding:0!important}
+ html body.analysis-page .analysis-intro #free-features{margin:10px 0 0!important}
+ html body.analysis-page .upload-card{border:0!important;padding:0!important;box-shadow:none!important}
+}
+@media(max-width:760px){
+ .home-page .tb-welcome img{width:clamp(145px,44vw,212px);aspect-ratio:1}
+ html body.analysis-page:has(#plan-details:not(:empty):not([hidden])) .analysis-intro #free-features{display:none!important}
+}
+html body.analysis-page .workflow54-hint{background:none!important;border:0!important;padding:0!important;color:var(--tb-note)!important;font-size:13px!important}
+html body.topic-page #planos :is(.lux-plans-heading>.kicker,.plan-glass-art,.premium-recommendation,.premium-value){display:none!important}
+html body.topic-page #planos .lux-plans-heading{background:none!important;padding-right:0!important}
+html body.topic-page #planos .lux-plans-heading:after,html body.topic-page #planos .lux-plans-heading:before{display:none!important}
+html body.topic-page #planos .plan-grid article.plan-card{order:0!important;grid-area:auto!important;padding:24px!important;border-radius:20px!important;box-shadow:none!important;transform:none!important}
+html body.topic-page #planos .plan-grid article.plan-card.featured.premium-card{background:#112e54!important;border:1px solid #112e54!important}
+html body.topic-page #planos .plan-grid article.plan-card.featured.premium-card:before,html body.topic-page #planos .plan-grid article.plan-card.featured.premium-card:after{display:none!important}
+html body.topic-page #planos article.plan-card .button{box-shadow:none!important}
+html body.topic-page #planos article.plan-card .plan-name{padding:0!important;margin:0!important;min-height:0!important}
+html body.topic-page #planos article.plan-card .plan-name .kicker{font:600 16px/1.3 system-ui!important;letter-spacing:0!important}
+html body.topic-page #planos .plan-grid article.plan-card .plan-price{font-size:34px!important}
+@media(max-width:760px){
+ html body.topic-page:has(#planos) .breadcrumb{display:none!important}
+ html body.topic-page #planos .plan-grid article.plan-card{padding:20px!important}
+}
+html body.topic-page #planos .plan-grid article.plan-card.featured.premium-card a.button.secondary[data-v3="premiumDemoLink"]{background:transparent!important;color:white!important;border-color:#7893b2!important}
+@media(max-width:760px){
+ html body.topic-page #planos img[src*="glass-stack"]{display:none!important}
+}

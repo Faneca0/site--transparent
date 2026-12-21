@@ -20,3 +20,14 @@ function update(){
 }
 update();
 new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+const sample=document.querySelector('#sample-view');
+if(sample?.showModal){
+ const trigger=document.querySelector('.example-open');
+ trigger?.setAttribute('aria-haspopup','dialog');
+ trigger?.addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();sample.showModal();
+ });
+ sample.addEventListener('click',event=>{if(event.target===sample)sample.close()});
+}
