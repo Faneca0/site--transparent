@@ -97,7 +97,7 @@ function signedOut(s){
  const recover=fold('Recuperar a conta|Recover account|Recuperar la cuenta',desc('O código permite redefinir a palavra-passe da conta. A chave do cofre mantém-se independente.|The code resets the account password only. The vault password is independent.|El código restablece la contraseña de la cuenta. La clave de la caja es independiente.')+
  (s.email?form('requestReset',login(),'Pedir código por email|Request email code|Solicitar código por correo'):'')+
  form('reset',login()+field('code','Código de recuperação|Recovery code|Código de recuperación','text','autocomplete="one-time-code"')+grid(pass()+confirmPass()),'Redefinir palavra-passe|Reset password|Restablecer contraseña'));
- return card(account,start+row(s.providers.map(x=>btn('connect',x==='google'?'Google':'Apple',x)).join(''))+fold('Entrar|Sign in|Entrar',sign)+fold(join,register)+recover);
+ return card(account,start+(s.providers.length?row(s.providers.map(x=>btn('connect',x==='google'?'Entrar com Google|Sign in with Google|Iniciar sesión con Google':'Entrar com Apple|Sign in with Apple|Iniciar sesión con Apple',x)).join(''))+desc('Na primeira vez, será criada uma conta separada. Para voltar à sua conta, use sempre o mesmo método.|Your first sign-in creates a separate account. Use the same method to return to it.|El primer acceso crea una cuenta separada. Utilice siempre el mismo método para volver a ella.'):'')+fold('Entrar|Sign in|Entrar',sign)+fold(join,register)+recover);
 }
 const grid=s=>`<div class="grid wide">${s}</div>`;
 const nickname=()=>field('nick','Nome na equipa|Team display name|Nombre en el equipo','text','maxlength="40"');
@@ -137,6 +137,7 @@ function signedIn(s,ctx){
  return card(account,
  `<div class="split"><span class="chip">${t('Sessão iniciada|Signed in|Sesión iniciada')} · ${esc(a.uid.slice(0,8))}</span>${btn('logout','Terminar sessão|Sign out|Cerrar sesión')}</div>`+
  row(nav('equipa','A minha equipa|My team|Mi equipo')+nav('alertas','Gerir alertas|Manage alerts|Gestionar alertas'))+
+ (a.bankLinked?row(btn('bankStop','Desligar banco|Disconnect bank|Desconectar banco')):'')+
  (a.email&&!a.verified&&s.email?fold('Verificar email|Verify email|Verificar correo',row(btn('verifyEmail','Enviar código|Send code|Enviar código'))+form('confirmEmail',field('code','Código|Code|Código'),verify)):'')+
  fold('Segurança da conta|Account security|Seguridad de la cuenta',
  (a.method==='password'?form('password',pass('current',true)+grid(pass()+confirmPass()),'Alterar palavra-passe|Change password|Cambiar contraseña'):'')+
@@ -214,7 +215,7 @@ export function mountPortal(el,ctx){
    el.querySelectorAll('form,[data-online="teamInvite"],[data-online="teamDone"]').forEach(x=>x.remove());
   }
   el.hidden=!el.innerHTML;
-  if(location.hash==='#conta-erro')ctx.notify(t(errors.provider));
+  if(location.hash==='#conta-erro'){history.replaceState(null,'','#conta');ctx.notify(t(errors.provider))}
  };
  const act=async(a,x={},v='')=>{
   if(working||!state)return;working=true;
