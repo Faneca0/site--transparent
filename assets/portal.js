@@ -97,7 +97,7 @@ function signedOut(s){
  const recover=fold('Recuperar a conta|Recover account|Recuperar la cuenta',desc('O código permite redefinir a palavra-passe da conta. A chave do cofre mantém-se independente.|The code resets the account password only. The vault password is independent.|El código restablece la contraseña de la cuenta. La clave de la caja es independiente.')+
  (s.email?form('requestReset',login(),'Pedir código por email|Request email code|Solicitar código por correo'):'')+
  form('reset',login()+field('code','Código de recuperação|Recovery code|Código de recuperación','text','autocomplete="one-time-code"')+grid(pass()+confirmPass()),'Redefinir palavra-passe|Reset password|Restablecer contraseña'));
- return card(account,start+(s.providers.length?row(s.providers.map(x=>btn('connect',x==='google'?'Entrar com Google|Sign in with Google|Iniciar sesión con Google':'Entrar com Apple|Sign in with Apple|Iniciar sesión con Apple',x)).join(''))+desc('Na primeira vez, será criada uma conta separada. Para voltar à sua conta, use sempre o mesmo método.|Your first sign-in creates a separate account. Use the same method to return to it.|El primer acceso crea una cuenta separada. Utilice siempre el mismo método para volver a ella.'):'')+fold('Entrar|Sign in|Entrar',sign)+fold(join,register)+recover);
+ return card(account,start+(s.providers.includes('google')?row(btn('connect','Entrar com Google|Sign in with Google|Iniciar sesión con Google','google'))+desc('Na primeira vez, será criada uma conta separada. Para voltar à sua conta, use sempre o mesmo método.|Your first sign-in creates a separate account. Use the same method to return to it.|El primer acceso crea una cuenta separada. Utilice siempre el mismo método para volver a ella.'):'')+fold('Entrar|Sign in|Entrar',sign)+fold(join,register)+recover);
 }
 const grid=s=>`<div class="grid wide">${s}</div>`;
 const nickname=()=>field('nick','Nome na equipa|Team display name|Nombre en el equipo','text','maxlength="40"');
@@ -282,7 +282,7 @@ export function mountPortal(el,ctx){
     }
     const result=await request(a,{...x,uid});
     if(result.url){
-     const u=new URL(result.url);if(u.protocol!=='https:'||!['accounts.google.com','appleid.apple.com','checkout.stripe.com','billing.stripe.com','auth.enablebanking.com'].includes(u.hostname))throw Error('provider');
+     const u=new URL(result.url);if(u.protocol!=='https:'||!['accounts.google.com','checkout.stripe.com','billing.stripe.com','auth.enablebanking.com'].includes(u.hostname))throw Error('provider');
      location.assign(u.href);return;
     }
     if(a==='stopAlerts'&&navigator.serviceWorker){
