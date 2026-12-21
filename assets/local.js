@@ -1,4 +1,4 @@
-// No network calls, AI API keys or persistent document storage.
+// No network calls, provider keys or persistent document storage.
 const groups={
  telecom:/\b(?:telecomunica[cç][õo]es|telecomunicaciones|telecommunications|telecom|internet|fibra|banda larga|mobile plan|broadband|telefon[ií]a)\b/iu,
  rental:/arrendamento|senhorio|inquilino|lease agreement|landlord|tenant|arrendamiento|alquiler/i,
