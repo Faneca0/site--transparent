@@ -151,6 +151,7 @@ function notices(s){
  a?desc('Enviamos apenas as datas dos avisos para o próximo ano e o destino escolhido. Para atualizar as datas, use o perfil ligado à sincronização ou volte aqui depois de uma alteração. Os avisos são diários e genéricos.|Only reminder dates for the coming year and your selected destination are sent. Update dates here after changes or use your synced profile. Notifications are generic and daily.|Solo se envían fechas del próximo año y el destino elegido. Actualice las fechas aquí después de los cambios o use el perfil sincronizado. Los avisos son diarios y genéricos.')+
  `<span>${p.days} ${t('datas programadas|dates scheduled|fechas programadas')} · ${p.push?'Push ✓ ':''}${p.email?'Email ✓':''}</span>`+
  row((s.pushKey&&'PushManager' in window&&'serviceWorker' in navigator&&'Notification' in window?btn('push',p.push?'Usar este dispositivo|Use this device|Usar este dispositivo':'Ativar neste dispositivo|Enable on this device|Activar en este dispositivo'):'')+
+ (p.push&&s.pushKey&&'serviceWorker' in navigator&&'PushManager' in window?btn('testPush','Testar neste dispositivo|Test on this device|Probar en este dispositivo'):'')+
  (s.email&&a.verified&&!p.email?btn('emailAlerts','Ativar email|Enable email|Activar correo'):'')+
  (p.email||p.push?btn('alertsUpdate','Atualizar datas|Update dates|Actualizar fechas')+btn('stopAlerts','Desativar avisos|Turn off reminders|Desactivar avisos','','remove'):'')+nav('conta',account))+
  desc('Se a opção não estiver disponível, adicione a aplicação ao ecrã principal ou use o calendário.|If unavailable, add this app to your home screen or use the calendar.|Si no está disponible, añada la aplicación a la pantalla de inicio o use el calendario.'):row(nav('conta','Entrar para ativar avisos|Sign in for reminders|Entrar para activar avisos')));
@@ -265,6 +266,14 @@ export function mountPortal(el,ctx){
     if(a==='teamDone'||a==='teamErase')x.task=v;
     if(a==='teamRemove')x.member=v;
     if(a.startsWith('team'))x.version=u.team?.version;
+    if(a==='testPush'){
+     const reg=await navigator.serviceWorker.getRegistration('/avisos/');
+     const sub=reg?.scope===location.origin+'/avisos/'?await reg.pushManager.getSubscription():null;
+     if(!sub){ctx.notify(t('Ative os avisos neste dispositivo primeiro.|Enable notifications here first.|Active primero los avisos en este dispositivo.'));return}
+     await request(a,{uid,consent:true,subscription:sub.toJSON()});
+     ctx.notify(t('Teste enviado. Confirme se recebeu a notificação neste dispositivo.|Test sent. Check for a notification on this device.|Prueba enviada. Compruebe si recibió el aviso en este dispositivo.'));
+     return;
+    }
     if(['push','alertsUpdate','emailAlerts'].includes(a)){
      if(!ctx.days.length&&!confirm(t('Não há prazos neste perfil. Continuar sem datas programadas?|No dates in this profile. Continue without a schedule?|No hay fechas. ¿Continuar sin avisos programados?')))return;
      x.days=ctx.days;x.consent=true;

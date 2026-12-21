@@ -46,7 +46,7 @@ test('Free and expired users can recover or remove their data. Writes check the 
   for(const user of [req(),basic])assert.throws(()=>requireFeature(user,action,'bank'),{status:402,code:'premium_required'});
   assert.doesNotThrow(()=>requireFeature(full,action,'bank'));
  }
- for(const action of ['push','emailAlerts','alertsUpdate']){
+ for(const action of ['push','testPush','emailAlerts','alertsUpdate']){
   assert.throws(()=>requireFeature(req(),action),{status:402,code:'paid_required'});
   assert.doesNotThrow(()=>requireFeature(basic,action));
  }
