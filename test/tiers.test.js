@@ -5,7 +5,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {currentAccess,clearReview,issueReview,readReview,requireFeature,questionsLeft,reserveQuestion,questionKey} from '../lib/plan-access.js';
 import {canOpen,toolPlans,planPrice,homeCards,copy,tr} from '../assets/workspace-info.js';
 import {v3} from '../assets/upgrade.js';
-import {RETENTION,PLANS} from '../lib/server.js';
+import {RETENTION,PLANS,sha} from '../lib/server.js';
 import status from '../api/status.js';
 import analyse from '../api/analisar.js';
 import chat from '../api/chat.js';
@@ -111,4 +111,53 @@ test('The published plans match the server and use the assistant name in all thr
    assert.equal(found?.[0],undefined,file);
   }
  }
+});
+
+test('The report and the excerpt assistant use exactly one pool for each settled payment',async t=>{
+ delete process.env.WORKSPACE_AI_DAILY_LIMIT;
+ const texto='O contrato tem uma duração de doze meses a partir da data de assinatura.';
+ const payment={id,mode:'payment',status:'complete',payment_status:'paid',livemode:true,created:now,amount_total:699,currency:'eur',
+  metadata:{tier:'standard',version:'2',proof_hash:sha(proof),document_hash:sha(texto),language:'pt'},
+  payment_intent:{status:'succeeded',amount_received:699,currency:'eur',latest_charge:{paid:true,captured:true,amount:699,currency:'eur',refunded:false,disputed:false,amount_refunded:0}}};
+ const cookie=issue('standard');
+ let delivered=false,used=0,modelCalls=0;
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  if(url==='https://test.invalid/'){
+   const [op,v,,key,limit]=JSON.parse(options.body);
+   if(op==='GET'&&v==='tr:v4:report:'+id)return Response.json({result:delivered?'done':null});
+   if(op==='GET'&&v===questionKey(id))return Response.json({result:used});
+   if(op==='EVAL'&&key===questionKey(id))return Response.json({result:used>=Number(limit)?-1:++used});
+   return Response.json({result:1});
+  }
+  if(url.startsWith('https://api.stripe.com/v1/checkout/sessions/'+id+'?'))return Response.json(payment);
+  assert.equal(url,'https://api.openai.com/v1/chat/completions');
+  modelCalls++;
+  const content=JSON.parse(options.body).response_format?JSON.stringify({answer:'Doze meses.',evidence:'doze meses'}):'Doze meses.';
+  return Response.json({choices:[{finish_reason:'stop',message:{content}}]});
+ });
+ const question=async(task='summarize')=>{
+  const r=response();
+  await status({...req(cookie),body:{text:texto,lang:'pt',task,consent:true}},r);
+  return r;
+ };
+ const askReport=async(check=false)=>{
+  const r=response();
+  await chat({...req(),body:{sessionId:id,proof,texto,...(check?{status:true}:{question:'Qual é a duração?'})}},r);
+  return r;
+ };
+ assert.equal((await question()).body.error,'report_required');
+ delivered=true;
+ assert.equal((await question('negotiate')).body.error,'premium_required');
+ assert.equal(used,0);assert.equal(modelCalls,0);
+ assert.equal((await askReport()).body.remaining,2);
+ assert.equal((await question()).body.remaining,1);
+ assert.equal((await askReport(true)).body.remaining,1);
+ payment.payment_intent.latest_charge.refunded=true;
+ assert.equal((await question()).body.error,'payment_reversed');
+ assert.equal(used,2);assert.equal(modelCalls,2);
+ payment.payment_intent.latest_charge.refunded=false;
+ assert.equal((await askReport()).body.remaining,0);
+ assert.equal((await question()).body.error,'chat_limit');
+ assert.equal((await askReport()).body.error,'chat_limit');
+ assert.equal(used,3);assert.equal(modelCalls,3);
 });
