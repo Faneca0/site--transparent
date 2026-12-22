@@ -189,3 +189,59 @@ if(challenge){
  if(document.readyState==='complete')linkedCase();else window.addEventListener('load',linkedCase,{once:true});
  new MutationObserver(drawCase).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
+
+// Keep the visitor's figures separate from the illustrative contract.
+function installCostPreview(dialog){
+ const reference=dialog?.querySelector('.folio-more');
+ if(!reference)return;
+ const panel=document.createElement('details');
+ panel.className='tb-cost';
+ panel.innerHTML='<summary></summary><div class="cost-body"><div class="cost-fields">'+
+  '<label><span></span><input inputmode="decimal" value="25" maxlength="10"></label>'+
+  '<label><span></span><input inputmode="numeric" value="12" maxlength="3"></label>'+
+  '<label><span></span><input inputmode="decimal" value="0" maxlength="10"></label>'+
+  '</div><div class="cost-result" role="status" aria-atomic="true"><span></span><strong></strong><small></small></div>'+
+  '<button type="button"></button></div>';
+ const fields=[...panel.querySelectorAll('input')];
+ const labels=panel.querySelectorAll('label span');
+ const reset=panel.querySelector('button');
+ const [title,total,detail]=panel.querySelector('.cost-result').children;
+ const language=()=>document.documentElement.lang.slice(0,2);
+ const t=value=>tr(value,language());
+ function cents(value){
+  const match=/^(\d{1,7})(?:[,.](\d{1,2}))?$/.exec(value.trim());
+  return match?Number(match[1])*100+Number((match[2]||'').padEnd(2,'0')):null;
+ }
+ function calculate(){
+  const price=cents(fields[0].value), fee=cents(fields[2].value);
+  const duration=fields[1].value.trim();
+  const months=/^\d{1,3}$/.test(duration)?Number(duration):0;
+  const valid=[price!==null,months>=1&&months<=120,fee!==null];
+  fields.forEach((field,i)=>field.setAttribute('aria-invalid',String(!valid[i])));
+  if(valid.includes(false)){
+   total.textContent='';
+   detail.textContent=!valid[1]?t('Indique entre 1 e 120 meses.|Enter 1 to 120 months.|Indique entre 1 y 120 meses.'):
+    t('Use valores de 0 a 9999999,99 €, com até duas casas decimais.|Enter €0 to €9999999.99 with up to two decimals.|Use importes de 0 a 9999999,99 € con hasta dos decimales.');
+   return;
+  }
+  const format=new Intl.NumberFormat(({pt:'pt-PT',en:'en-IE',es:'es-ES'})[language()]||'pt-PT',{style:'currency',currency:'EUR'});
+  const euros=n=>format.format(n/100);
+  total.textContent=euros(price*months+fee);
+  detail.textContent=months+' × '+euros(price)+(fee?' + '+euros(fee):'');
+ }
+ function translate(){
+  panel.querySelector('summary').textContent=t('Quanto vou pagar no total?|How much will I pay in total?|¿Cuánto pagaré en total?');
+  labels[0].textContent=t('Mensalidade (€)|Monthly fee (€)|Cuota mensual (€)');
+  labels[1].textContent=t('Meses|Months|Meses');
+  labels[2].textContent=t('Custo inicial (€)|Upfront fee (€)|Coste inicial (€)');
+  title.textContent=t('Total estimado|Estimated total|Total estimado');
+  reset.textContent=t('Repor valores do exemplo|Reset example values|Restablecer el ejemplo');
+  calculate();
+ }
+ panel.addEventListener('input',calculate);
+ reset.onclick=()=>{fields.forEach(field=>field.value=field.defaultValue);calculate()};
+ translate();
+ reference.before(panel);
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+installCostPreview(sample);
