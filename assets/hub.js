@@ -245,3 +245,96 @@ function installCostPreview(dialog){
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
 installCostPreview(sample);
+
+// The checklist lasts for this page visit only. No account or API calls.
+function installDecisionGuide(){
+ const heading=document.querySelector('#ferramentas .tb-tools-title');
+ if(!heading||!window.HTMLDialogElement?.prototype.showModal)return;
+ const situations=[
+  ['M3 10 12 3l9 7v11h-7v-7h-4v7H3Z','Arrendar casa|Rent a home|Alquilar una vivienda',
+   'Quanto pago à entrada, incluindo a caução e as rendas adiantadas?|How much is due upfront, including the deposit and advance rent?|¿Cuánto pago al entrar, incluida la fianza y las rentas anticipadas?',
+   'Que despesas e reparações ficam a meu cargo?|Which bills and repairs will I pay for?|¿Qué gastos y reparaciones me corresponden?',
+   'Quando se renova o contrato e como posso avisar que quero sair?|When does the lease renew and how can I give notice?|¿Cuándo se renueva el contrato y cómo puedo avisar de que me voy?'],
+  ['M3 10l3-6h12l3 6v8H3ZM3 10h18M6 14h2m8 0h2M5 18v2m14-2v2','Comprar um carro|Buy a car|Comprar un coche',
+   'O preço inclui o registo, a entrega e os extras acordados?|Does the price include registration, delivery and agreed extras?|¿El precio incluye matriculación, entrega y extras acordados?',
+   'A matrícula, a quilometragem e o estado do carro constam da proposta?|Does the offer list the registration number, mileage and condition?|¿Figuran la matrícula, el kilometraje y el estado del coche en la oferta?',
+   'O que cobre a garantia e a quem devo recorrer em caso de avaria?|What does the warranty cover and who handles breakdowns?|¿Qué cubre la garantía y a quién acudo en caso de avería?'],
+  ['M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 18h4','Mudar de operadora|Switch providers|Cambiar de operador',
+   'Quanto pago por mês depois de terminar a promoção?|What will I pay each month after the promotion ends?|¿Cuánto pagaré al mes al terminar la promoción?',
+   'Qual é o período de fidelização e quanto custa sair mais cedo?|How long is the commitment and what does early cancellation cost?|¿Cuánto dura la permanencia y cuánto cuesta cancelar antes?',
+   'Há custos de instalação ou equipamentos a devolver?|Are there installation fees or devices to return?|¿Hay gastos de instalación o equipos que devolver?'],
+  ['M3 7h18v13H3ZM8 7V4h8v3M3 12q9 4 18 0M12 12v4','Assinar contrato de trabalho|Start a new job|Firmar un contrato laboral',
+   'Que salário base, subsídios e componentes variáveis estão por escrito?|Which salary, allowances and variable payments are in writing?|¿Qué salario base, complementos y pagos variables figuran por escrito?',
+   'O horário, o local e as funções coincidem com a proposta?|Do the hours, location and duties match the offer?|¿Coinciden el horario, el lugar y las funciones con la oferta?',
+   'Qual é a duração do contrato e do período experimental?|How long are the contract and the probation period?|¿Cuánto duran el contrato y el periodo de prueba?'],
+  ['M2 9l10-6 10 6ZM5 12v6m7-6v6m7-6v6M3 21h18','Pedir crédito|Take out a loan|Pedir un crédito',
+   'Quanto recebo e quanto vou pagar no total, incluindo juros e comissões?|How much will I receive and repay in total, including interest and fees?|¿Cuánto recibiré y cuánto pagaré en total, con intereses y comisiones?',
+   'A prestação pode mudar? Em que condições?|Can the instalment change? Under what conditions?|¿Puede cambiar la cuota? ¿En qué condiciones?',
+   'Que seguros ou outros produtos estão incluídos na proposta?|Which insurance policies or other products are included?|¿Qué seguros u otros productos incluye la oferta?'],
+  ['M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM12 8v5m0 3v.1','Mensagem suspeita|Suspicious message|Mensaje sospechoso',
+   'Estava à espera desta mensagem ou deste pedido de pagamento?|Was I expecting this message or payment request?|¿Esperaba este mensaje o esta solicitud de pago?',
+   'Pedem-me códigos, dados pessoais ou uma resposta urgente?|Am I being asked for codes, personal details or an urgent reply?|¿Me piden códigos, datos personales o una respuesta urgente?',
+   'Consegui confirmar o pedido por um contacto oficial independente da mensagem?|Have I verified the request through an official channel separate from the message?|¿He confirmado la solicitud por un canal oficial independiente del mensaje?']
+ ];
+ const t=s=>tr(s,document.documentElement.lang.slice(0,2));
+ const make=(tag,label='',cls='')=>{
+  const e=document.createElement(tag);e.className=cls;e.textContent=label;
+  if(tag==='button')e.type='button';
+  return e;
+ };
+ const name='Antes de decidir|Before you decide|Antes de decidir';
+ const open=make('button','','decision-open');
+ const box=make('dialog');box.id='decision-guide';
+ box.setAttribute('aria-labelledby','decision-title');
+ open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-controls',box.id);
+ const head=make('div','','dg-head'),caption=make('div'),title=make('h2'),close=make('button','×');
+ title.id='decision-title';title.tabIndex=-1;
+ head.append(caption,title,close);
+ const body=make('div','','dg-body');
+ box.append(head,body);document.body.append(box);heading.append(open);
+ const done=situations.map(()=>new Set());
+ let current=-1;
+ function render(index,focus=true){
+  current=index;
+  open.textContent=t(name)+'  ↗';
+  close.setAttribute('aria-label',t('Fechar|Close|Cerrar'));
+  caption.textContent=t(name);
+  body.replaceChildren();
+  if(index<0){
+   title.textContent=t('Qual é a sua situação?|What are you planning?|¿Cuál es su situación?');
+   const choices=make('div','','dg-options');
+   situations.forEach(([path,label],i)=>{
+    const choice=make('button');
+    choice.innerHTML='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+    choice.append(make('span',t(label)));choice.onclick=()=>render(i);choices.append(choice);
+   });
+   body.append(choices,make('p',t('Escolha uma opção para ver três perguntas antes de avançar.|Choose an option to see three questions to consider.|Elija una opción para ver tres preguntas antes de continuar.')));
+   if(focus)choices.firstChild.focus();
+  }else{
+   const row=situations[index],checked=done[index],fraud=index===5;
+   title.textContent=t(row[1]);
+   const back=make('button',t('← Mudar de situação|← Change situation|← Cambiar de situación'),'dg-back');
+   back.onclick=()=>{render(-1,false);body.querySelectorAll('button')[index].focus()};
+   const count=make('span');count.setAttribute('role','status');
+   const bar=make('div','','dg-bar');bar.append(back,count);body.append(bar);
+   const updateCount=()=>count.textContent=checked.size+' / 3 '+t('revistas|reviewed|revisadas');
+   updateCount();
+   row.slice(2).forEach((q,i)=>{
+    const label=make('label'),input=make('input');input.type='checkbox';input.checked=checked.has(i);
+    input.onchange=()=>{if(input.checked)checked.add(i);else checked.delete(i);updateCount()};
+    label.append(input,make('span',t(q)));body.append(label);
+   });
+   const link=make('a',t(fraud?'Verificar mensagem|Check message|Verificar mensaje':'Analisar contrato grátis|Review contract for free|Analizar contrato gratis')+' →');
+   link.href=fraud?'/espaco.html#proteger':'/analisar.html?plano=free';
+   body.append(make('p',t(fraud?'Assinale as perguntas que já reviu. A lista não confirma a autenticidade da mensagem.|Tick each question you reviewed. This list cannot verify authenticity.|Marque las preguntas revisadas. La lista no confirma la autenticidad del mensaje.':'Assinale cada pergunta depois de a rever. As marcações desaparecem ao recarregar a página.|Tick questions as you review them. Reloading clears your selections.|Marque las preguntas revisadas. Al recargar se borran las marcas.')),link);
+   if(focus)title.focus();
+  }
+  box.scrollTop=0;
+ }
+ open.onclick=()=>{render(-1,false);box.showModal();body.querySelector('button').focus()};
+ close.onclick=()=>box.close();
+ box.onclick=e=>{if(e.target===box)box.close()};
+ new MutationObserver(()=>render(current,false)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ render(-1,false);
+}
+installDecisionGuide();
