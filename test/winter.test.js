@@ -7,3 +7,13 @@ test('Christmas lights and holly remain decorative with a seasonal greeting and 
  assert.match(js,/setAttribute\('aria-hidden','true'\)/);assert.match(js,/winter-snowfall/);assert.match(css,/winter-drift/);assert.match(css,/.winter-snowfall\{display:none;pointer-events:none/);
  assert.match(css,/pointer-events:none/);assert.match(css,/@media\(prefers-reduced-motion:no-preference\)/);assert.match(css,/@media print/);
 });
+test('menu snow and festive bursts use local decorative assets',()=>{
+ const js=readFileSync(new URL('../assets/winter-v568.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../assets/winter-v568.css',import.meta.url),'utf8');
+ for(const name of ['winter-cap','menu-holly','year-spark']){
+  assert.ok(js.includes(name));assert.ok(css.includes('.'+name));
+ }
+ for(const asset of ['winter-snow-v568.svg','year-spark.svg','holly-573.svg']){
+  assert.ok(css.includes('/assets/'+asset));assert.ok(readFileSync(new URL('../assets/'+asset,import.meta.url),'utf8').includes('<svg'));
+ }
+});

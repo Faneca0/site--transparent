@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" fill="none" stroke-linecap="round">
+ <defs>
+  <g id="rays">
+   <path d="M0 -12V-33 M0 -39V-41 M4 -9L10 -22" stroke="#dc9232" stroke-width="2.2"/>
+   <path d="M8 -8L24 -24 M28 -28L29 -29" stroke="#6fa9ed" stroke-width="2"/>
+   <path d="M14 -6L25 -10 M31 -13L33 -14" stroke="#f4b859" stroke-width="1.8"/>
+   <circle cx="16" cy="-35" r="1.7" fill="#ffc768"/>
+  </g>
+ </defs>
+ <use href="#rays"/><use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+ <path fill="#f3b347" d="M0 -7L2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z"/>
+</svg>

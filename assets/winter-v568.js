@@ -16,6 +16,8 @@ export function mountWinter(doc=document){
  }
  adorn('.site-header .brand:has(> img.brand-image)','winter-hat');
  adorn('.site-header','festive-lights');
+ adorn('.site-header,.glass-tabbar','winter-cap');
+ adorn('.glass-tabbar,.site-header nav','menu-holly');
  if(doc.body.classList.contains('report-print'))return;
  adorn('body','winter-snowfall');
  adorn('.home-page .folio-demo','holly-sprig');
@@ -42,6 +44,10 @@ function decorateChristmas(doc){
  new MutationObserver(translate).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  const tree=doc.createElement('img');tree.src='/assets/pinheiro.png';tree.width=72;tree.height=90;tree.alt='';tree.loading='lazy';tree.decoding='async';
  scene.append(tree,message);
+ for(const side of ["left","right"]){
+  const burst=doc.createElement("span");
+  burst.className="year-spark "+side;burst.setAttribute("aria-hidden","true");scene.append(burst);
+ }
  hub.append(scene);
 }
 if(typeof document!=='undefined')decorateChristmas(document);

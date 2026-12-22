@@ -1,13 +1,13 @@
 // Optional offline shell. Only a fixed list of same-origin static resources, with exact queries.
 // Never cache a user document, an API response, an authenticated URL or any payment route.
-const cacheName='tb-espaco-static-v622-13';
+const cacheName='tb-espaco-static-v622-14';
 const shell=['/espaco.html','/espaco.webmanifest','/assets/hub.css','/assets/flourish.svg','/assets/workspace.css',
  '/assets/workspace.js','/assets/portal.js','/assets/workspace-core.js','/assets/workspace-store.js',
  '/assets/workspace-reader.js','/assets/photos.js','/assets/photos.css','/assets/workspace-info.js','/assets/workspace-translate.js',
  '/assets/i18n.js','/assets/file-safety.js','/assets/local.js','/assets/document-hints.js',
  '/assets/metric-source.js','/assets/mark-v51.svg','/assets/logo-v51.png','/assets/folder-v6.webp',
  '/assets/app-v6-192.png','/assets/app-v6-512.png','/assets/winter-v568.js?v=571',
- '/assets/winter-v568.css?v=571','/assets/snowfall.svg','/assets/winter-hat-v568.svg?v=569',
+ '/assets/winter-v568.css?v=571','/assets/snowfall.svg','/assets/winter-snow-v568.svg','/assets/winter-hat-v568.svg?v=569',
  '/assets/lights-573.svg','/assets/holly-573.svg','/assets/starlight-575.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
