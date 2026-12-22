@@ -609,3 +609,14 @@ html:has(#decision-guide[open]){overflow:hidden}
 #decision-guide .dg-tools button{flex:1;padding:8px;color:var(--tb-accent);background:var(--tb-card);border-radius:10px;border:1px solid var(--tb-line)}
 #decision-guide .dg-tools button:hover{background:var(--tb-soft)}
 #decision-guide .dg-feedback:empty{display:none}
+
+.home-page .lens-controls button{min-height:44px}
+.home-page .lens-controls{align-items:center}
+.home-page .lens-controls button:focus-visible{outline:2px solid white;outline-offset:1px}
+#sample-view .sample-start{display:flex;align-items:center;justify-content:center;min-height:46px;padding:12px 16px;margin:14px 0 0;background:#1257ae;color:white;font:600 15px/1.35 system-ui;text-align:center;border-radius:14px;text-decoration:none}
+#sample-view .sample-start:hover{background:#0b448f}
+@media(max-width:620px){
+ html.read-large .home-page .lens-controls{flex-wrap:wrap;justify-content:center;border-radius:21px}
+ html.read-large .home-page .lens-controls button{flex:1 1 100%;width:100%}
+ html.read-large .home-page .tb-start{flex-wrap:wrap;justify-content:center}
+}
