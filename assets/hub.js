@@ -134,11 +134,14 @@ if(challenge){
    action:'Explorar o relatório de exemplo|View sample report|Ver informe de ejemplo',url:'/exemplo.html'
   }
  ];
- let current=0,picked=null;
+ const routes=['#desafio-preco','#desafio-burlas','#desafio-prazos'];
+ let current=Math.max(0,routes.indexOf(location.hash)),picked=null;
  const find=key=>challenge.querySelector(key);
  const label=s=>tr(s,document.documentElement.lang.slice(0,2));
  function drawCase(){
   const item=cases[current],result=find('.case-result');
+  find('.case-share').textContent=label('Partilhar desafio|Share challenge|Compartir reto');
+  find('.case-status').replaceChildren();
   find('.case-index').textContent='0'+(current+1)+' / 03';
   find('#case-question').textContent=label(item.question);
   find('.case-summary').textContent=label(item.summary);
@@ -161,6 +164,28 @@ if(challenge){
   current=(current+1)%cases.length;picked=null;drawCase();find('#case-question').focus({preventScroll:true});
   challenge.scrollIntoView({block:'nearest'});
  };
+ find('.case-share').onclick=async()=>{
+  const url=location.origin+'/'+routes[current],title=label(cases[current].question);
+  const status=find('.case-status');
+  try{
+   if(navigator.share){await navigator.share({title,url});return}
+   await navigator.clipboard.writeText(url);
+   status.textContent=label('Ligação copiada|Link copied|Enlace copiado');
+  }catch(e){
+   if(e.name==='AbortError')return;
+   const field=document.createElement('input');field.readOnly=true;field.value=url;
+   field.setAttribute('aria-label',label('Ligação do desafio|Challenge link|Enlace del reto'));
+   status.replaceChildren(field);field.focus();field.select();
+  }
+ };
  drawCase();challenge.hidden=false;
+ function linkedCase(){
+  const index=routes.indexOf(location.hash);
+  if(index<0)return;
+  current=index;picked=null;drawCase();
+  requestAnimationFrame(()=>challenge.scrollIntoView({block:'start',behavior:'instant'}));
+ }
+ window.addEventListener('hashchange',linkedCase);
+ if(document.readyState==='complete')linkedCase();else window.addEventListener('load',linkedCase,{once:true});
  new MutationObserver(drawCase).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }

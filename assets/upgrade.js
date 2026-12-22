@@ -61,7 +61,23 @@ export function setupUpgrade(options){setup=options;const t=k=>v3(options.getLan
   const category=create('p',t('likely')+': '+t(r.category));box.append(category);
   if(r.categoryTerm){const line=create('p',t('screenBasis')+': ');line.append(create('mark',r.categoryTerm));box.append(line);}
   box.append(create('p',t('screenRead')+': '+t(r.readable?'screenGood':'screenBad')),create('h4',t('screenTopics')));
-  const list=create('ul',null,'keyword-list');for(const match of r.matches){const li=create('li'),name=create('span',t(match.key)),term=create('mark',match.term);const words=create('span',null,'keyword-match');words.append(term);li.append(name,words);list.append(li);}if(r.matches.length)box.append(list);else box.append(create('p',t('none')));
+  const list=create('ul',null,'keyword-list');
+  const source=text.value;
+  for(const match of r.matches){
+   const li=create('li'),panel=create('details'),head=create('summary');
+   head.append(create('span',t(match.key)),create('mark',match.term));
+   panel.append(head);
+   panel.addEventListener('toggle',()=>{
+    if(!panel.open){panel.querySelector('blockquote')?.remove();return}
+    if(text.value!==source||panel.querySelector('blockquote'))return;
+    const start=Math.max(0,match.start-135),end=Math.min(source.length,match.end+180);
+    const quote=create('blockquote');
+    quote.append((start?'…':'')+source.slice(start,match.start),create('mark',source.slice(match.start,match.end)),source.slice(match.end,end)+(end<source.length?'…':''));
+    panel.append(quote);
+   });
+   li.append(panel);list.append(li);
+  }
+  if(r.matches.length)box.append(list);else box.append(create('p',t('none')));
   box.append(create('p',t('screenNote'),'muted small-text'));
   const teaser=create('div',null,'preview-unlock');teaser.append(create('h4',t('screenUnlock')));
   if(!r.readable){teaser.append(create('p',t('screenBadNext')));box.append(teaser);return;}
@@ -71,7 +87,7 @@ export function setupUpgrade(options){setup=options;const t=k=>v3(options.getLan
   const actions=create('div',null,'preview-actions');const cta=create('button',t('screenCTA'),'button secondary');cta.type='button';cta.addEventListener('click',()=>{select('standard');($('beta-consent-label').hidden?$('consent'):$('beta-consent')).focus();});const premium=create('button',t('screenPremium'),'button premium-button');premium.type='button';premium.addEventListener('click',()=>{select('premium');$('second-file').focus();});actions.append(premium,cta);teaser.append(actions);box.append(teaser);
  }
  $('preflight').addEventListener('click',async()=>{if(previewRunning)return;options.clearError();if(text.value.trim().length<40){$('free-result').hidden=true;options.showError('shortError');return;}previewRunning=true;const source=text.value;let loader;try{$('free-result').hidden=true;loader=startAnalysisPresentation({lang:options.getLang(),tier:'free',modal:true});await new Promise(resolve=>setTimeout(resolve,0));const r=preAnalyse(source);await loader.ready();loader.close();if(text.value!==source)return;lastPreview=r;renderPreview(r);const result=$('free-result');result.focus({preventScroll:true});result.scrollIntoView({block:'start'});if(r.readable)document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'free_analysis'}));}catch{options.showError('readError');}finally{loader?.close();previewRunning=false;}});
- text.addEventListener('input',()=>{lastPreview=null;$('free-result').hidden=true;});
+ text.addEventListener('input',()=>{lastPreview=null;$('free-result').replaceChildren();$('free-result').hidden=true;});
  setupPricingHelp(options.getLang);
  $('ui-language').addEventListener('change',()=>{queueMicrotask(()=>{if(lastPreview&&!$('free-result').hidden)renderPreview(lastPreview);});});
 
