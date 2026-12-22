@@ -317,7 +317,68 @@ function installDecisionGuide(){
    back.onclick=()=>{render(-1,false);body.querySelectorAll('button')[index].focus()};
    const count=make('span');count.setAttribute('role','status');
    const bar=make('div','','dg-bar');bar.append(back,count);body.append(bar);
-   const updateCount=()=>count.textContent=checked.size+' / 3 '+t('revistas|reviewed|revisadas');
+   const progress=make('div','','dg-progress');
+   progress.setAttribute('aria-hidden','true');
+   for(let i=0;i<3;i++)progress.append(make('i'));
+   bar.after(progress);
+   const actions=make('div','','dg-actions');
+   const preview=make('button','','dg-preview');
+   const note=make('p','','dg-feedback');
+   note.setAttribute('role','status');
+   const tools=make('div','','dg-tools');
+   const copyText=make('button',t('Copiar|Copy|Copiar'));
+   const share=make('button',t('Partilhar|Share|Compartir'));
+   const draft=make('textarea');
+   draft.readOnly=true;
+   draft.rows=6;
+   draft.setAttribute('aria-label',t(fraud?'Lista pessoal|Personal checklist|Lista personal':'Mensagem|Message|Mensaje'));
+   const pane=make('div','','dg-pane');
+   pane.id='dg-draft';
+   preview.setAttribute('aria-controls',pane.id);
+   tools.append(copyText);
+   if(navigator.share)tools.append(share);
+   pane.append(draft,tools,note);
+   actions.append(preview,pane);
+   let revision=0;
+   function expand(show){
+    pane.hidden=!show;
+    preview.setAttribute('aria-expanded',String(show));
+    note.textContent='';
+   }
+   preview.onclick=()=>{
+    expand(pane.hidden);
+    if(!pane.hidden)pane.scrollIntoView({block:'nearest'});
+   };
+   function selectText(){
+    draft.focus();draft.select();draft.setSelectionRange(0,draft.value.length);
+    note.textContent=t('Selecione Copiar no menu do dispositivo.|Choose Copy on your device.|Elija Copiar en el menú del dispositivo.');
+   }
+   copyText.onclick=async()=>{
+    const version=revision;
+    try{
+     await navigator.clipboard.writeText(draft.value);
+     if(version===revision)note.textContent=t('Texto copiado.|Text copied.|Texto copiado.');
+    }catch{if(version===revision&&draft.isConnected)selectText()}
+   };
+   share.onclick=async()=>{
+    const version=revision;
+    try{await navigator.share({text:draft.value})}
+    catch(error){if(error.name!=='AbortError'&&version===revision)note.textContent=t('Use Copiar para guardar o texto.|Use Copy to save the text.|Use Copiar para guardar el texto.')}
+   };
+   function updateCount(){
+    revision++;
+    count.textContent=checked.size+' / 3 '+t('revistas|reviewed|revisadas');
+    Array.from(progress.children).forEach((part,i)=>part.classList.toggle('filled',i<checked.size));
+    const remaining=row.slice(2).filter((_,i)=>!checked.has(i));
+    const all=remaining.length===0;
+    const questions=(all?row.slice(2):remaining).map((q,i)=>(i+1)+'. '+t(q)).join('\n\n');
+    const intro=t('Olá, antes de avançar, agradecia que me esclarecesse por escrito sobre o seguinte.|Hello, before I proceed, could you please clarify the following in writing?|Hola, antes de continuar, agradecería que me aclarase por escrito lo siguiente.');
+    draft.value=fraud?title.textContent+' — '+t('Verificação pessoal|Personal checklist|Verificación personal')+'\n\n'+questions:
+     intro+'\n\n'+questions+'\n\n'+t('Agradeço desde já a ajuda.|Thank you for your help.|Gracias de antemano.');
+    preview.textContent=fraud?t(all?'Ver lista completa|View full checklist|Ver lista completa':'Ver lista pendente|View remaining checks|Ver lista pendiente'):
+     t(all?'Preparar mensagem com as 3 perguntas|Draft a message with all 3 questions|Preparar mensaje con las 3 preguntas':'Preparar mensagem com as dúvidas pendentes|Draft a message with remaining questions|Preparar mensaje con las dudas pendientes');
+    expand(false);
+   }
    updateCount();
    row.slice(2).forEach((q,i)=>{
     const label=make('label'),input=make('input');input.type='checkbox';input.checked=checked.has(i);
@@ -327,6 +388,7 @@ function installDecisionGuide(){
    const link=make('a',t(fraud?'Verificar mensagem|Check message|Verificar mensaje':'Analisar contrato grátis|Review contract for free|Analizar contrato gratis')+' →');
    link.href=fraud?'/espaco.html#proteger':'/analisar.html?plano=free';
    body.append(make('p',t(fraud?'Assinale as perguntas que já reviu. A lista não confirma a autenticidade da mensagem.|Tick each question you reviewed. This list cannot verify authenticity.|Marque las preguntas revisadas. La lista no confirma la autenticidad del mensaje.':'Assinale cada pergunta depois de a rever. As marcações desaparecem ao recarregar a página.|Tick questions as you review them. Reloading clears your selections.|Marque las preguntas revisadas. Al recargar se borran las marcas.')),link);
+   link.before(actions);
    if(focus)title.focus();
   }
   box.scrollTop=0;
