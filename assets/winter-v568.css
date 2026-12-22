@@ -86,3 +86,44 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
   }
  }
 }
+
+/* Snow collected on horizontal ledges */
+@media screen{
+ .winter-2026 .snowy-pine{display:block;position:relative;flex:none;width:clamp(82px,12vw,134px);aspect-ratio:4/5}
+ .winter-2026 .christmas-greeting .snowy-pine img{display:block;width:100%!important;height:100%!important}
+ .snowy-pine:after{content:"";position:absolute;inset:0;background:url('/assets/branch-snow.svg') center/contain no-repeat;pointer-events:none}
+ .winter-2026 .christmas-greeting{padding-block:14px 22px}
+ .winter-2026 .christmas-greeting p{min-width:0;overflow-wrap:anywhere}
+ .winter-2026 :where(.tb-start a:first-child,.lens-controls,.case-options button,.lux-price-tile,.metricool-consent,.metricool-consent button,.page-footer,.footer-info,.footer-payment,.footer-resources,.footer-bottom,.trust-footer,.plan-card,.lux-plans-heading,.pricing-comparison,.upload-card,.tb-plan-info,.price-card,.drop,.button:not(.nav-cta),.photo-actions button,.report-card,.service-card,.faq-list details,.steps article,.category-link,.preview-card,.legal-topic,.card,.btn,.metric,.note,.item,.profile-button,.folio-sheet,.folio-insight){position:relative}
+ .winter-2026 #challenge{position:relative}
+ html.winter-2026 body :is(#challenge,.leaf.paper,.reading,.tb-start a:first-child,.lens-controls,.case-options button,.lux-price-tile,.metricool-consent,.metricool-consent button,.page-footer,.footer-info,.footer-payment,.footer-resources:has(a[href*="startupbase.io"]),.footer-bottom,.trust-footer,.plan-card,.lux-plans-heading,.pricing-comparison,.upload-card,.analysis-intro,.tb-plan-info,.price-card,.drop,.button:not(.nav-cta),.photo-actions button,.report-card,.service-card,.faq-list details,.steps article,.category-link,.preview-card,.legal-topic,.card,.btn,.metric,.note,.item,.profile-button,.folio-sheet,.folio-insight):after{
+  content:""!important;display:block!important;position:absolute!important;pointer-events:none!important;user-select:none;
+  inset:var(--bank-y,-11px) var(--bank-x,6px) auto!important;width:auto!important;height:var(--bank-h,22px)!important;
+  background:var(--snow-edge)!important;background-size:var(--bank-w,175px) 100%!important;
+  filter:drop-shadow(0 1px 1px #134b8059);border-radius:8px!important;opacity:1!important;transform:none!important;animation:none!important;z-index:2
+ }
+ .winter-2026 :is(.leaf.paper,.reading,.tb-start a:first-child,.lens-controls,.case-options button,.metricool-consent button,.button,.photo-actions button,.btn,.profile-button,.price-card,.tb-plan-info,.faq-list details,.note,.item,.metric){
+  --bank-y:-8px;--bank-x:7%;--bank-h:16px;--bank-w:100%
+ }
+ .winter-2026 :is(.plan-card,.lux-price-tile,.card,.upload-card,.lux-plans-heading,.preview-card,.drop,.category-link,.service-card,.steps article,.folio-sheet,.folio-insight){
+  --bank-y:-8px;--bank-x:3px;--bank-h:24px;--bank-w:152px
+ }
+ .winter-2026 :is(.footer-info,.footer-payment,.trust-footer,.footer-bottom){--bank-y:-6px;--bank-h:13px}
+ .winter-2026 .page-footer{--bank-y:-11px;--bank-h:25px;--bank-x:0}
+ .winter-2026 .analysis-intro{position:relative}
+ @media(max-width:900px){html.winter-2026 body #analisar .analysis-intro:after{display:none!important}}
+ @media(max-width:380px){.winter-2026 .snowy-pine{width:72px}.winter-2026 .christmas-greeting em{font-size:14px}}
+}
+@media screen{
+ html.winter-2026 body.topic-page #planos .lux-plans-heading:after,
+ html.winter-2026 body.topic-page #planos .plan-grid article.plan-card.featured.premium-card:after{display:block!important}
+ html.winter-2026 body .page-footer :is(.trust-footer,.footer-bottom){padding-top:14px!important}
+ .winter-2026 .footer-info{padding-top:10px}
+}
+@media screen{
+ html.winter-2026 body :is(.v3-select,#view select,#view input:not([type]),#view input:is([type=text],[type=date],[type=number],[type=email]),textarea){
+  background-image:url('/assets/snowbank.svg')!important;background-size:160px 12px!important;background-repeat:repeat-x!important;background-position:center -3px!important;padding-top:12px!important
+ }
+ html.winter-2026 body #view .note{padding-top:12px}
+ .winter-2026 .footer-resources:has(a[href*="startupbase.io"]){padding-top:16px}
+}

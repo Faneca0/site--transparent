@@ -44,7 +44,8 @@ function decorateChristmas(doc){
  translate();
  new MutationObserver(translate).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  const tree=doc.createElement('img');tree.src='/assets/pinheiro.png';tree.width=72;tree.height=90;tree.alt='';tree.loading='lazy';tree.decoding='async';
- scene.append(tree,message);
+ const pine=doc.createElement('span');pine.className='snowy-pine';pine.setAttribute('aria-hidden','true');
+ pine.append(tree);scene.append(pine,message);
  for(const side of ["left","right"]){
   const burst=doc.createElement("span");
   burst.className="year-spark "+side;burst.setAttribute("aria-hidden","true");scene.append(burst);
