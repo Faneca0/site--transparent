@@ -98,3 +98,24 @@ test('photo limits apply to the whole selection before any decoding',async()=>{
  await assert.rejects(readDocument(Array(26).fill(page)),/readError/);
  await assert.rejects(readDocument([page,{...page,size:20*1024*1024}]),/readError/);
 });
+test('message evidence retains accents and omits the actual code and URL parameters',()=>{
+ const r=scan('📦 Urgente! Mudei de número. Faça uma transferência. Código SMS 672012 em https://exemplo.invalid/?token=privado');
+ assert.equal(r.evidence.impersonation,'Mudei de número');
+ assert.equal(r.evidence.pay,'transferência');
+ assert.equal(r.evidence.secret,'Código SMS');
+ assert.ok(r.strong);
+ assert.doesNotMatch(JSON.stringify(r),/672012|privado/);
+});
+test('unknown number requests and ordinary uses of agora are distinguished',()=>{
+ assert.deepEqual(scan('Cheguei agora ao café').hits,[]);
+ for(const message of ['Este é o meu novo número. Envia dinheiro','This is my new number, send money','He cambiado de número, envía dinero']){
+  const r=scan(message);assert.ok(r.strong);assert.ok(r.hits.includes('impersonation'));
+ }
+ assert.ok(scan('Pague nos próximos 15 minutos').hits.includes('urgency'));
+});
+test('scanning continues after the display limit and handles invisible breaks',()=>{
+ const r=scan(Array.from({length:15},(_,i)=>'https://a'+i+'.example').join(' ')+' http://tinyurl.com/example pa\u200bgamento');
+ assert.equal(r.domains.length,12);
+ assert.ok(r.hits.includes('short')&&r.hits.includes('http'));
+ assert.equal(r.evidence.pay,'pagamento');
+});

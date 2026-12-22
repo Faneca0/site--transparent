@@ -57,27 +57,40 @@ export function bill(text){
  return {currencies,amount:unique.length===1&&unique[0]>=0&&currencies.length<2?unique[0]:null,ambiguous:unique.length>1,date:due?parseDate(due[1]):'',category:categories.findIndex(re=>re.test(plain))+1,lines};
 }
 export function scan(input){
- const text=fold(input).slice(0,25000),hits=new Set(),domains=new Set();
+ // Map folded characters back to the original, including accents and surrogate pairs.
+ const source=String(input).slice(0,25000),hits=new Set(),domains=new Set(),evidence={};
+ const positions=[];let text='',index=0;
+ for(const char of source){
+  const normalized=char.normalize('NFD').replace(/[\p{M}\u200b-\u200f\ufeff]/gu,'').toLowerCase();
+  for(let i=0;i<normalized.length;i++)positions.push(index);
+  text+=normalized;index+=char.length;
+ }
+ positions.push(source.length);
  const rules={
- urgency:/\b(urgente?|imediat[oa]|agora|ultim[oa] aviso|immediately|right now|24 ?h|expira|bloquead[oa]|suspended|suspens[ao]|suspendid[oa]|last chance|hoy mismo)\b/,
- secret:/\b(password|passcode|palavra[- ]passe|senha|contrasena|pin|cvv|credenciais|otp|codig[o]\s+(?:sms|de (?:seguranca|acesso|verificacao|confirmacao))|security code|one.time code|verification code|chave movel|numero do cartao)\b/,
- pay:/\b(mb ?way|bitcoin|crypto|criptomoeda|pix|gift card|transferencia|wire transfer|pague|pay now|pagamento|taxa de entrega|anticipo|bizum|pago inmediato)\b/,
- lure:/\b(premio|ganhou|ganaste|sorteio|prize|winner|reembolso|refund|encomenda|delivery|paquete|parcel|alfandega|customs|dinheiro facil|lucro garantido)\b/,
+ urgency:/\b(urgente?|imediat[oa]|imediatamente|ultim[oa] aviso|nos proximos \d{1,3} minutos|within \d{1,3} minutes|en los proximos \d{1,3} minutos|immediately|right now|24 ?h|expira|bloquead[oa]|suspended|suspens[ao]|suspendid[oa]|last chance|hoy mismo)\b/,
+ secret:/\b(password|passcode|codigo de seis digitos|codigo de 6 digitos|codigo do whatsapp|six.digit code|palavra[- ]passe|senha|contrasena|pin|cvv|credenciais|otp|codig[o]\s+(?:sms|de (?:seguranca|acesso|verificacao|confirmacao))|security code|one.time code|verification code|chave movel|numero do cartao)\b/,
+ pay:/\b(mb ?way|bitcoin|crypto|criptomoeda|pix|gift card|transferencia|wire transfer|pague|pay now|pagamento|taxa de entrega|envia dinheiro|envie dinheiro|send money|envia dinero|anticipo|bizum|pago inmediato)\b/,
+ lure:/\b(premio|entrega|ganhou|ganaste|sorteio|prize|winner|reembolso|refund|encomenda|delivery|paquete|parcel|alfandega|customs|dinheiro facil|lucro garantido)\b/,
  remote:/\b(anydesk|teamviewer|remote access|partilh[ae] (?:o )?ecra|acesso remoto|\.apk\b|instale (?:a|o) (?:app|aplicacao))\b/,
- off:/\b(fora da plataforma|off.platform|por fora|fuera de la plataforma|pagamento antecipado|pagar primeiro)\b/
+ impersonation:/\b(?:mudei de numero|guarda (?:este|o meu novo) numero|este e o meu novo numero|telemovel (?:avariou|estragou)|this is my new number|save my new number|he cambiado de numero|este es mi nuevo numero)\b/,
+  off:/\b(fora da plataforma|off.platform|por fora|fuera de la plataforma|pagamento antecipado|pagar primeiro)\b/
  };
- for(const [k,re] of Object.entries(rules))if(re.test(text))hits.add(k);
- for(const x of input.slice(0,25000).matchAll(/(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z\d-]{1,63}\.){1,12}[a-z]{2,24}\b(?:\/[^\s<>"']*)?/giu)){
+ for(const [key,re] of Object.entries(rules)){
+  const match=re.exec(text);if(!match)continue;
+  hits.add(key);
+  evidence[key]=source.slice(positions[match.index],positions[match.index+match[0].length]).replace(/[\u200b-\u200f\ufeff]/gu,'').slice(0,64);
+ }
+ for(const x of source.matchAll(/(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z\d-]{1,63}\.){1,12}[a-z]{2,24}\b(?:\/[^\s<>"']*)?/giu)){
   try{
    const u=new URL(/^https?:/i.test(x[0])?x[0]:'https://'+x[0].replace(/[.,;:!?)]*$/,'')),h=u.hostname.toLowerCase();
-   domains.add(h);
+   if(domains.size<12)domains.add(h);
    if(u.protocol==='http:')hits.add('http');
    if(u.username||u.password||h.includes('xn--')||/^[\d.]+$|^\[/.test(h))hits.add('host');
    if(/(^|\.)(bit\.ly|t\.co|tinyurl\.com|is\.gd|cutt\.ly|rb\.gy|shorturl\.at|urlz\.fr|rebrand\.ly|lnkd\.in)$/.test(h))hits.add('short');
   }catch{hits.add('host')}
-  if(domains.size>=12)break;
+
  }
- return {domains:[...domains],hits:[...hits],strong:hits.has('host')||hits.has('remote')||hits.size>=3||hits.has('secret')&&domains.size>0};
+ return {domains:[...domains],hits:[...hits],evidence,strong:hits.has('impersonation')&&hits.has('pay')||hits.has('host')||hits.has('remote')||hits.size>=3||hits.has('secret')&&domains.size>0};
 }
 export function offer({monthly,fee,discount,forMonths},months){
  if(![monthly,fee,discount,forMonths,months].every(Number.isSafeInteger)||monthly<0||fee<0||discount<0||discount>monthly||forMonths<0||forMonths>months||months<1||months>120)throw Error('invalid');

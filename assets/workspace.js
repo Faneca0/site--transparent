@@ -171,7 +171,7 @@ function reader(key){
  return `<label class="drop">${icon(key)}<strong>${t(key==='proteger'?'Carregue uma captura de ecrã ou mensagem|Choose a screenshot or message|Sube una captura o un mensaje':'Escolha um ficheiro ou arraste-o para aqui|Choose or drop a file here|Elija un archivo o arrástrelo aquí')}</strong><small>PDF, JPG, PNG, TXT · 20 MB · ${t('até 25 páginas|up to 25 pages|hasta 25 páginas')}</small><span class="pick-caption">${t('Escolher ficheiro|Choose file|Elegir archivo')}</span><input type="file" id="reader" accept=".pdf,.jpg,.jpeg,.png,.txt"></label><document-photos></document-photos>`;
 }
 function toolText(key,button){
- if(key==='proteger')return title(key,demo())+card(form('tool',reader(key)+textBox('Mensagem ou ligação para verificar|Message or link to check|Mensaje o enlace para verificar','text',paid()?25000:5000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Verificação por regras neste dispositivo. Não abrimos os links.|Local checks on this device. Links are never opened.|Comprobación local en el dispositivo. No abrimos los enlaces.')))+'<div id="output" hidden tabindex="-1"></div>';
+ if(key==='proteger')return title(key,btn('messageCase','Ver exemplos|View examples|Ver ejemplos','secondary minor','0'))+card(form('tool',reader(key)+textBox('Mensagem ou ligação para verificar|Message or link to check|Mensaje o enlace para verificar','text',paid()?25000:5000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Verificação por regras neste dispositivo. Não abrimos os links.|Local checks on this device. Links are never opened.|Comprobación local en el dispositivo. No abrimos los enlaces.')))+'<div id="output" hidden tabindex="-1"></div>';
  return title(key,demo())+card(form('tool',reader(key)+textBox('Ou cole o texto aqui|Or paste the text here|O pegue el texto aquí','text',100000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Leitura local no navegador. Remova dados pessoais desnecessários.|Read locally in your browser. Remove unnecessary personal details.|Lectura local en el navegador. Elimine los datos personales innecesarios.')))+`<div id="output" hidden tabindex="-1"></div>`;
 }
 function output(html,event){
@@ -210,6 +210,7 @@ function delta(){
  const n=current-before;el.innerHTML=grid(kpi('Anterior|Previous|Anterior',money(before))+kpi('Diferença|Difference|Diferencia',(n>0?'+':'')+money(n),before?((n/before)*100).toFixed(1)+'%':''));
 }
 const riskText={
+ impersonation:'O remetente apresenta um novo número. Confirme se é mesmo a pessoa que conhece.|The sender claims a new number. Check their identity independently.|El remitente indica un nuevo número. Confirme su identidad por otra vía.',
  urgency:'Pressão para agir imediatamente ou ameaça de bloqueio.|Pressure to act quickly or threats of suspension.|Presión para actuar o amenaza de bloqueo.',
  secret:'Referências a códigos de acesso ou dados bancários.|Mentions login codes or bank details.|Menciona códigos o datos bancarios.',
  pay:'Pedido de pagamento ou referência a transferências.|Payment or transfer language.|Petición de pago o transferencia.',
@@ -220,14 +221,55 @@ const riskText={
  host:'Endereço atípico. Confirme se o domínio pertence à entidade.|Unusual address. Check the domain belongs to the sender.|Dirección atípica. Confirme a quién pertenece el dominio.',
  short:'Ligação encurtada que oculta o destino.|Shortened link that hides the destination.|Enlace acortado que oculta el destino.'
 };
+const messageCases=[
+ ['Encomenda|Delivery|Paquete','A sua encomenda está suspensa. Pague 1,99 € nos próximos 15 minutos em http://envio.example|Delivery suspended. Pay now within 15 minutes at http://delivery.example|Su paquete está suspendido. Pague 1,99 € en los próximos 15 minutos en http://envio.example'],
+ ['Novo número|New number|Nuevo número','Olá, mãe! Mudei de número. Preciso de uma transferência urgente. Podes ajudar?|Hi Mum, this is my new number. I need an urgent wire transfer. Can you help?|Hola mamá, he cambiado de número. Necesito una transferencia urgente. ¿Me ayudas?'],
+ ['Venda online|Online sale|Venta online','Quero comprar. Para receber o pagamento por MB WAY, envie o código SMS fora da plataforma.|I want to buy it. To receive your wire transfer, send me the verification code off-platform.|Quiero comprarlo. Para recibir la transferencia, envíame el código SMS fuera de la plataforma.']
+];
+function signalAdvice(hits){
+ if(hits.includes('remote'))return 'Não instale a aplicação nem dê acesso ao seu ecrã. Contacte o apoio pelo canal oficial.|Do not install the app or allow screen access. Contact support through its official channel.|No instale la aplicación ni dé acceso a su pantalla. Contacte con el soporte oficial.';
+ if(hits.includes('impersonation'))return 'Telefone para o número que já tinha guardado antes de responder ou transferir dinheiro.|Call the number you already had saved before replying or transferring money.|Llame al número que ya tenía guardado antes de responder o transferir dinero.';
+ if(hits.includes('off'))return 'Mantenha a conversa e o pagamento na plataforma. Não forneça códigos para receber dinheiro.|Keep messages and payment on the platform. Never give a code to receive money.|Mantenga la conversación y el pago en la plataforma. No facilite códigos para recibir dinero.';
+ if(hits.includes('secret'))return 'Não envie códigos nem palavras-passe. Abra a aplicação oficial diretamente para verificar o pedido.|Do not share codes or passwords. Open the official app directly to check the request.|No envíe códigos ni contraseñas. Abra la aplicación oficial para verificar la solicitud.';
+ if(hits.includes('pay'))return 'Antes de pagar, confirme o valor e o destinatário por um contacto que já conheça.|Before paying, confirm the amount and recipient through a contact you already know.|Antes de pagar, confirme el importe y el destinatario con un contacto conocido.';
+ return 'Verifique o pedido diretamente com a entidade, sem usar os contactos ou ligações da mensagem.|Check with the organisation directly, without using the links or contact details in the message.|Verifique la solicitud directamente con la entidad sin usar los enlaces ni los contactos del mensaje.';
+}
+const caseLinks=['proteger/encomenda','proteger/novo-numero','proteger/venda'];
+async function shareCase(index){
+ const path=caseLinks[index];if(!path)return;
+ const url=location.origin+'/espaco.html#'+path,title=t('Detetor de burlas|Scam check|Detector de estafas')+' · '+t(messageCases[index][0]);
+ const result=dialog.querySelector('.share-status');
+ try{
+  if(navigator.share){await navigator.share({title,url});return}
+  await navigator.clipboard.writeText(url);
+  result.textContent=t('Ligação copiada|Link copied|Enlace copiado');
+ }catch(e){
+  if(e.name==='AbortError')return;
+  const field=document.createElement('input');field.value=url;field.readOnly=true;
+  field.setAttribute('aria-label',title);result.replaceChildren(field);field.select();
+ }
+}
+function openCases(i=0){
+ const text=t(messageCases[i][1]);
+ pop('<div class="stack case-lab">'+head('Exemplo fictício|Fictional example|Ejemplo ficticio',btn('close','Fechar|Close|Cerrar','secondary minor'))+
+ '<div class="actions">'+messageCases.map(([label],n)=>btn('messageCase',label,n===i?'minor':'secondary minor',n)).join('')+'</div>'+
+ '<blockquote>'+esc(text)+'</blockquote>'+signalReport(text,true)+actions(btn('tryMessage','Verificar a minha mensagem|Check my message|Verificar mi mensaje','')+
+ btn('shareCase','Partilhar exemplo|Share example|Compartir ejemplo','secondary',i))+'<span class="share-status" role="status"></span></div>');
+ dialog.scrollTop=0;
+}
+function signalReport(text,sample){
+ const {domains,hits,strong,evidence}=scan(text);
+ const title=strong?'Sinais de alerta importantes|Important warning signs|Señales de alerta importantes':hits.length?'Pontos a confirmar|Worth checking|Puntos que revisar':'Sem sinais nas regras usadas|No matches in these checks|Sin coincidencias en las reglas';
+ const result='<section class="signals'+(strong?' caution':'')+'">'+
+ '<div class="signal-heading">'+icon('proteger')+'<h2>'+t(title)+'</h2></div>'+
+ (hits.length?'<ul>'+hits.map(key=>'<li>'+(evidence[key]?'<mark dir="auto">'+esc(evidence[key])+'</mark>':'')+'<span data-flag>'+t(riskText[key])+'</span></li>').join('')+'</ul>':'')+
+ (domains.length?'<div class="domains"><strong>'+t('Domínios encontrados|Domains found|Dominios encontrados')+'</strong>'+domains.map(d=>'<code>'+esc(d)+'</code>').join('')+'</div>':'')+
+ '<div class="signal-next"><strong>'+t('O que fazer agora|What to do next|Qué hacer ahora')+'</strong><p>'+t(signalAdvice(hits))+'</p></div>'+
+ note('As regras podem falhar. A ausência de alertas não garante segurança. Não abrimos ligações nem confirmamos a identidade do remetente.|Rules can miss scams. No alerts does not guarantee safety. We do not open links or verify the sender’s identity.|Las reglas pueden fallar. La ausencia de alertas no garantiza seguridad. No abrimos enlaces ni verificamos la identidad del remitente.')+'</section>';
+ return result+(sample?'':paid()?actions(btn('history','Guardar só os sinais|Save flags only|Guardar solo las señales')+print()):'');
+}
 function checkMessage(text,sample){
- const {domains,hits,strong}=scan(text);
- output(head(strong?'Vários sinais de alerta|Warning signs|Señales de alerta':hits.length?'Pontos a confirmar|Worth checking|Puntos que revisar':'Sem sinais nas regras usadas|No matches in these checks|Sin coincidencias en las reglas')+
- (sample?note('Exemplo fictício|Fictional example|Ejemplo ficticio'):'')+
- (hits.length?`<ul>${hits.map(x=>`<li>${t(riskText[x])}</li>`).join('')}</ul>`:'')+
- (domains.length?`<h3>${t('Domínios encontrados|Domains found|Dominios detectados')}</h3><div class="report">${esc(domains.join('\n'))}</div>`:'')+
- `<div class="notice">${t('Esta verificação é indicativa. Não abrimos os links nem confirmamos a identidade do remetente. Mesmo sem alertas, confirme o pedido na aplicação ou num contacto oficial que já conheça. Não partilhe códigos.|These checks are indicative. We do not visit links or confirm the sender. Even without alerts, verify in the official app or via a known contact. Do not share codes.|Esta revisión es orientativa. No abrimos enlaces ni verificamos al remitente. Incluso sin alertas, confirme por un canal oficial conocido. No comparta códigos.')}</div>`+
- (paid()?actions(btn('history','Guardar só os sinais|Save flags only|Guardar solo las señales')+print()):''),'tool_scam');
+ output(signalReport(text,sample),'tool_scam');
 }
 function compare(){
  const fieldset=k=>card(head('Proposta '+k+'|Offer '+k+'|Oferta '+k)+referencePhoto('name'+k)+field('Nome|Name|Nombre','name'+k,k)+num('Preço mensal|Monthly price|Precio mensual','price'+k)+num('Taxas únicas|One-off fees|Cargos únicos','fee'+k,0)+num('Desconto por mês|Monthly discount|Descuento mensual','off'+k,0)+field('Meses de desconto|Discounted months|Meses con descuento','promo'+k,0,'number','min="0" max="120" required')+field('Condições a rever|Terms to check|Condiciones a revisar','terms'+k));
@@ -412,7 +454,8 @@ const portal=()=>'<div id="portal" class="stack" hidden></div>';
 const renderers={equipa:()=>title('equipa')+portal(),resumo:dashboard,faturas:bills,proteger:()=>toolText('proteger','Verificar mensagem|Check message|Verificar mensaje'),comparar:compare,subscricoes:subscriptions,financas:finance,alertas:reminders,cofre:vault,assistente:assistant,conta:account};
 function render(scroll=true){
  epoch++;const current=location.hash.slice(1)==='conta-erro'?'conta':location.hash.slice(1);
- route=Object.hasOwn(renderers,current)?current:'resumo';
+ const linked=caseLinks.indexOf(current);
+ route=linked>=0?'proteger':Object.hasOwn(renderers,current)?current:'resumo';
  document.title=t(catalogue[route][0])+' | Transparent.bond';
  document.documentElement.lang=lang==='pt'?'pt-PT':lang;
  $('#lang').value=lang;$('#go-home').textContent=t('Início|Home|Inicio');$('#go-contracts').textContent=t(catalogue.contratos[0]);
@@ -452,6 +495,10 @@ function render(scroll=true){
  if(route==='subscricoes'&&$('#sim'))simulate();
  if(route==='assistente'&&$('#online'))setupAssistant();
  if(scroll){window.scrollTo(0,0);view.focus({preventScroll:true})}
+ if(linked>=0){
+  history.replaceState(null,'',location.pathname+location.search+'#proteger');
+  openCases(linked);
+ }
  activity();
 }
 function lock(){
@@ -699,6 +746,9 @@ async function action(a,key){
     alertsEnabled=true;message('Avisos ativados enquanto este separador estiver aberto.|Alerts enabled while this tab is open.|Avisos activados en esta pestaña.');notifyNow();
    }else message('Permissão recusada. Use o calendário.|Permission denied. Use the calendar.|Permiso denegado. Use el calendario.');break}
   case 'example':example();break;
+  case 'messageCase':openCases(Number(key));break;
+  case 'shareCase':await shareCase(Number(key));break;
+  case 'tryMessage':close();$('#tool textarea')?.focus();break;
   case 'clear':render(false);break;
   case 'compareBill':{
    if(!topTier()){location.hash='comparar';break}
@@ -706,7 +756,7 @@ async function action(a,key){
    history.pushState(null,'','#comparar');render();$('#offers').elements.priceA.value=n;$('#offers').elements.nameA.value=name||'A';break}
   case 'history':{
    const body=$('#draft')?.value||$('#output').innerText;
-   const content=route==='proteger'?[...view.querySelectorAll('#output li')].map(e=>e.textContent).join('\n')||t('Sem correspondências|No matches|Sin coincidencias'):body;
+   const content=route==='proteger'?[...view.querySelectorAll('#output [data-flag]')].map(e=>e.textContent).join('\n')||t('Sem correspondências|No matches|Sin coincidencias'):body;
    await commit(d=>{d.history.unshift({id:id(),date:today(),name:t(catalogue[route][0]),content:content.slice(0,20000)});d.history=d.history.slice(0,100)});saved();break}
   case 'readHistory':pop(`<div class="stack"><div class="report">${esc(data.history.find(x=>x.id===key).content)}</div>${btn('close','Fechar|Close|Cerrar')}</div>`);break;
   case 'fromEntry':{
@@ -808,6 +858,7 @@ document.addEventListener('input',e=>{
  if(e.target.closest('#bill'))delta();
  if(e.target.id==='filter')$('#documents').innerHTML=docList(e.target.value);
  if(e.target.closest('#tool,#write,#offers')){
+  if(route==='proteger')$('#output').replaceChildren();
   if(e.target.tagName==='TEXTAREA')delete e.target.dataset.sample;
   if(e.target.closest('#write')&&e.target.name!=='consent'&&$('#write').elements.consent)$('#write').elements.consent.checked=false;
   $('#output').hidden=true;

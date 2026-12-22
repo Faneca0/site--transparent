@@ -172,3 +172,22 @@ document-photos .photo-actions li button{flex:none;padding:4px}
 .pick-caption{color:var(--tb-accent);font-weight:600;font-size:14px}
 document-photos textarea{resize:vertical}
 document-photos .stack{margin:12px 0}
+
+/* Local message checks */
+.signals{display:grid;gap:16px;min-width:0}
+.signal-heading{display:flex;align-items:center;gap:11px}
+.signal-heading svg{flex:none;color:var(--tb-accent)}
+.signals.caution .signal-heading svg{color:#cd7811}
+.signals h2,.signals p,.signals ul{margin:0}
+.signals ul{list-style:none;padding:0}
+.signals li{border-top:1px solid var(--tb-line);padding:11px 0;display:flex;align-items:baseline;gap:12px}
+.signals mark{flex:none;max-width:45%;overflow-wrap:anywhere;border-radius:6px;padding:3px 7px;background:#ffedc5;color:#613f0f;font:600 14px/1.45 system-ui}
+.signals .domains{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.signals code{background:var(--tb-bg);color:var(--tb-text);border:1px solid var(--tb-line);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere;max-width:100%}
+.signals .signal-next{padding:18px;border-radius:16px;background:var(--tb-soft)}
+.signal-next strong{color:var(--tb-accent)}
+.signal-next p{margin:5px 0 0}
+.case-lab blockquote{margin:0 0 4px;background:var(--tb-bg);padding:16px;border-radius:16px 16px 16px 3px;overflow-wrap:anywhere;line-height:1.55}
+.case-lab .actions{gap:6px}
+.case-lab .actions button{flex:auto}
+@media(max-width:540px){.signals li{flex-direction:column;gap:6px}.signals mark{max-width:100%}.case-lab .actions button{padding:8px;font-size:12px}}
