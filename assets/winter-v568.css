@@ -127,3 +127,6 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
  html.winter-2026 body #view .note{padding-top:12px}
  .winter-2026 .footer-resources:has(a[href*="startupbase.io"]){padding-top:16px}
 }
+@media screen{
+ .winter-2026 .tb-questions:before{content:"";position:absolute;inset:-9px 5px auto;height:17px;background:var(--snow-edge);pointer-events:none;border-radius:9px}
+}

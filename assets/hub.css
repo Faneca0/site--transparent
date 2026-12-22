@@ -518,3 +518,29 @@ html body.home-page.has-glass-tabbar{padding-bottom:0!important}
   :root{--studio-sky:radial-gradient(ellipse at 75% 0%,#152e53,transparent 740px),#081220;--studio-paper:linear-gradient(145deg,#142841,#0c1a2e);--studio-shadow:0 12px 32px #0003}
  }
 }
+
+/* Questions about the example or the topics found on the device */
+:is(#sample-view,#free-result) .tb-questions{
+ display:block;position:relative;padding:0;margin:20px 0 16px;
+ border:1px solid var(--tb-line);background:var(--tb-card);border-radius:16px;
+ color:var(--tb-text);text-align:left;white-space:normal;line-height:1.45
+}
+.tb-questions summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;font:600 14px/1.4 system-ui;color:var(--tb-accent)}
+.tb-questions summary::-webkit-details-marker{display:none}
+.tb-questions summary:after{content:"+";margin-left:auto;font:400 22px/1 system-ui}
+.tb-questions[open] summary:after{content:"−"}
+.tb-questions>div{padding:0 14px 14px}
+:is(#sample-view,#free-result) .tb-questions p,.tb-questions [role=status]{display:block;margin:0 0 8px;color:var(--tb-note);font:400 13px/1.5 system-ui}
+.tb-questions [role=status]:empty{display:none}
+:is(#sample-view,#free-result) .tb-questions button{
+ display:flex;align-items:center;gap:10px;width:100%;min-height:44px;
+ padding:12px 0;margin:0;border:0;border-top:1px solid var(--tb-line);
+ background:transparent;color:var(--tb-text);box-shadow:none;border-radius:0;text-align:left;cursor:pointer;font:500 14px/1.45 system-ui
+}
+.tb-questions .question-pick:before{content:'';flex:none;width:19px;height:19px;border-radius:6px;border:1px solid var(--tb-line);text-align:center;line-height:19px}
+.tb-questions .question-pick[aria-pressed=true]:before{content:'✓';background:#1459bc;border-color:#1459bc;color:white}
+:is(#sample-view,#free-result) .tb-questions button.copy-questions{justify-content:center;text-align:center;padding:10px;background:#103569;color:white;border:1px solid #618abb;border-radius:12px;margin:6px 0}
+.tb-questions button:disabled{opacity:.55}
+.tb-questions :is(button,summary):focus-visible{outline:2px solid var(--tb-accent);outline-offset:2px}
+.tb-questions textarea:not([hidden]){display:block;width:100%;min-height:150px;font-size:16px}
+@media print{.tb-questions{display:none!important}}

@@ -1,3 +1,4 @@
+import {questionPanel} from './questions.js';
 import {copy as toolCopy,tr as toolText} from './workspace-info.js';
 import {preAnalyse,redact,previewTopics,detectDocumentLanguage} from './local.js';
 import {startAnalysisPresentation} from './analysis-loader-v565.js';
@@ -79,6 +80,7 @@ export function setupUpgrade(options){setup=options;const t=k=>v3(options.getLan
   }
   if(r.matches.length)box.append(list);else box.append(create('p',t('none')));
   box.append(create('p',t('screenNote'),'muted small-text'));
+  if(r.readable&&r.matches.length)box.append(questionPanel(r.matches.map(m=>m.key),reportLang));
   const teaser=create('div',null,'preview-unlock');teaser.append(create('h4',t('screenUnlock')));
   if(!r.readable){teaser.append(create('p',t('screenBadNext')));box.append(teaser);return;}
   const topics=previewTopics(r);

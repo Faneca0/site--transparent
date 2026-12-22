@@ -1,3 +1,4 @@
+import {questionPanel} from './questions.js';
 import {renderPremiumDemo} from './premium-demo-v563.js';
 import {renderSample} from './report-layout-v560.js';
 import {installAvailability} from './availability-v540.js';
@@ -28,6 +29,7 @@ const examples={
 const demo=document.querySelector('.folio');
 if(demo){
  const group=demo.querySelector('.folio-topics');
+ let questionLang,questions;
  let topic=0;
  const buttons=examples.pt.topics.map((_,i)=>{
   const button=document.createElement('button');button.type='button';
@@ -35,6 +37,10 @@ if(demo){
  });
  function refresh(){
   const c=examples[lang]||examples.pt;
+  if(!questions||questionLang!==lang){
+   questions?.remove();questionLang=lang;questions=questionPanel(['renewal','payment','notice'],lang);
+   demo.querySelector('.folio-insight').after(questions);
+  }
   demo.querySelectorAll('[data-f]').forEach(el=>el.textContent=c[el.dataset.f]);
   buttons.forEach((b,i)=>{b.textContent=c.topics[i][0];b.setAttribute('aria-pressed',String(i===topic))});
   const row=c.topics[topic];
