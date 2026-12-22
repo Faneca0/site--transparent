@@ -19,7 +19,7 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
  .winter-2026 .winter-snowfall{display:block;position:fixed;inset:0;overflow:hidden;z-index:20;contain:strict}
  .winter-snowfall:before,.winter-snowfall:after{
   content:"";position:absolute;inset:-420px -34px 0;pointer-events:none;
-  background:url('/assets/snowfall.svg') repeat;opacity:.76;
+  background:url('/assets/snowfall.svg?v=642') repeat;opacity:.76;
   animation:winter-drift 10s linear -6s infinite
  }
  .winter-snowfall:after{
@@ -39,26 +39,26 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
 
 /* Snow resting on menus and New Year greeting */
 @media screen{
- .winter-2026{--snow-edge:url('/assets/snowbank.svg') center top/174px 100% repeat-x}
+ .winter-2026{--snow-edge:url('/assets/snowbank.svg?v=642') center top/420px 100% repeat-x}
  .winter-2026 .winter-cap,.winter-2026 .menu-holly,.winter-2026 .year-spark,
  .winter-2026 .year-spark:after{position:absolute;pointer-events:none;user-select:none}
- html.winter-2026 body .winter-cap{opacity:1;filter:drop-shadow(0 1px 1px #32619b33);inset:-5px 0 auto;height:25px;background:var(--snow-edge);border-radius:inherit}
+ html.winter-2026 body .winter-cap{opacity:1;filter:drop-shadow(0 1px 1px #32619b33);inset:-5px 0 auto;height:25px;background:var(--snow-edge);background-position:var(--drift-x,50%) top;border-radius:inherit}
  .winter-2026 .site-header>.festive-lights{z-index:1;opacity:.94}
  html.winter-2026 body .glass-tabbar>.winter-cap{height:21px;inset:-8px 3% auto;border-radius:20px;z-index:1}
  html.winter-2026 body nav.glass-tabbar{overflow:visible!important}
  .winter-2026 :is(.mobile-nav-toggle,.nav-cta,#nav>a:first-child,.mobile-open,.site-header nav>a,#nav summary,#tb-tools a){position:relative}
  .winter-2026 :is(.mobile-nav-toggle,.nav-cta,#nav>a:first-child,.mobile-open,.site-header nav>a,#nav summary,#tb-tools a):before{
-  content:"";position:absolute;pointer-events:none;inset:-11px 1% auto;height:21px;z-index:1;
-  background:var(--snow-edge);background-size:100% 100%;border-radius:45% 45% 7px 7px;filter:drop-shadow(0 2px 1px #26609a52)
+  content:"";position:absolute;pointer-events:none;inset:-11px 1% auto;height:17px;z-index:1;
+  background:var(--snow-edge);background-position:var(--drift-x,50%) top;background-size:390px 100%;border-radius:0;filter:drop-shadow(0 1px 1px #06192f59)
  }
  .winter-2026 .site-header nav>a:before{top:-15px!important;height:15px!important}
  .winter-2026 .site-header nav.mobile-open:before{content:none!important}
  .winter-2026 .site-header nav.mobile-open>a:before{top:-3px!important;height:16px!important}
  .winter-2026 #nav summary:before,.winter-2026 #nav>a:first-child:before{top:-5px;height:15px}
- .winter-2026 #tb-tools a:before{height:23px;top:-12px}
+ .winter-2026 #tb-tools a:before{height:16px;top:-8px;left:4%;right:4%}
  .winter-2026 .mobile-nav-toggle:after{z-index:2}
  .winter-2026 .home-page .home-hub>.tb-welcome>.snow-ledge{
-  position:absolute;inset:-10px 0 auto;height:30px;pointer-events:none;background:var(--snow-edge);background-size:220px 100%;z-index:1
+  position:absolute;inset:-10px 0 auto;height:30px;pointer-events:none;background:var(--snow-edge);background-position:var(--drift-x,50%) top;background-size:480px 100%;z-index:1
  }
  .winter-2026 .menu-holly{z-index:2;width:24px;height:21px;background:url('/assets/holly-573.svg') center/contain no-repeat;right:5px;top:0;transform:rotate(15deg)}
  .winter-2026 .site-header nav:not(.mobile-open)>.menu-holly{display:none}
@@ -98,15 +98,15 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
  .winter-2026 #challenge{position:relative}
  html.winter-2026 body :is(#challenge,.leaf.paper,.reading,.tb-start a:first-child,.lens-controls,.case-options button,.lux-price-tile,.metricool-consent,.metricool-consent button,.page-footer,.footer-info,.footer-payment,.footer-resources:has(a[href*="startupbase.io"]),.footer-bottom,.trust-footer,.plan-card,.lux-plans-heading,.pricing-comparison,.upload-card,.analysis-intro,.tb-plan-info,.price-card,.drop,.button:not(.nav-cta),.photo-actions button,.report-card,.service-card,.faq-list details,.steps article,.category-link,.preview-card,.legal-topic,.card,.btn,.metric,.note,.item,.profile-button,.folio-sheet,.folio-insight):after{
   content:""!important;display:block!important;position:absolute!important;pointer-events:none!important;user-select:none;
-  inset:var(--bank-y,-11px) var(--bank-x,6px) auto!important;width:auto!important;height:var(--bank-h,22px)!important;
-  background:var(--snow-edge)!important;background-size:var(--bank-w,175px) 100%!important;
-  filter:drop-shadow(0 1px 1px #134b8059);border-radius:8px!important;opacity:1!important;transform:none!important;animation:none!important;z-index:2
+  inset:var(--bank-y,-9px) var(--bank-x,6px) auto!important;width:auto!important;height:var(--bank-h,17px)!important;
+  background:var(--snow-edge)!important;background-position:var(--drift-x,50%) top!important;background-size:var(--bank-w,420px) 100%!important;
+  filter:drop-shadow(0 1px 1px #0e233955);border-radius:8px!important;opacity:1!important;transform:none!important;animation:none!important;z-index:2
  }
  .winter-2026 :is(.leaf.paper,.reading,.tb-start a:first-child,.lens-controls,.case-options button,.metricool-consent button,.button,.photo-actions button,.btn,.profile-button,.price-card,.tb-plan-info,.faq-list details,.note,.item,.metric){
-  --bank-y:-8px;--bank-x:7%;--bank-h:16px;--bank-w:100%
+  --bank-y:-7px;--bank-x:7%;--bank-h:13px;--bank-w:344px
  }
  .winter-2026 :is(.plan-card,.lux-price-tile,.card,.upload-card,.lux-plans-heading,.preview-card,.drop,.category-link,.service-card,.steps article,.folio-sheet,.folio-insight){
-  --bank-y:-8px;--bank-x:3px;--bank-h:24px;--bank-w:152px
+  --bank-y:-8px;--bank-x:3px;--bank-h:24px;--bank-w:440px
  }
  .winter-2026 :is(.footer-info,.footer-payment,.trust-footer,.footer-bottom){--bank-y:-6px;--bank-h:13px}
  .winter-2026 .page-footer{--bank-y:-11px;--bank-h:25px;--bank-x:0}
@@ -122,11 +122,26 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
 }
 @media screen{
  html.winter-2026 body :is(.v3-select,#view select,#view input:not([type]),#view input:is([type=text],[type=date],[type=number],[type=email]),textarea){
-  background-image:url('/assets/snowbank.svg')!important;background-size:160px 12px!important;background-repeat:repeat-x!important;background-position:center -3px!important;padding-top:12px!important
+  background-image:url('/assets/snowbank.svg?v=642')!important;background-size:390px 12px!important;background-repeat:repeat-x!important;background-position:center -3px!important;padding-top:12px!important
  }
  html.winter-2026 body #view .note{padding-top:12px}
  .winter-2026 .footer-resources:has(a[href*="startupbase.io"]){padding-top:16px}
 }
 @media screen{
- .winter-2026 .tb-questions:before{content:"";position:absolute;inset:-9px 5px auto;height:17px;background:var(--snow-edge);pointer-events:none;border-radius:9px}
+ .winter-2026 .tb-questions:before{content:"";position:absolute;inset:-9px 5px auto;height:17px;background:var(--snow-edge);background-position:var(--drift-x,50%) top;pointer-events:none;border-radius:9px}
+}
+
+@media screen{
+ .winter-2026 :is(a,button,article,details,.card):nth-child(4n+1){--drift-x:3%}
+ .winter-2026 :is(a,button,article,details,.card):nth-child(4n+2){--drift-x:41%}
+ .winter-2026 :is(a,button,article,details,.card):nth-child(4n+3){--drift-x:78%}
+ .winter-2026 :is(a,button,article,details,.card):nth-child(4n){--drift-x:99%}
+ .winter-2026 #tb-tools a:nth-child(3n+2):before{height:13px;top:-7px;background-size:445px 100%}
+ .winter-2026 #tb-tools a:nth-child(3n):before{height:18px;top:-10px;background-size:360px 100%}
+ .winter-2026 :is(#tb-tools a,.mobile-nav-toggle,.nav-cta,.site-header nav>a,#nav summary):before,
+ .winter-2026 :is(.case-options button,#challenge,.lux-price-tile,.plan-card,.button,.btn,.card,.upload-card,.report-card,.service-card,.faq-list details,.steps article):after{
+  clip-path:polygon(0 61%,3% 39%,7% 21%,13% 0,87% 0,94% 19%,98% 43%,100% 58%,100% 100%,0 100%);
+  mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)
+ }
 }
