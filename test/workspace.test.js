@@ -88,3 +88,13 @@ test('all launchers have public destinations in three languages',()=>{
   for(const [,path] of links)assert.ok(existsSync(path));
  }
 });
+test('a photo batch rejects bad signatures, mixed files and empty selections',async()=>{
+ const txt=new File(['message'],'message.txt',{type:'text/plain'});
+ const fake=new File(['message'],'message.png',{type:'image/png'});
+ for(const batch of [[],[txt],[fake],[fake,txt]])await assert.rejects(readDocument(batch),/readError/);
+});
+test('photo limits apply to the whole selection before any decoding',async()=>{
+ const page={name:'page.jpg',size:1024};
+ await assert.rejects(readDocument(Array(26).fill(page)),/readError/);
+ await assert.rejects(readDocument([page,{...page,size:20*1024*1024}]),/readError/);
+});

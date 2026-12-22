@@ -1,0 +1,16 @@
+.photo-actions:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.photo-actions button{background:var(--tb-bg);color:var(--tb-text);border:1px solid var(--tb-line);border-radius:15px;display:flex;gap:8px;align-items:center;justify-content:center;min-height:54px;font:550 14px/1.15 system-ui;cursor:pointer;padding:7px}
+.photo-actions button:hover{border-color:var(--tb-accent)}
+.photo-actions button:disabled{opacity:.52}
+.photo-actions svg{fill:none;stroke:var(--tb-accent);stroke-width:1.65;width:21px;flex:none}
+.photo-actions small{color:var(--tb-note);font-size:13px;text-align:center;grid-column:1/-1}
+.photo-actions [hidden]{display:none!important}
+.photo-actions ol{list-style:none;padding:0;margin:0;grid-column:1/-1;max-height:250px;overflow:auto}
+.photo-actions li{display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid var(--tb-line)}
+.photo-actions li img{width:44px;height:56px;object-fit:contain}
+.photo-actions li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.photo-actions li button{font-size:20px;min-height:42px;width:42px}
+.photo-actions button.read-pages{grid-column:1/-1;background:#1859c7;color:white}
+.question-photos{--tb-bg:var(--folio-card,#f3f7fd);--tb-line:#9cb7dc;--tb-text:inherit;--tb-accent:currentColor;--tb-note:inherit}
+.question-photos p:empty{display:none}
+@media print{.question-photos,.photo-actions{display:none!important}}

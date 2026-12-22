@@ -1,3 +1,4 @@
+import {photoQueue} from './photos.js';
 import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js';
 import {translate,supported,pairs,summarySupported,deviceSummary} from './workspace-translate.js';
 import {catalogue,icon,tr,link,copy,planLabels,planCost,canOpen,toolPlans} from './workspace-info.js';
@@ -139,7 +140,7 @@ function lockedFeature(key){
 }
 function accessPanel(){
  if(!paid())return card(head('O meu plano|My plan|Mi plan',planBadge('free'))+note(copy.planFree)+actions(plansLink()));
- return card(head('O meu plano|My plan|Mi plan',planBadge(level()))+note(copy.planWindow)+`<strong>${t('Acesso até|Access until|Acceso hasta')} ${new Date(access.expiresAt*1000).toLocaleString(document.documentElement.lang)}</strong>`+actions(btn('forgetReview','Remover acesso deste navegador|Remove access on this browser|Quitar acceso en este navegador','remove')));
+ return card(head('O meu plano|My plan|Mi plan',planBadge(level()))+note(topTier()?copy.planPremium:copy.planStandard)+note(copy.planWindow)+`<strong>${t('Acesso até|Access until|Acceso hasta')} ${new Date(access.expiresAt*1000).toLocaleString(document.documentElement.lang)}</strong>`+actions(btn('forgetReview','Remover acesso deste navegador|Remove access on this browser|Quitar acceso en este navegador','remove')));
 }
 async function loadAccess(){
  let a;
@@ -166,11 +167,11 @@ function dashboard(){
  card(head('Ferramentas|Tools|Herramientas')+actions(Object.keys(catalogue).filter(x=>x!=='resumo').map(k=>loc(k)).join('')))+
  (data.history.length?card(head('Resultados guardados|Saved results|Resultados guardados')+list(data.history.map(x=>item(x.name,date(x.date),'',btn('readHistory','Abrir|Read|Abrir','secondary',x.id)+btn('delete',remove,'remove','history:'+x.id))).join(''))):'');
 }
-function reader(key,allowFile=true){
- return `<label class="drop">${icon(key)}<strong>${t('Escolha um ficheiro ou arraste-o para aqui|Choose or drop a file here|Elija un archivo o arrástrelo aquí')}</strong><small>PDF, JPG, PNG, TXT · 20 MB · ${t('até 25 páginas|up to 25 pages|hasta 25 páginas')}</small><input type="file" id="reader" accept=".pdf,.jpg,.jpeg,.png,.txt"><span id="reading" class="note" role="status"></span></label>`;
+function reader(key){
+ return `<label class="drop">${icon(key)}<strong>${t(key==='proteger'?'Carregue uma captura de ecrã ou mensagem|Choose a screenshot or message|Sube una captura o un mensaje':'Escolha um ficheiro ou arraste-o para aqui|Choose or drop a file here|Elija un archivo o arrástrelo aquí')}</strong><small>PDF, JPG, PNG, TXT · 20 MB · ${t('até 25 páginas|up to 25 pages|hasta 25 páginas')}</small><span class="pick-caption">${t('Escolher ficheiro|Choose file|Elegir archivo')}</span><input type="file" id="reader" accept=".pdf,.jpg,.jpeg,.png,.txt"></label><document-photos></document-photos>`;
 }
 function toolText(key,button){
- if(!paid()&&key==='proteger')return title(key,demo())+card(form('tool',textBox('Cole uma mensagem ou ligação|Paste a message or link|Pegue un mensaje o enlace','text',5000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Verificação por regras neste dispositivo. Não abrimos os links.|Local checks on this device. Links are never opened.|Comprobación local en el dispositivo. No abrimos los enlaces.')))+'<div id="output" hidden tabindex="-1"></div>';
+ if(key==='proteger')return title(key,demo())+card(form('tool',reader(key)+textBox('Mensagem ou ligação para verificar|Message or link to check|Mensaje o enlace para verificar','text',paid()?25000:5000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Verificação por regras neste dispositivo. Não abrimos os links.|Local checks on this device. Links are never opened.|Comprobación local en el dispositivo. No abrimos los enlaces.')))+'<div id="output" hidden tabindex="-1"></div>';
  return title(key,demo())+card(form('tool',reader(key)+textBox('Ou cole o texto aqui|Or paste the text here|O pegue el texto aquí','text',100000)+actions(submit(button)+btn('clear','Limpar|Clear|Limpiar'))+note('Leitura local no navegador. Remova dados pessoais desnecessários.|Read locally in your browser. Remove unnecessary personal details.|Lectura local en el navegador. Elimine los datos personales innecesarios.')))+`<div id="output" hidden tabindex="-1"></div>`;
 }
 function output(html,event){
@@ -229,7 +230,7 @@ function checkMessage(text,sample){
  (paid()?actions(btn('history','Guardar só os sinais|Save flags only|Guardar solo las señales')+print()):''),'tool_scam');
 }
 function compare(){
- const fieldset=k=>card(head('Proposta '+k+'|Offer '+k+'|Oferta '+k)+field('Nome|Name|Nombre','name'+k,k)+num('Preço mensal|Monthly price|Precio mensual','price'+k)+num('Taxas únicas|One-off fees|Cargos únicos','fee'+k,0)+num('Desconto por mês|Monthly discount|Descuento mensual','off'+k,0)+field('Meses de desconto|Discounted months|Meses con descuento','promo'+k,0,'number','min="0" max="120" required')+field('Condições a rever|Terms to check|Condiciones a revisar','terms'+k));
+ const fieldset=k=>card(head('Proposta '+k+'|Offer '+k+'|Oferta '+k)+referencePhoto('name'+k)+field('Nome|Name|Nombre','name'+k,k)+num('Preço mensal|Monthly price|Precio mensual','price'+k)+num('Taxas únicas|One-off fees|Cargos únicos','fee'+k,0)+num('Desconto por mês|Monthly discount|Descuento mensual','off'+k,0)+field('Meses de desconto|Discounted months|Meses con descuento','promo'+k,0,'number','min="0" max="120" required')+field('Condições a rever|Terms to check|Condiciones a revisar','terms'+k));
  return title(route,demo())+form('offers',card(select('Comparar|Compare|Comparar','kind',['Serviços|Services|Servicios','Telecomunicações|Telecoms|Telecomunicaciones','Seguros|Insurance|Seguros','Emprego|Job offers|Empleo'],0)+field('Horizonte em meses|Period in months|Periodo en meses','months',12,'number','min="1" max="120" required')+`<p id="method" class="note"></p>`)+grid(fieldset('A')+fieldset('B'),'wide')+actions(submit('Comparar propostas|Compare offers|Comparar ofertas')+btn('clear','Limpar|Clear|Limpiar')))+`<div id="output" hidden tabindex="-1"></div>`+card(head('Tem os dois contratos?|Have both contracts?|¿Tiene los dos contratos?')+note('A análise Premium compara também as cláusulas dos documentos. Pagamento único.|Premium also compares contract terms. One-time payment.|El análisis Premium compara las cláusulas. Pago único.')+actions(`<a class="btn secondary" href="/analisar.html?plano=premium">${t('Comparar contratos|Compare contracts|Comparar contratos')}</a>`));
 }
 function compareMode(){
@@ -479,7 +480,7 @@ function edit(kind,existing=''){
   inputs=name+select('Tipo|Type|Tipo','category',docCats,x.category)+dated('Validade (opcional)|Expiry (optional)|Vencimiento (opcional)','date',x.date,false)+
   `<label>${t('Ficheiro opcional · 5 MB|Optional file · 5 MB|Archivo opcional · 5 MB')}<input type="file" name="file" accept=".pdf,.txt,.png,.jpeg,.jpg"></label>${x.file?esc(x.file)+checkbox('Retirar ficheiro guardado|Remove saved file|Quitar archivo guardado','detach'):''}<label>${t('Notas|Notes|Notas')}<textarea name="notes" maxlength="3000">${esc(x.notes)}</textarea></label>`;
  }
- pop(form('edit',head(heading)+`<input type="hidden" name="kind" value="${kind}">`+inputs+actions(submit(save)+btn('close',cancel))));
+ pop(form('edit',head(heading)+referencePhoto('name')+`<input type="hidden" name="kind" value="${kind}">`+inputs+actions(submit(save)+btn('close',cancel))));
 }
 async function editRow(x){
  const k=x.kind||'bills',old=data[k].find(r=>r.id===editor),row={name:clean(x.name),id:old?.id||id(),date:x.date||''};
@@ -564,7 +565,7 @@ function example(){
   const f=$('#offers');f.reset();compareMode();
   for(const [key,val] of Object.entries({priceA:35,priceB:32,feeA:0,feeB:35,offA:10,promoA:3}))f.elements[key].value=val;
  }else{
-  const area=view.querySelector('textarea');
+  const area=view.querySelector('textarea[name=text]');
   area.value=t(({faturas:'Luz Exemplo\nEletricidade\nConsumo 26,00 €\nTaxa de serviço 2,00 €\nIVA 6,44 €\nTotal a pagar 34,44 €\nPagar até |Example Power\nElectricity 26.00 €\nService fee 2.00 €\nVAT 6.44 €\nTotal due 34.44 €\nDue date |Energía Ejemplo\nElectricidad 26,00 €\nTasa de servicio 2,00 €\nIVA 6,44 €\nTotal a pagar 34,44 €\nVencimiento ',proteger:'Urgente! A sua encomenda está bloqueada. Pague uma taxa de entrega e confirme o código SMS em http://envio.example|Urgent! Your delivery is on hold. Pay now and enter your verification code at http://delivery.example|¡Urgente! Su paquete está bloqueado. Pague y confirme el código SMS en http://envio.example',assistente:'O contrato tem uma duração de 12 meses. A mensalidade é de 25 €. A renovação é automática. O cancelamento exige 30 dias de aviso prévio.|The contract lasts 12 months. The fee is €25 per month. It automatically renews. Cancellation requires 30 days notice.|El contrato dura 12 meses. El coste es de 25 € al mes. Se renueva automáticamente. La cancelación exige 30 días de aviso.'})[route]);
   if(route==='assistente')$('#write').elements.task.value='0';
   if(route==='faturas')area.value=area.value.replaceAll('€',data.currency)+plusDays(today(),12);
@@ -582,20 +583,95 @@ function notifyNow(){
  }
 }
 setInterval(notifyNow,60000);
-async function readFile(file){
- const f=view.querySelector('form'),area=f?.elements.text;if(!file||!area)return;
- const token=epoch,el=$('#reading'),submitBtn=f.querySelector('[type=submit]');
- submitBtn.disabled=true;$('#reader').disabled=true;area.readOnly=true;
- try{
-  el.textContent=t('A ler…|Reading…|Leyendo…');
-  const raw=await readDocument(file,n=>{if(Number.isFinite(n))el.textContent=Math.floor(n)+'%'});
-  if(epoch!==token)return;
-  if(f.elements.consent)f.elements.consent.checked=false;
-  area.value=raw;area.dataset.sample='';el.textContent=t('Texto extraído. Confirme a leitura.|Text extracted. Check it before continuing.|Texto extraído. Revise el contenido.');
-  $('#output').hidden=true;
- }catch{el.textContent=t(errors.readError);area.value='';$('#output')&&($('#output').hidden=true)}
- finally{if(token===epoch){submitBtn.disabled=false;const reader=$('#reader');reader.disabled=false;reader.value='';area.readOnly=false}}
+// The picker owns its URLs. Discard its result if the visitor changes page or locks the vault.
+class DocumentPhotos extends HTMLElement {
+ connectedCallback(){
+  const target=this.getAttribute('target');
+  const reference=!!target;
+  this.innerHTML='<div class="photo-actions"></div><p class="photo-status" role="status"></p>';
+  const tray=this.firstElementChild,info=this.lastElementChild;
+  const form=this.closest('form');
+  const input=form?.querySelector('#reader');
+  const submitBtn=form?.querySelector('[type=submit]');
+  const area=reference?document.createElement('textarea'):form.elements.text;
+  let reading=false;
+  if(reference){
+   const review=document.createElement('div'),paste=document.createElement('button'),label=document.createElement('label');
+   review.hidden=true;review.className='stack';
+   label.textContent=t('Selecione o trecho a utilizar ou edite o texto antes de o inserir.|Select the part to use or edit the text before inserting it.|Selecciona el fragmento o edita el texto antes de insertarlo.');
+   area.rows=4;area.autocomplete='off';label.append(area);
+   paste.type='button';paste.className='secondary minor';
+
+   paste.onclick=()=>{
+    const field=form.elements.namedItem(destination.value);
+    let value=(area.value.substring(area.selectionStart,area.selectionEnd)||area.value).trim().replace(/\s+/g,' ');
+    if(!value||!field)return;
+    if(field.type==='date'){
+     value=value.replace(/^(\d{2})[./-](\d{2})[./-](\d{4})$/,'$3-$2-$1');
+     if(!parseDate(value)||value<field.min||value>field.max){info.textContent=t('Selecione uma data válida (dd/mm/aaaa).|Select a valid date (dd/mm/yyyy).|Selecciona una fecha válida (dd/mm/aaaa).');return}
+    }
+    if(field.inputMode==='decimal'){
+     value=value.replace(/[€$£\s]/g,'');
+     if(!/^\d+([.,]\d{1,2})?$/.test(value)){info.textContent=t('Selecione apenas o valor.|Select only the amount.|Selecciona solo el importe.');return}
+    }
+    if(field.maxLength>0&&value.length>field.maxLength){info.textContent=t('Selecione um trecho mais curto.|Select a shorter passage.|Selecciona un fragmento más corto.');return}
+    field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();
+   };
+   const destination=document.createElement('select');
+   destination.setAttribute('aria-label',t('Campo de destino|Destination field|Campo de destino'));
+   const fields=Array.from(form.elements).filter(el=>el.name&&(el.type==='text'||el.type==='date'||el.name==='notes')&&(form.id!=='offers'||el.name.endsWith(target.slice(-1))));
+   for(const el of fields)destination.add(new Option(el.labels?.[0]?.firstChild?.textContent?.trim()||el.name,el.name));
+   destination.value=target;
+   paste.textContent=t('Inserir no campo escolhido|Insert into selected field|Insertar en el campo elegido');
+   review.append(label,destination,paste);this.append(review);
+  }
+  const state=()=>{
+   if(!this.isConnected)return;
+   for(const b of tray.querySelectorAll('button'))b.disabled=reading;
+   if(!reference){
+    input.disabled=area.readOnly=reading;
+    submitBtn.disabled=reading||queue.count>0;
+   }
+  };
+  const error=()=>{info.textContent=t('Use JPG ou PNG, até 25 páginas e 20 MB no total.|Use JPG or PNG, up to 25 pages and 20 MB total.|Usa JPG o PNG, hasta 25 páginas y 20 MB en total.')};
+  const load=async file=>{
+   if(!file||reading||busy||!this.isConnected)return;
+   reading=true;state();info.textContent=t('A ler no dispositivo…|Reading on this device…|Leyendo en el dispositivo…');
+   try{
+    const raw=await readDocument(file,n=>{if(Number.isFinite(n))info.textContent=Math.floor(n)+'%'});
+    if(!this.isConnected||this.queue!==queue)return;
+    if(area.maxLength>0&&raw.length>area.maxLength){
+     info.textContent=t('Texto demasiado longo. Leia menos páginas de cada vez.|Text too long. Read fewer pages at once.|Texto demasiado largo. Lee menos páginas a la vez.');return;
+    }
+    area.value=raw;area.dispatchEvent(new Event('input',{bubbles:true}));
+    if(reference)this.lastElementChild.hidden=false;
+    if(form?.elements.kind?.value==='docs')this.firstRead=queue.first;
+    queue.reset();
+    info.textContent=t('Confirme o texto extraído antes de continuar.|Check the extracted text before continuing.|Revisa el texto extraído antes de continuar.');
+    area.scrollIntoView({block:'nearest'});
+   }catch{info.textContent=t(errors.readError)}
+   finally{reading=false;if(input)input.value='';state()}
+  };
+  const queue=this.queue=photoQueue(tray,{onRead:load,state,locked:()=>reading||busy,showError:error,clearError:()=>info.textContent=''});
+  if(!reference)this.read=load;
+  if(form?.elements.kind?.value==='docs'&&form.elements.file){
+   const attach=document.createElement('button');
+   attach.type='button';attach.className='secondary minor';
+   attach.textContent=t('Anexar a primeira foto ao cofre (até 5 MB)|Attach the first photo to the vault (up to 5 MB)|Adjuntar la primera foto a la caja (hasta 5 MB)');
+   attach.onclick=()=>{
+    const file=queue.first||this.firstRead;
+    if(!file||file.size>5242880){info.textContent=t('Escolha uma fotografia até 5 MB.|Choose a photo up to 5 MB.|Elige una foto de hasta 5 MB.');return}
+    const dt=new DataTransfer();dt.items.add(file);form.elements.file.files=dt.files;
+    info.textContent=t('Foto anexada. Confirme antes de guardar.|Photo attached. Review before saving.|Foto adjunta. Revisa antes de guardar.');
+   };
+   this.append(attach);
+  }
+ }
+ disconnectedCallback(){this.queue?.dispose();this.queue=null;this.firstRead=null}
 }
+customElements.define('document-photos',DocumentPhotos);
+function referencePhoto(target){return '<document-photos target="'+target+'"></document-photos>'}
+function readFile(file){view.querySelector('document-photos')?.read?.(file)}
 function report(){
  const b=budget(data,month);
  saveFile(['Transparent.bond · '+month,t('Receitas|Income|Ingresos')+' '+money(b.income),t('Despesas|Spending|Gastos')+' '+money(b.spent),t('Saldo|Balance|Saldo')+' '+money(b.balance),'',...b.by.map((n,i)=>t(categories[i])+' '+money(n)),'',...b.rows.map(x=>[x.date,x.name,(x.income?'+':'−')+money(x.amount),x.person||''].join(' · '))].join('\n'),'Transparent-'+month+'.txt');
@@ -746,7 +822,7 @@ document.addEventListener('change',e=>{
  if(el.id==='lang'){
   lang=el.value;
   try{localStorage.setItem('transparent:v2:language',lang)}catch{}
-  const fields=[...view.querySelectorAll('input:not([type=file]):not([type=password]):not(#portal *),textarea:not(#portal *),select:not(#portal *)')].map(x=>[x.name,x.value,x.checked]);
+  const fields=[...view.querySelectorAll('input:not([type=file]):not([type=password]):not(#portal *),textarea:not(#portal *),select:not(#portal *)')].filter(x=>x.name).map(x=>[x.name,x.value,x.checked]);
   render(false);
   for(const [k,v,checked] of fields){const field=k&&view.querySelector('[name="'+k+'"]:not(#portal *)');if(field){field.value=v;field.checked=checked}}
   if(route==='comparar'&&$('#offers'))compareMode();

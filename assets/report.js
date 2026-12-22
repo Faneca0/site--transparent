@@ -1,3 +1,5 @@
+import {photoQueue} from './photos.js';
+import {readDocument} from './workspace-reader.js';
 import {startAnalysisPresentation} from './analysis-loader-v565.js';
 import {renderPremiumActions} from './premium-actions.js';
 import {printReport} from './report-print-v562.js';
@@ -48,7 +50,7 @@ function setupExtras(data,report){
  const date=element('input');date.type='date';date.setAttribute('aria-label',u('dateLabel'));const cal=element('button',u('calendar'),'button secondary');cal.type='button';const error=element('p',null,'muted small-text');cal.addEventListener('click',()=>{try{download('transparent-reminder.ics',reminderFile(date.value,'Transparent — contract reminder'),'text/calendar');error.textContent='';}catch{error.textContent=u('dateLabel');}});const calendar=element('div',null,'tool-grid');calendar.append(date,cal);panel.append(calendar,error);
  if(tier==='premium'){panel.append(element('h3',u('estimate')));const grid=element('div',null,'tool-grid');const fields=['monthly','months','fee'].map(k=>{const label=element('label',u(k)),input=element('input');input.type='number';input.min='0';input.step=k==='months'?'1':'0.01';input.value='0';label.append(input);grid.append(label);return input;});const calc=element('button',u('calculate'),'button secondary');calc.type='button';const total=element('p');calc.addEventListener('click',()=>{try{total.textContent=new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(estimate(...fields.map(f=>f.value)));}catch{total.textContent=t('server_error');}});grid.append(calc);panel.append(grid,total,element('p',u('calcNote'),'muted small-text'));}
  if(Number.isInteger(data.questions)&&data.questions>0){
- const chat=element('section',null,'chat-box'),heading=element('h2',u('chat'),'operator-heading'),hint=element('p',u('chatHint'),'muted small-text'),count=element('p',u('remaining')+': —'),log=element('div',null,'chat-log'),form=element('form'),question=element('textarea');question.maxLength=1200;question.required=true;question.minLength=3;question.setAttribute('aria-label',u('chat'));const send=element('button',u('chatSend'),'button');send.type='submit';send.disabled=true;const avatar=element('img');avatar.src='/assets/mark-v51.svg';avatar.alt='';avatar.width=32;avatar.height=32;heading.prepend(avatar);const status=element('div',null,'operator-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.hidden=true;const dots=element('span',null,'operator-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)dots.append(element('i'));const stateText=element('span',u('chatWorking'));status.append(dots,stateText);log.setAttribute('role','log');log.setAttribute('aria-live','polite');form.append(question,send);chat.append(heading,hint,count,log,status,form);panel.append(chat);
+ const chat=element('section',null,'chat-box'),heading=element('h2',u('chat'),'operator-heading'),hint=element('p',u('chatHint'),'muted small-text'),count=element('p',u('remaining')+': —'),log=element('div',null,'chat-log'),form=element('form'),question=element('textarea');question.maxLength=1200;question.required=true;question.minLength=3;question.setAttribute('aria-label',u('chat'));const send=element('button',u('chatSend'),'button');send.type='submit';send.disabled=true;const avatar=element('img');avatar.src='/assets/mark-v51.svg';avatar.alt='';avatar.width=32;avatar.height=32;heading.prepend(avatar);const status=element('div',null,'operator-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.hidden=true;const dots=element('span',null,'operator-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)dots.append(element('i'));const stateText=element('span',u('chatWorking'));status.append(dots,stateText);log.setAttribute('role','log');log.setAttribute('aria-live','polite');form.append(question,send);chat.append(heading,hint,count,log,status,questionPhotos(question),form);panel.append(chat);
  const identity=()=>({...(beta?{beta:true}:{sessionId}),proof:draft.proof,texto:draft.texto});let remaining=0;async function refresh(){try{const s=await request('/api/chat',{...identity(),status:true});remaining=s.remaining;count.textContent=u('remaining')+': '+remaining;send.disabled=remaining<=0;}catch{count.textContent=u('chatUnavailable');send.disabled=true;}}
  form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled||remaining<=0)return;const q=question.value.trim();if(q.length<3)return;send.disabled=true;question.disabled=true;const user=element('article',null,'chat-message user-message');user.append(element('strong',u('you')),element('p',q));log.append(user);question.value='';status.hidden=false;stateText.textContent=u('chatWorking');chat.setAttribute('aria-busy','true');
  const timer=setTimeout(()=>{if(!status.hidden)stateText.textContent=u('chatPreparing');},1800);
@@ -120,3 +122,25 @@ window.addEventListener('pagehide',()=>{if(delivered){draft=null;$('report-body'
 window.addEventListener('pageshow',e=>{if(e.persisted&&delivered)fail('report_delivered');});
 
 run();
+
+// Extract locally, leaving the decision to send the question to the reader.
+function questionPhotos(question){
+ const box=document.createElement('div'),tray=document.createElement('div'),note=document.createElement('p');
+ box.className='question-photos';note.setAttribute('role','status');box.append(tray,note);
+ const local=(pt,en,es)=>({pt,en,es})[document.documentElement.lang.slice(0,2)]||pt;
+ let reading=false;
+ const showError=()=>{note.textContent=local('Use uma foto legível em JPG ou PNG (até 20 MB).','Use a readable JPG or PNG (up to 20 MB).','Usa una foto legible JPG o PNG (hasta 20 MB).')};
+ const state=()=>{for(const b of tray.querySelectorAll('button'))b.disabled=reading};
+ const queue=photoQueue(tray,{showError,state,locked:()=>reading||question.disabled,onRead:async files=>{
+  reading=true;state();note.textContent=local('A ler…','Reading…','Leyendo…');
+  try{
+   const text=await readDocument(files);
+   if(!box.isConnected)return;
+   const next=[question.value,text].filter(Boolean).join('\n');
+   if(next.length>question.maxLength){note.textContent=local('Fotografe um trecho mais curto. Limite de 1200 caracteres.','Capture a shorter passage. Maximum 1200 characters.','Fotografía un fragmento más corto. Máximo 1200 caracteres.');return}
+   question.value=next;queue.reset();question.focus();
+   note.textContent=local('Reveja o texto e remova dados pessoais antes de enviar.','Review and remove personal data before sending.','Revisa y elimina datos personales antes de enviar.');
+  }catch{showError()}finally{reading=false;state()}
+ }});
+ return box;
+}
