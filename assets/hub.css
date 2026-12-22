@@ -594,3 +594,18 @@ html:has(#decision-guide[open]){overflow:hidden}
  #decision-guide .dg-head{padding:22px 46px 22px 16px}
  #decision-guide label{font-size:14px}
 }
+
+#decision-guide .dg-progress{display:flex;gap:5px;margin:1px 0 12px}
+#decision-guide .dg-progress i{height:4px;flex:1;background:var(--tb-line);border-radius:8px}
+#decision-guide .dg-progress i.filled{background:var(--tb-good)}
+#decision-guide .dg-actions{margin-top:16px;border:1px solid var(--tb-line);border-radius:14px;background:var(--tb-bg)}
+#decision-guide button.dg-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;color:var(--tb-accent);padding:12px 14px;border:0}
+#decision-guide .dg-preview:after{content:'+';font:400 22px system-ui}
+#decision-guide .dg-preview[aria-expanded=true]:after{content:'−'}
+#decision-guide .dg-pane{padding:0 12px 12px}
+#decision-guide .dg-pane[hidden]{display:none}
+#decision-guide .dg-pane textarea{box-sizing:border-box;display:block;width:100%;padding:12px;margin:0;resize:vertical;min-height:130px;font:400 16px/1.45 system-ui;color:var(--tb-text);border-radius:10px;background:var(--tb-card);border:1px solid var(--tb-line)}
+#decision-guide .dg-tools{display:flex;gap:8px;margin-top:10px}
+#decision-guide .dg-tools button{flex:1;padding:8px;color:var(--tb-accent);background:var(--tb-card);border-radius:10px;border:1px solid var(--tb-line)}
+#decision-guide .dg-tools button:hover{background:var(--tb-soft)}
+#decision-guide .dg-feedback:empty{display:none}
