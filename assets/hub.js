@@ -38,6 +38,7 @@ if(lens){
  const buttons=[...lens.querySelectorAll('button')];
  const stage=lens.querySelector('.lens-stage');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>motion.matches||document.documentElement.classList.contains('read-still');
  const group=sample.querySelector('.folio-topics');
  function paint(){
   const tabs=[...group.querySelectorAll('button')];
@@ -52,7 +53,7 @@ if(lens){
   lens.querySelector('.letterhead i').textContent='0'+(i+1)+' / 03';
   lens.querySelector('.reading span').textContent=value;
   lens.querySelector('.takeaway').textContent=sample.querySelector('.folio-insight p').textContent;
-  if(!motion.matches&&lens.dataset.step!==String(i)){
+  if(!reduced()&&lens.dataset.step!==String(i)){
    lens.querySelector('.paper').animate([{transform:'rotateY(-48deg) translateZ(40px)',opacity:.3},{transform:'rotateY(0)',opacity:1}],{duration:540,easing:'cubic-bezier(.15,.7,.2,1)'});
    lens.querySelector('.reading').animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:400});
    lens.querySelector('.scan').animate([{top:'12%',opacity:0},{opacity:1},{top:'90%',opacity:0}],{duration:850});
@@ -74,7 +75,7 @@ if(lens){
   stack.style.setProperty('--tilt',x+'deg');stack.style.setProperty('--pitch',y+'deg');
  }
  stage.onpointermove=e=>{
-  if(motion.matches||e.pointerType!=='mouse')return;
+  if(reduced()||e.pointerType!=='mouse')return;
   const r=stage.getBoundingClientRect();
   tilt(((e.clientX-r.left)/r.width-.5)*24,(.5-(e.clientY-r.top)/r.height)*18);
  };
@@ -83,11 +84,18 @@ if(lens){
  function scrollScene(){
   queued=false;
   const r=stage.getBoundingClientRect();
-  const t=motion.matches?0:Math.min(1,Math.max(0,scrollY/(r.height*1.6)));
+  const t=reduced()?0:Math.min(1,Math.max(0,scrollY/(r.height*1.6)));
   stage.style.setProperty('--turn',t*26+'deg');
   stage.style.setProperty('--lift',t*34+'px');
  }
  window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(scrollScene)}},{passive:true});
+ function resetEffects(){
+  tilt(0,0);
+  if(reduced())stage.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
+  scrollScene();
+ }
+ window.addEventListener('tb-reading-change',resetEffects);
+ motion.addEventListener?.('change',resetEffects);
  scrollScene();
 }
 
