@@ -2,7 +2,7 @@ import {photoQueue} from './photos.js';
 import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js';
 import {translate,supported,pairs,summarySupported,deviceSummary} from './workspace-translate.js';
 import {catalogue,icon,tr,link,copy,planLabels,planCost,canOpen,toolPlans} from './workspace-info.js';
-import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,bill,summary,parseDate} from './workspace-core.js';
+import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,offerTimeline,timelineCsv,bill,summary,parseDate} from './workspace-core.js';
 import {empty,validate,seal,unseal,derive,encode,decode,random,profiles,getBox,storeBox,saveFile} from './workspace-store.js';
 import {readDocument} from './workspace-reader.js';
 import {redact} from './local.js';
@@ -134,7 +134,7 @@ function archive(){
 }
 function lockedFeature(key){
  const min=toolPlans[key];
- return title(key)+`<section class="card stack review-gate"><span class="tb-sign">${icon(key)}</span>${planBadge(min)}<h2>${t(min==='premium'?'Incluído na Premium|Included in Premium|Incluido en Premium':'Incluído na Completa e na Premium|Included in Complete and Premium|Incluido en Completo y Premium')}</h2>${note(copy.planWindow)}${actions(plansLink()+loc('resumo','Voltar à área pessoal|Back to my space|Volver a mi espacio'))}</section>`+
+ return title(key)+`<section class="card stack review-gate"><span class="tb-sign">${icon(key)}</span>${planBadge(min)}<h2>${t(min==='premium'?'Incluído na Premium|Included in Premium|Incluido en Premium':'Incluído na Completa e na Premium|Included in Complete and Premium|Incluido en Completo y Premium')}</h2>${note(copy.planWindow)}${actions((key==='comparar'?btn('costDemo','Experimentar com valores fictícios|Try sample prices|Probar con precios ficticios',''):'')+plansLink()+loc('resumo','Voltar à área pessoal|Back to my space|Volver a mi espacio'))}</section>`+
  grid((min==='standard'?accessTile('standard'):'')+accessTile('premium'),min==='standard'?'wide':'full')+
  (key==='equipa'||key==='alertas'?portal():'')+(key==='cofre'?(profile?archive():card(actions(loc('conta','Abrir perfil e recuperar dados|Open profile and recover data|Abrir perfil y recuperar datos')))):'');
 }
@@ -282,20 +282,78 @@ function compareMode(){
  const el=$('#offers').elements[field+k];el.parentElement.firstChild.textContent=t(job?b:a)+(field==='promo'?'':' · '+data.currency);
  }
 }
+function costView(plans,months,demoMode=false){
+ const fmt=demoMode?n=>new Intl.NumberFormat({pt:'pt-PT',es:'es-ES',en:'en-GB'}[lang],{style:'currency',currency:'EUR'}).format(n/100):money;
+ const model=offerTimeline(plans[0],plans[1],months);
+ const {rows,periods}=model;
+ const box=document.createElement('section');
+ box.className='cost-view';
+ const month=t('Mês|Month|Mes'),tie=t('Empate|Tie|Empate');
+ const label=lead=>lead==='='?tie:t('Proposta |Offer |Oferta ')+lead;
+ const peak=Math.max(1,...rows.map(r=>Math.abs(r.diff)));
+ const step=600/months;
+ const columns=rows.map(({diff,month,lead})=>{
+  const h=diff===0?2:Math.max(3,Math.abs(diff)*82/peak);
+  return `<rect x="${(month-1)*step+step*.1}" width="${step*.8}" y="${diff<0?90-h:diff===0?89:90}" height="${h}" rx="${Math.min(4,step*.2,h/2)}" class="series-${lead==='='?'tie':lead}"/>`;
+ }).join('');
+ const summary=periods.map(p=>`<button type="button" class="cost-period" data-month="${p.start}"><span>${p.start===p.end?month:t('Meses|Months|Meses')} ${p.start}${p.start!==p.end?'–'+p.end:''}</span> <b>${label(p.lead)}</b></button>`).join('');
+ const promo=plans.map((p,i)=>p.discount&&p.forMonths&&p.forMonths<months?
+  `<p><b>${i?'B':'A'} · ${month} ${p.forMonths+1}</b> · ${fmt(p.monthly-p.discount)} → ${fmt(p.monthly)}</p>`:'').join('');
+ box.innerHTML=`
+ <div class="cost-top"><h2>${t('Qual fica mais barata?|Which costs less?|¿Cuál cuesta menos?')}</h2>${demoMode?'<small>'+t('Exemplo fictício|Fictional example|Ejemplo ficticio')+'</small>':''}</div>
+ ${demoMode?'<p>'+t('A custa 20 € por mês nos primeiros 3 meses e depois 40 €. B custa 30 € por mês, com uma taxa inicial de 20 €.|A costs €20 a month for 3 months, then €40. B costs €30 a month plus a €20 upfront fee.|A cuesta 20 € al mes durante 3 meses y después 40 €. B cuesta 30 € al mes más una cuota inicial de 20 €.')+'</p>':''}
+ <div class="cost-chart">
+ <div class="cost-readout" aria-live="polite"></div>
+ <div class="cost-key"><span>A · ${t('mais barata|costs less|más barata')}</span><span>B · ${t('mais barata|costs less|más barata')}</span></div>
+ <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90H600" stroke="currentColor" opacity=".38"/>${columns}<line class="focus-month" stroke="currentColor" stroke-width="2" y1="0" y2="180" /></svg>
+ <input type="range" min="1" max="${months}" step="1" value="${months}" aria-label="${t('Comparar até ao mês|Compare through month|Comparar hasta el mes')}" ${months===1?'disabled':''}>
+ <div class="cost-axis"><span>${month} 1</span><span>${months>1?month+' '+months:''}</span></div></div>
+ <div class="cost-stages">${summary}</div>
+ ${promo&&!demoMode?'<div class="cost-promos"><b>'+t('Fim dos descontos|When promotions end|Fin de los descuentos')+'</b>'+promo+'</div>':''}
+ <small>${t('As barras mostram a diferença acumulada. As taxas únicas entram no primeiro mês.|Bars show the cumulative gap. One-off fees are charged in month one.|Las barras indican la diferencia acumulada. Los cargos únicos se aplican el primer mes.')}</small>
+ ${demoMode?'':'<button type="button" class="secondary minor cost-csv">'+t('Descarregar mês a mês (CSV)|Download monthly breakdown (CSV)|Descargar detalle mensual (CSV)')+'</button>'}`;
+ const slider=box.querySelector('input'),line=box.querySelector('line');
+ function draw(){
+  const row=rows[Number(slider.value)-1],index=row.month;
+  const verdict=month+' '+index+' · '+label(row.lead)+(row.diff?' '+t('poupa |saves |ahorra ')+fmt(Math.abs(row.diff)):'');
+  const total=t('Total até aqui|Total so far|Total hasta ahora'),due=t('Neste mês|This month|Este mes');
+  box.querySelector('.cost-readout').innerHTML=`<strong>${verdict}</strong><div><span>${total}</span><b>A · ${fmt(row.totals[0])}</b><b>B · ${fmt(row.totals[1])}</b><span>${due}</span><b>A · ${fmt(row.charges[0])}</b><b>B · ${fmt(row.charges[1])}</b></div>`;
+  slider.setAttribute('aria-valuetext',verdict);
+  for(const key of ['x1','x2'])line.setAttribute(key,(index-.5)*step);
+  box.querySelectorAll('rect').forEach((el,i)=>el.style.opacity=i<index?'1':'.27');
+  box.querySelectorAll('.cost-period').forEach((el,i)=>el.setAttribute('aria-pressed',String(index>=periods[i].start&&index<=periods[i].end)));
+ }
+ slider.oninput=draw;
+ box.querySelector('svg').onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect();slider.value=1+Math.floor((e.clientX-r.left)*months/r.width);draw();
+ };
+ for(const button of box.querySelectorAll('.cost-period'))button.onclick=()=>{slider.value=button.dataset.month;draw()};
+ const csv=box.querySelector('.cost-csv');
+ if(csv)csv.onclick=()=>saveFile(timelineCsv(rows,lang,data.currency),'Transparent-comparacao.csv','text/csv;charset=utf-8');
+ draw();return box;
+}
+function sampleCosts(){
+ const demo=costView([{monthly:4000,fee:0,discount:2000,forMonths:3},{monthly:3000,fee:2000,discount:0,forMonths:0}],12,true);
+ pop('<div class="stack">'+actions(btn('close','Fechar|Close|Cerrar','secondary minor'))+'</div>');
+ dialog.firstElementChild.append(demo);
+ dialog.scrollTop=0;
+}
 function compareResult(x){
  const job=x.kind==='3',months=Number(x.months);
  const rows=['A','B'].map(k=>{
   const monthly=moneyVal(x['price'+k]),fee=moneyVal(x['fee'+k]),discount=moneyVal(x['off'+k]),forMonths=Number(x['promo'+k]);
-  const total=offer({monthly,fee,discount,forMonths},months);
-  return {name:x['name'+k].trim()||k,terms:x['terms'+k],total};
+  const total=offer({monthly,fee,discount,forMonths:job?forMonths:Math.min(months,forMonths)},months);
+  return {name:x['name'+k].trim()||k,terms:x['terms'+k],total,monthly,fee,discount,forMonths};
  });
+ const chart=job?null:costView(rows,months);
  const d=rows[0].total-rows[1].total,winner=rows[(job?d>0:d<0)?0:1];
  output(head('Comparação|Comparison|Comparativa',print())+
- grid(rows.map(r=>kpi(esc(r.name).replaceAll('|','&#124;'),money(r.total),money(r.total/months)+' / '+t('mês|month|mes'))).join(''))+
+ grid(rows.map((r,i)=>kpi((r.name===(i?'B':'A')?'':(i?'B · ':'A · '))+esc(r.name).replaceAll('|','&#124;'),money(r.total),money(r.total/months)+' / '+t('mês|month|mes'))).join(''))+
  `<div class="notice"><strong>${d===0?t('O total é igual.|Equal totals.|Los totales son iguales.'):esc(winner.name)+' · '+money(Math.abs(d))+' '+(job?t('a mais|more|más'):t('a menos|less|menos'))}</strong></div>`+
  rows.filter(r=>r.terms).map(r=>`<p><b>${esc(r.name)}</b> · ${esc(r.terms)}</p>`).join('')+
  note('Confirme duração, exclusões e custos de saída antes de decidir.|Review term, exclusions and exit fees before deciding.|Confirme duración, exclusiones y costes de salida.')+
- actions(btn('history','Guardar comparação|Save comparison|Guardar comparación')),'tool_compare');
+ actions(btn('history','Guardar comparação|Save comparison|Guardar comparación')), 'tool_compare');
+ if(chart){$('#output .notice').after(chart);$('#output').scrollIntoView({block:'start'})}
 }
 function predictions(){
  const candidates=recurring(data.entries,data.subs);
@@ -454,8 +512,8 @@ const portal=()=>'<div id="portal" class="stack" hidden></div>';
 const renderers={equipa:()=>title('equipa')+portal(),resumo:dashboard,faturas:bills,proteger:()=>toolText('proteger','Verificar mensagem|Check message|Verificar mensaje'),comparar:compare,subscricoes:subscriptions,financas:finance,alertas:reminders,cofre:vault,assistente:assistant,conta:account};
 function render(scroll=true){
  epoch++;const current=location.hash.slice(1)==='conta-erro'?'conta':location.hash.slice(1);
- const linked=caseLinks.indexOf(current);
- route=linked>=0?'proteger':Object.hasOwn(renderers,current)?current:'resumo';
+ const linked=caseLinks.indexOf(current),showCosts=current==='comparar/exemplo';
+ route=showCosts?'comparar':linked>=0?'proteger':Object.hasOwn(renderers,current)?current:'resumo';
  document.title=t(catalogue[route][0])+' | Transparent.bond';
  document.documentElement.lang=lang==='pt'?'pt-PT':lang;
  $('#lang').value=lang;$('#go-home').textContent=t('Início|Home|Inicio');$('#go-contracts').textContent=t(catalogue.contratos[0]);
@@ -495,6 +553,7 @@ function render(scroll=true){
  if(route==='subscricoes'&&$('#sim'))simulate();
  if(route==='assistente'&&$('#online'))setupAssistant();
  if(scroll){window.scrollTo(0,0);view.focus({preventScroll:true})}
+ if(showCosts){history.replaceState(null,'',location.pathname+location.search+'#comparar');sampleCosts()}
  if(linked>=0){
   history.replaceState(null,'',location.pathname+location.search+'#proteger');
   openCases(linked);
@@ -609,8 +668,10 @@ function importStatement(text,n=0,more=false){
 
 function example(){
  if(route==='comparar'){
-  const f=$('#offers');f.reset();compareMode();
-  for(const [key,val] of Object.entries({priceA:35,priceB:32,feeA:0,feeB:35,offA:10,promoA:3}))f.elements[key].value=val;
+  const f=$('#offers');
+  if(f.elements.priceA.value||f.elements.priceB.value||f.querySelector('.photo-actions li'))return sampleCosts();
+  f.reset();compareMode();
+  for(const [key,val] of Object.entries({priceA:40,priceB:30,feeA:0,feeB:20,offA:20,promoA:3}))f.elements[key].value=val;
  }else{
   const area=view.querySelector('textarea[name=text]');
   area.value=t(({faturas:'Luz Exemplo\nEletricidade\nConsumo 26,00 €\nTaxa de serviço 2,00 €\nIVA 6,44 €\nTotal a pagar 34,44 €\nPagar até |Example Power\nElectricity 26.00 €\nService fee 2.00 €\nVAT 6.44 €\nTotal due 34.44 €\nDue date |Energía Ejemplo\nElectricidad 26,00 €\nTasa de servicio 2,00 €\nIVA 6,44 €\nTotal a pagar 34,44 €\nVencimiento ',proteger:'Urgente! A sua encomenda está bloqueada. Pague uma taxa de entrega e confirme o código SMS em http://envio.example|Urgent! Your delivery is on hold. Pay now and enter your verification code at http://delivery.example|¡Urgente! Su paquete está bloqueado. Pague y confirme el código SMS en http://envio.example',assistente:'O contrato tem uma duração de 12 meses. A mensalidade é de 25 €. A renovação é automática. O cancelamento exige 30 dias de aviso prévio.|The contract lasts 12 months. The fee is €25 per month. It automatically renews. Cancellation requires 30 days notice.|El contrato dura 12 meses. El coste es de 25 € al mes. Se renueva automáticamente. La cancelación exige 30 días de aviso.'})[route]);
@@ -746,6 +807,7 @@ async function action(a,key){
     alertsEnabled=true;message('Avisos ativados enquanto este separador estiver aberto.|Alerts enabled while this tab is open.|Avisos activados en esta pestaña.');notifyNow();
    }else message('Permissão recusada. Use o calendário.|Permission denied. Use the calendar.|Permiso denegado. Use el calendario.');break}
   case 'example':example();break;
+  case 'costDemo':sampleCosts();break;
   case 'messageCase':openCases(Number(key));break;
   case 'shareCase':await shareCase(Number(key));break;
   case 'tryMessage':close();$('#tool textarea')?.focus();break;

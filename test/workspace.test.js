@@ -119,3 +119,25 @@ test('scanning continues after the display limit and handles invisible breaks',(
  assert.ok(r.hits.includes('short')&&r.hits.includes('http'));
  assert.equal(r.evidence.pay,'pagamento');
 });
+import {offerTimeline,timelineCsv} from '../assets/workspace-core.js';
+test('monthly comparison handles fees, a tie and a change of leader',()=>{
+ const a={monthly:4000,fee:0,discount:2000,forMonths:3},b={monthly:3000,fee:2000,discount:0,forMonths:0};
+ const {rows,periods}=offerTimeline(a,b,12);
+ assert.deepEqual(periods.map(p=>[p.start,p.end,p.lead]),[[1,7,'A'],[8,8,'='],[9,12,'B']]);
+ assert.deepEqual(rows[0].charges,[2000,5000]);assert.deepEqual(rows[3].charges,[4000,3000]);
+ assert.deepEqual(rows[11].totals,[offer(a,12),offer(b,12)]);
+ assert.equal(rows[11].diff,4000);
+ assert.match(timelineCsv(rows,'pt','EUR'),/1;20,00;50,00;20,00;50,00;-30,00/);
+ assert.match(timelineCsv(rows,'en','EUR'),/12,40.00,30.00,420.00,380.00,40.00/);
+});
+test('a short window does not end a longer promotion',()=>{
+ const p={monthly:1001,fee:100,discount:101,forMonths:12,name:'=secret'};
+ const {rows,periods}=offerTimeline(p,p,6);
+ assert.equal(rows[5].totals[0],5500);assert.deepEqual(periods,[{start:1,end:6,lead:'='}]);
+ assert.ok(!timelineCsv(rows,'es','EUR').includes('secret'));
+ for(const n of [0,121,1.5,NaN])assert.throws(()=>offerTimeline(p,p,n));
+ assert.throws(()=>offerTimeline({...p,forMonths:121},p,24));
+ assert.throws(()=>offerTimeline({...p,discount:1002},p,12));
+ assert.throws(()=>timelineCsv(rows,'en','=1+1'));
+ assert.equal(offerTimeline(p,p,120).rows.length,120);
+});

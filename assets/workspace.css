@@ -191,3 +191,35 @@ document-photos .stack{margin:12px 0}
 .case-lab .actions{gap:6px}
 .case-lab .actions button{flex:auto}
 @media(max-width:540px){.signals li{flex-direction:column;gap:6px}.signals mark{max-width:100%}.case-lab .actions button{padding:8px;font-size:12px}}
+
+/* Offer comparison */
+.cost-view{display:grid;gap:15px;min-width:0;margin-block:12px}
+.cost-view :is(h2,p){margin:0}
+.cost-view small{color:var(--tb-note);font-size:13px;line-height:1.55}
+.cost-top,.cost-key,.cost-axis,.cost-stages{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.cost-chart{background:linear-gradient(145deg,#102e5d,#071a35);border:1px solid #264365;border-radius:20px;padding:22px;color:#eff7ff;min-width:0}
+.cost-readout strong{font:500 clamp(20px,2.4vw,27px)/1.2 Georgia,serif;letter-spacing:-.03em}
+.cost-readout>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:17px 0 20px;font-size:14px}
+.cost-readout span,.cost-axis{color:#c3d7ef}
+.cost-readout b{overflow-wrap:anywhere;font-weight:600}
+.cost-key,.cost-axis{font-size:12px;font-weight:550}
+.cost-key span:first-child,.cost-readout b:nth-of-type(odd){color:#87d4ff}
+.cost-key span:last-child,.cost-readout b:nth-of-type(even){color:#78edd2}
+.cost-chart svg{display:block;width:100%;height:160px;cursor:crosshair;margin:10px 0}
+.cost-chart .series-A{fill:#87d4ff}
+.cost-chart .series-B{fill:#78edd2}
+.cost-chart .series-tie{fill:white}
+.cost-chart input[type=range]{width:100%;display:block;cursor:pointer;margin:0;padding:0;accent-color:#b8dcff;min-height:34px;background:transparent;border:0}
+.cost-stages{justify-content:flex-start}
+.cost-stages .cost-period{display:flex;gap:6px;flex:auto;background:var(--tb-bg);border:1px solid var(--tb-line);color:var(--tb-text);font-size:13px;padding:9px;border-radius:14px}
+.cost-period[aria-pressed=true]{border-color:var(--tb-accent);background:var(--tb-soft)}
+.cost-promos{display:grid;gap:4px;padding-left:13px;border-left:3px solid var(--tb-accent);font-size:14px}
+.cost-csv{justify-self:start}
+#output:has(.cost-view){scroll-margin-block:22px}
+@media(max-width:600px){
+ .cost-chart{padding:16px 13px}.cost-chart svg{height:112px}
+ .cost-readout>div{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}
+ .cost-readout span{grid-column:1/-1;font-size:12px}
+ .cost-key{font-size:11px}
+}
+@media print{.cost-chart{print-color-adjust:exact;-webkit-print-color-adjust:exact}.cost-stages button.cost-period{display:flex}.cost-chart input,.cost-view .cost-csv{display:none!important}.cost-view{break-inside:avoid}}

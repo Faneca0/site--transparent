@@ -196,3 +196,36 @@ export function dayList(data){
  }
  return [...days].sort((a,b)=>a-b);
 }
+
+// Fees are due in month 1. Compare only the part of each promotion inside the horizon.
+export function offerTimeline(a,b,months){
+ if(!Number.isInteger(months)||months<1||months>120)throw Error('invalid');
+ const plans=[a,b];
+ for(const p of plans){
+  if(!Number.isSafeInteger(p.forMonths)||p.forMonths<0||p.forMonths>120)throw Error('invalid');
+  const total=offer({...p,forMonths:Math.min(months,p.forMonths)},months);
+  if(!Number.isSafeInteger(total)||!Number.isSafeInteger(p.monthly*months+p.fee))throw Error('invalid');
+ }
+ const totals=[0,0],periods=[],rows=[];
+ for(let month=1;month<=months;month++){
+  const charges=plans.map((p,i)=>{
+   const charge=p.monthly-(month<=p.forMonths?p.discount:0)+(month===1?p.fee:0);
+   totals[i]+=charge;
+   return charge;
+  });
+  const diff=totals[0]-totals[1],lead=diff===0?'=':diff<0?'A':'B';
+  if(periods.at(-1)?.lead===lead)periods.at(-1).end=month;
+  else periods.push({start:month,end:month,lead});
+  rows.push({month,charges,totals:[...totals],diff,lead});
+ }
+ return {rows,periods};
+}
+
+// Only fixed column labels and numeric values are exported. No contract or user labels.
+export function timelineCsv(rows,lang,currency){
+ const en=lang==='en',sep=en?',':';';
+ const header=({pt:['Mês','Mensal A','Mensal B','Acumulado A','Acumulado B','Diferença A menos B'],es:['Mes','Mensual A','Mensual B','Acumulado A','Acumulado B','Diferencia A menos B'],en:['Month','Monthly A','Monthly B','Total A','Total B','Difference A minus B']})[lang];
+ if(!header||!/^[A-Z]{3}$/.test(currency))throw Error('invalid');
+ const amount=n=>{if(!Number.isSafeInteger(n))throw Error('invalid');return (n/100).toFixed(2).replace('.',en?'.':',')};
+ return '\ufeff'+[header.map((s,i)=>i?s+' ('+currency+')':s).join(sep),...rows.map(({month,charges,totals,diff})=>[month,...[...charges,...totals,diff].map(amount)].join(sep))].join('\r\n');
+}
