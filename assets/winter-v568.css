@@ -39,18 +39,28 @@ html.winter-2026 body .site-header.page-header .nav{padding-block:12px 6px}
 
 /* Snow resting on menus and New Year greeting */
 @media screen{
- .winter-2026{--snow-edge:url('/assets/winter-snow-v568.svg') center top/154px 100% repeat-x}
+ .winter-2026{--snow-edge:url('/assets/snowbank.svg') center top/174px 100% repeat-x}
  .winter-2026 .winter-cap,.winter-2026 .menu-holly,.winter-2026 .year-spark,
  .winter-2026 .year-spark:after{position:absolute;pointer-events:none;user-select:none}
- html.winter-2026 body .winter-cap{opacity:1;filter:drop-shadow(0 1px 1px #32619b33);inset:0 0 auto;height:16px;background:var(--snow-edge);border-radius:inherit}
+ html.winter-2026 body .winter-cap{opacity:1;filter:drop-shadow(0 1px 1px #32619b33);inset:-5px 0 auto;height:25px;background:var(--snow-edge);border-radius:inherit}
  .winter-2026 .site-header>.festive-lights{z-index:1;opacity:.94}
- .winter-2026 .glass-tabbar>.winter-cap{height:11px;border-radius:20px 20px 0 0}
- .winter-2026 :is(.mobile-nav-toggle,.nav-cta,#nav>a:first-child,.mobile-open){position:relative}
- .winter-2026 :is(.mobile-nav-toggle,.nav-cta,#nav>a:first-child,.mobile-open):before{
-  content:"";position:absolute;pointer-events:none;inset:-2px 6% auto;height:10px;
-  background:var(--snow-edge);border-radius:50% 50% 35% 35%;filter:drop-shadow(0 1px 1px #26609a40)
+ html.winter-2026 body .glass-tabbar>.winter-cap{height:21px;inset:-8px 3% auto;border-radius:20px;z-index:1}
+ html.winter-2026 body nav.glass-tabbar{overflow:visible!important}
+ .winter-2026 :is(.mobile-nav-toggle,.nav-cta,#nav>a:first-child,.mobile-open,.site-header nav>a,#nav summary,#tb-tools a){position:relative}
+ .winter-2026 :is(.mobile-nav-toggle,.nav-cta,#nav>a:first-child,.mobile-open,.site-header nav>a,#nav summary,#tb-tools a):before{
+  content:"";position:absolute;pointer-events:none;inset:-11px 1% auto;height:21px;z-index:1;
+  background:var(--snow-edge);background-size:100% 100%;border-radius:45% 45% 7px 7px;filter:drop-shadow(0 2px 1px #26609a52)
  }
- .winter-2026 .menu-holly{width:24px;height:21px;background:url('/assets/holly-573.svg') center/contain no-repeat;right:5px;top:0;transform:rotate(15deg)}
+ .winter-2026 .site-header nav>a:before{top:-15px!important;height:15px!important}
+ .winter-2026 .site-header nav.mobile-open:before{content:none!important}
+ .winter-2026 .site-header nav.mobile-open>a:before{top:-3px!important;height:16px!important}
+ .winter-2026 #nav summary:before,.winter-2026 #nav>a:first-child:before{top:-5px;height:15px}
+ .winter-2026 #tb-tools a:before{height:23px;top:-12px}
+ .winter-2026 .mobile-nav-toggle:after{z-index:2}
+ .winter-2026 .home-page .home-hub>.tb-welcome>.snow-ledge{
+  position:absolute;inset:-10px 0 auto;height:30px;pointer-events:none;background:var(--snow-edge);background-size:220px 100%;z-index:1
+ }
+ .winter-2026 .menu-holly{z-index:2;width:24px;height:21px;background:url('/assets/holly-573.svg') center/contain no-repeat;right:5px;top:0;transform:rotate(15deg)}
  .winter-2026 .site-header nav:not(.mobile-open)>.menu-holly{display:none}
  .winter-2026 .mobile-nav-toggle:after{content:"";position:absolute;pointer-events:none;top:-6px;right:-5px;width:18px;height:18px;background:url('/assets/holly-573.svg') center/contain no-repeat}
  .winter-2026 .christmas-greeting{position:relative;isolation:isolate;padding-inline:clamp(34px,10vw,112px)}

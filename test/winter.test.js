@@ -13,7 +13,7 @@ test('menu snow and festive bursts use local decorative assets',()=>{
  for(const name of ['winter-cap','menu-holly','year-spark']){
   assert.ok(js.includes(name));assert.ok(css.includes('.'+name));
  }
- for(const asset of ['winter-snow-v568.svg','year-spark.svg','holly-573.svg']){
+ for(const asset of ['snowbank.svg','year-spark.svg','holly-573.svg']){
   assert.ok(css.includes('/assets/'+asset));assert.ok(readFileSync(new URL('../assets/'+asset,import.meta.url),'utf8').includes('<svg'));
  }
 });

@@ -20,6 +20,7 @@ export function mountWinter(doc=document){
  adorn('.glass-tabbar,.site-header nav','menu-holly');
  if(doc.body.classList.contains('report-print'))return;
  adorn('body','winter-snowfall');
+ adorn('.home-page .tb-welcome','snow-ledge');
  adorn('.home-page .folio-demo','holly-sprig');
 }
 if(typeof document!=='undefined')mountWinter();
