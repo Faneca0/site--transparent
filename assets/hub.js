@@ -51,7 +51,7 @@ if(lens){
   lens.querySelector('.paper b').textContent=sample.querySelector('[data-f="example"]').textContent;
   lens.querySelector('.letterhead i').textContent='0'+(i+1)+' / 03';
   lens.querySelector('.reading span').textContent=value;
-  lens.querySelector('.sr-only').textContent=sample.querySelector('.folio-insight p').textContent;
+  lens.querySelector('.takeaway').textContent=sample.querySelector('.folio-insight p').textContent;
   if(!motion.matches&&lens.dataset.step!==String(i)){
    lens.querySelector('.paper').animate([{transform:'rotateY(-48deg) translateZ(40px)',opacity:.3},{transform:'rotateY(0)',opacity:1}],{duration:540,easing:'cubic-bezier(.15,.7,.2,1)'});
    lens.querySelector('.reading').animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:400});
@@ -103,4 +103,64 @@ if(dock&&'IntersectionObserver' in window){
   dock.classList.toggle('dock-away',visible.size>0);
  },{rootMargin:'0px 0px 32px 0px'});
  document.querySelectorAll('.page-footer,#checkout-button,#photo-actions').forEach(el=>observer.observe(el));
+}
+
+// Short fictional cases. Answers stay on this page and never enter analytics.
+const challenge=document.getElementById('challenge');
+if(challenge){
+ const cases=[
+  {
+   question:'Quanto custa o primeiro ano?|How much is the first year?|¿Cuánto cuesta el primer año?',
+   summary:'A mensalidade anunciada é de 15 € nos primeiros 3 meses. Depois sobe para 30 €. Não há outras taxas.|The advertised fee is €15 a month for the first 3 months, then €30 a month. There are no other fees.|La cuota anunciada es de 15 € al mes los primeros 3 meses. Después sube a 30 €. No hay otros cargos.',
+   choices:['180 €|€180|180 €','315 €|€315|315 €','360 €|€360|360 €'],answer:1,
+   result:'São 315 € no primeiro ano.|The first year costs €315.|El primer año cuesta 315 €.',
+   why:'São 45 € nos três meses de promoção e 270 € nos nove seguintes. Procure a data em que o desconto termina.|That’s €45 for the promotional period and €270 for the next nine months. Check when the discount ends.|Son 45 € durante la promoción y 270 € los nueve meses siguientes. Busca cuándo termina el descuento.',
+   action:'Analisar o meu contrato|Review my contract|Analizar mi contrato',url:'/analisar.html?plano=free'
+  },
+  {
+   question:'Pagava para receber a encomenda?|Would you pay for this delivery?|¿Pagarías para recibir el paquete?',
+   summary:'Recebe um SMS inesperado. “A entrega está suspensa. Pague 1,99 € nesta ligação nos próximos 15 minutos.”|An unexpected text says “Delivery on hold. Pay €1.99 using this link in the next 15 minutes.”|Recibes un SMS inesperado. «Entrega suspendida. Paga 1,99 € en este enlace en los próximos 15 minutos».',
+   choices:['Pagar já|Pay now|Pagar ya','Verificar na aplicação oficial|Check the official app|Verificar en la app oficial'],answer:1,
+   result:'Confirme junto da transportadora.|Check with the delivery company.|Consulta con la empresa de transporte.',
+   why:'A urgência e o pedido de pagamento são sinais de alerta. Abra a aplicação oficial diretamente, sem tocar na ligação do SMS.|The tight deadline and payment request are warning signs. Open the official app directly, without using the link in the text.|La urgencia y la solicitud de pago son señales de alerta. Abre la aplicación oficial sin pulsar el enlace del SMS.',
+   action:'Verificar uma mensagem|Check a message|Verificar un mensaje',url:'/espaco.html#proteger'
+  },
+  {
+   question:'Qual é o último dia para avisar?|When is the notice deadline?|¿Cuál es el último día para avisar?',
+   summary:'Neste exemplo, o serviço renova a 31 de maio. O aviso tem de chegar pelo menos 30 dias seguidos antes da renovação.|In this example, the service renews on 31 May. Notice must arrive at least 30 calendar days before renewal.|En este ejemplo, el servicio se renueva el 31 de mayo. El aviso debe llegar al menos 30 días naturales antes.',
+   choices:['1 de maio|1 May|1 de mayo','15 de maio|15 May|15 de mayo','30 de maio|30 May|30 de mayo'],answer:0,
+   result:'O aviso tem de chegar até 1 de maio.|Notice must arrive by 1 May.|El aviso debe llegar el 1 de mayo como máximo.',
+   why:'Entre 1 e 31 de maio há 30 dias. Neste exemplo conta a receção do aviso. Confirme no seu contrato o prazo e o meio de envio.|There are 30 days between 1 May and 31 May. Here the date of receipt counts. Check the notice period and delivery method in your contract.|Del 1 al 31 de mayo hay 30 días. Aquí cuenta la recepción. Revisa el plazo y la forma de envío en tu contrato.',
+   action:'Explorar o relatório de exemplo|View sample report|Ver informe de ejemplo',url:'/exemplo.html'
+  }
+ ];
+ let current=0,picked=null;
+ const find=key=>challenge.querySelector(key);
+ const label=s=>tr(s,document.documentElement.lang.slice(0,2));
+ function drawCase(){
+  const item=cases[current],result=find('.case-result');
+  find('.case-index').textContent='0'+(current+1)+' / 03';
+  find('#case-question').textContent=label(item.question);
+  find('.case-summary').textContent=label(item.summary);
+  find('.case-options').replaceChildren(...item.choices.map((choice,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=label(choice);
+   if(picked!==null){
+    b.disabled=true;
+    if(i===item.answer){b.className='correct';b.textContent='✓ '+b.textContent}
+    else if(i===picked){b.className='miss';b.textContent='× '+b.textContent}
+   }
+   b.onclick=()=>{picked=i;drawCase();result.focus({preventScroll:true});result.scrollIntoView({block:'nearest'})};
+   return b;
+  }));
+  result.hidden=picked===null;
+  find('.case-result strong').textContent=(picked===item.answer?label('Acertou! |Correct! |¡Correcto! '):'')+label(item.result);
+  find('.case-result p').textContent=label(item.why);
+  find('.case-result a').textContent=label(item.action)+' →';find('.case-result a').href=item.url;
+ }
+ find('.case-next').onclick=()=>{
+  current=(current+1)%cases.length;picked=null;drawCase();find('#case-question').focus({preventScroll:true});
+  challenge.scrollIntoView({block:'nearest'});
+ };
+ drawCase();challenge.hidden=false;
+ new MutationObserver(drawCase).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }

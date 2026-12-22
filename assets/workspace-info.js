@@ -27,6 +27,10 @@ export const toolPlans=Object.freeze({
 export const canOpen=(tier,key)=>Object.hasOwn(planPrice,tier)&&Object.hasOwn(toolPlans,key)&&planPrice[tier]>=planPrice[toolPlans[key]];
 export const planCost=(tier,lang)=>new Intl.NumberFormat(lang==='pt'?'pt-PT':lang,{style:'currency',currency:'EUR'}).format(planPrice[tier]/100);
 export const copy={
+ switchCase:'Outro desafio|Another challenge|Otro reto',
+ quick:'Desafio rápido|Quick challenge|Reto rápido',
+ contractType:'Contrato de serviços|Service agreement|Contrato de servicios',
+ tryIt:'Experimente com um exemplo|Explore an example|Prueba un ejemplo',
  photoFields:'Preenchimento por foto de despesas, subscrições e lembretes|Fill expenses, subscriptions and reminders from photos|Rellena gastos, suscripciones y recordatorios con fotos',
  photoTasks:'Criação de tarefas a partir de fotografias|Create tasks from photos|Crea tareas a partir de fotos',
  allFree:'Tudo o que inclui o Grátis|All Free features|Todo lo incluido en Gratis',
@@ -56,14 +60,14 @@ export const copy={
  extraPremium:'Comparador de propostas, sincronização cifrada e equipas|Offer comparison, encrypted sync and teams|Comparador de ofertas, sincronización cifrada y equipos',
 
  preview:'Ver exemplo|View example|Ver ejemplo',
- first:'O seu contrato,|Your contract,|Tu contrato,',
- second:'em linguagem clara.|in plain language.|en lenguaje claro.',
- lead:'Perceba quanto vai pagar, quando o contrato se renova e como pode cancelar.|See what you’ll pay, when your contract renews and how to cancel.|Descubre cuánto pagarás, cuándo se renueva tu contrato y cómo cancelarlo.',
- contract:'Analisar contrato|Review a contract|Analizar contrato',
+ first:'Antes de assinar,|Before you sign,|Antes de firmar,',
+ second:'leia as entrelinhas.|read the fine print.|lee la letra pequeña.',
+ lead:'Use uma fotografia ou um PDF para descobrir o que o seu contrato diz sobre custos, prazos e cancelamento.|Use a photo or PDF to see what your contract says about costs, dates and cancellation.|Usa una foto o un PDF para ver qué dice tu contrato sobre costes, plazos y cancelación.',
+ contract:'Analisar grátis|Review for free|Analizar gratis',
  bill:'Verificar mensagem|Check a message|Verificar mensaje',
- privacy:'Pré-análise gratuita no dispositivo, sem registo|Free on-device screening, no account required|Preanálisis gratuito en el dispositivo, sin registro',
+ privacy:'Pré-análise no seu dispositivo, sem registo|On-device screening, no account needed|Preanálisis en tu dispositivo, sin registro',
  tools:'Ferramentas|Tools|Herramientas',
- choose:'Ferramentas|Tools|Herramientas',
+ choose:'O que precisa de fazer?|What would you like to do?|¿Qué necesitas hacer?',
  space:'Área pessoal|My space|Mi espacio',
  alert:'Comparar planos|Compare plans|Comparar planes',
  about:'Pode usar as ferramentas gratuitas sem conta. Sem perfil, os registos perdem-se ao recarregar ou sair. Pode guardar ficheiros e dados cifrados neste dispositivo e exportar uma cópia. Não conseguimos recuperar a palavra-passe do cofre. Apagar os dados do navegador remove a cópia local. Guarde os ficheiros exportados num local seguro.|Free tools work without an account. Without a profile, records disappear on reload or exit. You can save encrypted data and files on this device and export a copy. We cannot recover your vault password. Clearing browser data removes the local copy. Keep exported files safe.|Puede usar las herramientas gratuitas sin cuenta. Sin perfil, los datos se pierden al recargar o salir. Puede guardar datos y archivos cifrados en este dispositivo y exportar una copia. No podemos recuperar la contraseña de su caja. Borrar los datos del navegador elimina la copia local. Guarde los archivos exportados en un lugar seguro.',
@@ -75,6 +79,6 @@ export const copy={
  signals:'O detetor usa regras locais. Pode falhar ou assinalar mensagens legítimas. Os totais, datas e projeções dependem dos dados que confirmar. Não efetuamos transferências nem cancelamos contratos por si.|The detector uses local rules and can miss or flag legitimate messages. Totals, dates and estimates depend on your inputs. We cannot transfer funds or cancel contracts for you.|El detector usa reglas locales y puede equivocarse. Los totales, fechas y cálculos dependen de sus datos. No transferimos dinero ni cancelamos contratos por usted.'
 };
 export function homeCards(lang){
- return Object.keys(catalogue).slice(0,8).map(key=>`<a class="tb-tool tb-${key}" href="${link(key)}"><span class="tb-sign">${icon(key)}</span><span class="tb-level is-${toolPlans[key]}">${tr(planLabels[toolPlans[key]],lang)}</span><strong>${tr(catalogue[key][0],lang)}</strong><span>${tr(catalogue[key][1],lang)}</span><span class="tb-go">${icon('up')}</span></a>`).join('');
+ return ['contratos','proteger','faturas','comparar','subscricoes','financas','cofre','assistente'].map(key=>`<a class="tb-tool tb-${key}" href="${link(key)}"><span class="tb-sign">${icon(key)}</span><span class="tb-level is-${toolPlans[key]}">${tr(planLabels[toolPlans[key]],lang)}</span><strong>${tr(catalogue[key][0],lang)}</strong><span>${tr(catalogue[key][1],lang)}</span><span class="tb-go">${icon('up')}</span></a>`).join('');
 }
 
