@@ -562,3 +562,35 @@ html body.home-page.has-glass-tabbar{padding-bottom:0!important}
 #sample-view .tb-cost button{background:none;border:0;box-shadow:none;padding:0;min-height:44px;color:var(--tb-accent);font:500 13px system-ui;cursor:pointer}
 .tb-cost :focus-visible{outline:2px solid var(--tb-accent);outline-offset:2px}
 @media(max-width:420px){.cost-fields{grid-template-columns:1fr .7fr}.cost-fields label:last-child{grid-column:1/-1}}
+
+/* Before you decide */
+.tb-tools-title button.decision-open,#decision-guide button{appearance:none;box-shadow:none;cursor:pointer;margin:0;font:600 14px/1.35 system-ui;letter-spacing:normal;min-height:44px}
+.tb-tools-title button.decision-open{padding:10px 18px;border:1px solid var(--tb-line);background:var(--tb-card);border-radius:24px;color:var(--tb-accent);white-space:pre}
+#decision-guide{position:fixed;inset:0;width:min(534px,93vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:0;border-radius:24px;background:var(--tb-card);color:var(--tb-text);text-align:left;box-shadow:0 24px 96px #02153450;font:400 15px/1.5 system-ui}
+#decision-guide::backdrop{background:#071d3b88;backdrop-filter:blur(7px)}
+html:has(#decision-guide[open]){overflow:hidden}
+#decision-guide .dg-head{position:relative;padding:26px 56px 26px 24px;color:#c5ddfa;font:600 11px/1.5 system-ui;text-transform:uppercase;letter-spacing:.16em;background:repeating-radial-gradient(circle at 95% 150%,transparent 0 23px,#bcdeff20 24px,transparent 25px 32px),linear-gradient(112deg,#0b2342 26%,#225583)}
+#decision-guide h2{color:white;font:400 clamp(25px,5vw,33px)/1.1 Georgia,serif;text-transform:none;letter-spacing:-.03em;margin:8px 0 0;outline:none}
+#decision-guide .dg-head button{position:absolute;right:9px;top:10px;width:44px;padding:0;border:0;background:transparent;color:white;font:300 28px system-ui}
+#decision-guide .dg-body{padding:18px 22px 22px}
+#decision-guide .dg-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#decision-guide .dg-options button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;padding:15px;text-align:left;background:var(--tb-bg);color:var(--tb-text);border:1px solid var(--tb-line);border-radius:15px;transition:background .16s}
+#decision-guide svg{color:var(--tb-accent)}
+#decision-guide .dg-options button:hover,.tb-tools-title button.decision-open:hover{background:var(--tb-soft);border-color:var(--tb-accent)}
+#decision-guide p{font:400 13px/1.5 system-ui;color:var(--tb-note);margin:15px 0 0}
+#decision-guide .dg-bar{display:flex;align-items:center;justify-content:space-between;color:var(--tb-note);font-size:12px}
+#decision-guide .dg-back{color:var(--tb-accent);padding:0;background:transparent;border:0;font-size:13px}
+#decision-guide label{display:flex;align-items:flex-start;gap:12px;margin:0;padding:15px 0;border-block:1px solid var(--tb-line);cursor:pointer;font:500 15px/1.45 system-ui;color:var(--tb-text)}
+#decision-guide label+label{border-top:0}
+#decision-guide input{appearance:auto;flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#175cba}
+#decision-guide label:has(:checked){color:var(--tb-good)}
+#decision-guide a{display:block;border-radius:13px;padding:14px 6px;margin-top:18px;background:#1355ac;text-decoration:none;text-align:center;color:white;font:600 15px/1.4 system-ui}
+#decision-guide :is(button,input,a):focus-visible,.tb-tools-title .decision-open:focus-visible{outline:2px solid var(--tb-accent);outline-offset:2px}
+#decision-guide .dg-head button:focus-visible{outline-color:white}
+@media(max-width:540px){
+ .tb-tools-title button.decision-open{margin-top:8px;font-size:13px}
+ #decision-guide .dg-body{padding:12px 14px 16px}
+ #decision-guide .dg-options button{font-size:13px;padding:12px 10px}
+ #decision-guide .dg-head{padding:22px 46px 22px 16px}
+ #decision-guide label{font-size:14px}
+}
