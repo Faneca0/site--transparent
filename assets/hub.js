@@ -36,6 +36,27 @@ if(sample?.showModal){
 const lens=document.querySelector('.lens');
 if(lens){
  const buttons=[...lens.querySelectorAll('button')];
+ const controls=lens.querySelector('.lens-controls');
+ controls.setAttribute('role','group');
+ controls.addEventListener('keydown',event=>{
+  const i=buttons.indexOf(event.target);
+  if(i<0||event.altKey||event.metaKey||event.ctrlKey)return;
+  const next=({ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:buttons.length-1})[event.key];
+  if(next===undefined)return;
+  event.preventDefault();
+  const target=buttons[(next+buttons.length)%buttons.length];
+  target.focus();target.click();
+ });
+ const startFree=document.createElement('a');
+ startFree.className='sample-start';startFree.href='/analisar.html?plano=free';
+ sample.querySelector('.folio-more')?.after(startFree);
+ function translateControls(){
+  const lang=document.documentElement.lang.slice(0,2);
+  controls.setAttribute('aria-label',tr('Temas do contrato de exemplo|Sample contract topics|Temas del contrato de ejemplo',lang));
+  startFree.textContent=tr('Analisar o meu contrato grátis|Check my contract for free|Analizar mi contrato gratis',lang);
+ }
+ translateControls();
+ new MutationObserver(translateControls).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const stage=lens.querySelector('.lens-stage');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const reduced=()=>motion.matches||document.documentElement.classList.contains('read-still');
