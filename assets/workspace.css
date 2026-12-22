@@ -223,3 +223,20 @@ document-photos .stack{margin:12px 0}
  .cost-key{font-size:11px}
 }
 @media print{.cost-chart{print-color-adjust:exact;-webkit-print-color-adjust:exact}.cost-stages button.cost-period{display:flex}.cost-chart input,.cost-view .cost-csv{display:none!important}.cost-view{break-inside:avoid}}
+
+/* Studio finish */
+@media screen{
+ body{background:var(--studio-sky);min-height:100vh}
+ #wallet-hero{background:var(--studio-ink);color:#fff;border:1px solid #214674;box-shadow:var(--studio-shadow)}
+ #wallet-hero h2{color:#fff;text-wrap:balance}
+ #wallet-hero p{color:#deedff}
+ #wallet-hero .actions a:not(.btn){color:#10345c;background:#eef6ff;border-color:#daeaff}
+ #wallet-hero .actions a.btn{background:white;color:#0b325f;border:1px solid #fff}
+ #wallet-hero .actions a:hover{background:#dcecff}
+ .review-offer{background:var(--studio-paper);box-shadow:var(--studio-shadow);grid-template-rows:auto auto 1fr auto}
+ .review-offer h2{font:500 34px/1.12 Georgia,serif;letter-spacing:-.045em}
+ .review-offer h2 small{font-family:system-ui;letter-spacing:0}
+ .review-offer p{line-height:1.65}
+ .titleline h1{letter-spacing:-.045em}
+ @media(max-width:700px){#wallet-hero{background-size:140% 60%,auto,auto;background-position:80% bottom,center,center;padding:22px 18px}}
+}
