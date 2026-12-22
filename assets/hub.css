@@ -544,3 +544,21 @@ html body.home-page.has-glass-tabbar{padding-bottom:0!important}
 .tb-questions :is(button,summary):focus-visible{outline:2px solid var(--tb-accent);outline-offset:2px}
 .tb-questions textarea:not([hidden]){display:block;width:100%;min-height:150px;font-size:16px}
 @media print{.tb-questions{display:none!important}}
+
+/* Home example · local cost preview */
+#sample-view .tb-cost{margin:14px 0 18px;border:1px solid var(--tb-line);border-radius:16px;background:var(--tb-bg);color:var(--tb-text);text-align:left;font:500 14px/1.45 system-ui}
+.tb-cost summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;padding:14px;color:var(--tb-accent);font-weight:600;list-style:none}
+.tb-cost summary::-webkit-details-marker{display:none}
+.tb-cost summary:after{content:'+';font:400 22px/1 system-ui}
+.tb-cost[open] summary:after{content:'−'}
+.tb-cost .cost-body{padding:0 14px 4px}
+.cost-fields{display:grid;grid-template-columns:1fr .68fr 1fr;gap:8px;align-items:end}
+.cost-fields label{min-width:0;font:500 12px/1.4 system-ui;color:var(--tb-note)}
+#sample-view .cost-fields input{display:block;width:100%;min-width:0;margin:5px 0 0;padding:9px 7px;height:44px;background:var(--tb-card);color:var(--tb-text);border:1px solid var(--tb-line);border-radius:9px;font:500 16px system-ui}
+#sample-view .cost-fields input[aria-invalid=true]{border-color:var(--tb-danger)}
+.cost-result{margin-top:14px;border-radius:12px;padding:15px 16px;background:radial-gradient(ellipse at 100% 0,#275b82,transparent 70%),#102947;color:#fff;overflow-wrap:anywhere}
+.cost-result span,.cost-result small{display:block;color:#d9ebff;font:500 13px/1.5 system-ui}
+.cost-result strong{display:block;margin:4px 0;font:400 clamp(24px,6vw,32px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
+#sample-view .tb-cost button{background:none;border:0;box-shadow:none;padding:0;min-height:44px;color:var(--tb-accent);font:500 13px system-ui;cursor:pointer}
+.tb-cost :focus-visible{outline:2px solid var(--tb-accent);outline-offset:2px}
+@media(max-width:420px){.cost-fields{grid-template-columns:1fr .7fr}.cost-fields label:last-child{grid-column:1/-1}}
