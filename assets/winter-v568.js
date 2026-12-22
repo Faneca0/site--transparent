@@ -17,6 +17,7 @@ export function mountWinter(doc=document){
  adorn('.site-header .brand:has(> img.brand-image)','winter-hat');
  adorn('.site-header','festive-lights');
  if(doc.body.classList.contains('report-print'))return;
+ adorn('body','winter-snowfall');
  adorn('.home-page .folio-demo','holly-sprig');
 }
 if(typeof document!=='undefined')mountWinter();
