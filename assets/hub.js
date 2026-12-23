@@ -167,7 +167,12 @@ if(challenge){
  let current=Math.max(0,routes.indexOf(location.hash)),picked=null;
  const find=key=>challenge.querySelector(key);
  const label=s=>tr(s,document.documentElement.lang.slice(0,2));
+ const follow=document.createElement('a');
+ follow.href='https://www.instagram.com/transparent.bond/';
+ follow.target='_blank';follow.rel='noopener noreferrer';
+ find('.case-result').append(document.createElement('br'),follow);
  function drawCase(){
+  follow.textContent=label('Siga a Transparent.bond no Instagram para mais desafios ↗|Follow Transparent.bond on Instagram for more quizzes ↗|Sigue a Transparent.bond en Instagram para más retos ↗');
   const item=cases[current],result=find('.case-result');
   find('.case-share').textContent=label('Partilhar desafio|Share challenge|Compartir reto');
   find('.case-status').replaceChildren();
@@ -220,6 +225,11 @@ if(challenge){
 }
 
 // Keep the visitor's figures separate from the illustrative contract.
+function campaignCosts(){
+ const q=new URLSearchParams(location.search);
+ if(q.get('utm_campaign')!=='janeiro'||!['facebook','instagram','tiktok'].includes(q.get('utm_source')?.toLowerCase()))return;
+ return new Map([['01',[8,12,0]],['05',[10,12,0]],['07',['4,50',12,0]],['10',[7,12,0]],['19',[3,3,52]],['20',[25,24,300]]]).get(q.get('utm_content'));
+}
 function installCostPreview(dialog){
  const reference=dialog?.querySelector('.folio-more');
  if(!reference)return;
@@ -235,6 +245,9 @@ function installCostPreview(dialog){
  const labels=panel.querySelectorAll('label span');
  const reset=panel.querySelector('button');
  const [title,total,detail]=panel.querySelector('.cost-result').children;
+ const values=campaignCosts();
+ const weekly=!!values&&new URLSearchParams(location.search).get('utm_content')==='19';
+ if(values)fields.forEach((f,i)=>{f.defaultValue=f.value=String(values[i])});
  const language=()=>document.documentElement.lang.slice(0,2);
  const t=value=>tr(value,language());
  function cents(value){
@@ -249,12 +262,20 @@ function installCostPreview(dialog){
   fields.forEach((field,i)=>field.setAttribute('aria-invalid',String(!valid[i])));
   if(valid.includes(false)){
    total.textContent='';
-   detail.textContent=!valid[1]?t('Indique entre 1 e 120 meses.|Enter 1 to 120 months.|Indique entre 1 y 120 meses.'):
+   detail.textContent=weekly?t('Indique o preço, 1 a 120 compras por semana e 1 a 53 semanas.|Enter price, 1–120 purchases per week and 1–53 weeks.|Indique el precio, 1–120 compras por semana y 1–53 semanas.'):!valid[1]?t('Indique entre 1 e 120 meses.|Enter 1 to 120 months.|Indique entre 1 y 120 meses.'):
     t('Use valores de 0 a 9999999,99 €, com até duas casas decimais.|Enter €0 to €9999999.99 with up to two decimals.|Use importes de 0 a 9999999,99 € con hasta dos decimales.');
    return;
   }
   const format=new Intl.NumberFormat(({pt:'pt-PT',en:'en-IE',es:'es-ES'})[language()]||'pt-PT',{style:'currency',currency:'EUR'});
   const euros=n=>format.format(n/100);
+  if(weekly){
+   if(!/^\d+$/.test(fields[2].value)||fee<100||fee>5300){
+    fields[2].setAttribute('aria-invalid','true');total.textContent='';
+    detail.textContent=t('Indique entre 1 e 53 semanas.|Enter 1 to 53 weeks.|Indique entre 1 y 53 semanas.');return;
+   }
+   total.textContent=euros(price*months*(fee/100));
+   detail.textContent=euros(price)+' × '+months+' × '+(fee/100);return;
+  }
   total.textContent=euros(price*months+fee);
   detail.textContent=months+' × '+euros(price)+(fee?' + '+euros(fee):'');
  }
@@ -263,6 +284,11 @@ function installCostPreview(dialog){
   labels[0].textContent=t('Mensalidade (€)|Monthly fee (€)|Cuota mensual (€)');
   labels[1].textContent=t('Meses|Months|Meses');
   labels[2].textContent=t('Custo inicial (€)|Upfront fee (€)|Coste inicial (€)');
+  if(weekly){
+   labels[0].textContent=t('Por compra (€)|Per purchase (€)|Por compra (€)');
+   labels[1].textContent=t('Vezes por semana|Times per week|Veces por semana');
+   labels[2].textContent=t('Semanas|Weeks|Semanas');
+  }
   title.textContent=t('Total estimado|Estimated total|Total estimado');
   reset.textContent=t('Repor valores do exemplo|Reset example values|Restablecer el ejemplo');
   calculate();
@@ -429,3 +455,83 @@ function installDecisionGuide(){
  render(-1,false);
 }
 installDecisionGuide();
+
+
+// Keep campaign attribution limited to the network. Never forward arbitrary query strings.
+function socialEntry(){
+ const q=new URLSearchParams(location.search);
+ const source=q.get('utm_source')?.toLowerCase();
+ if(!['facebook','instagram','tiktok'].includes(source))return;
+ const post=q.get('utm_campaign')==='janeiro'?q.get('utm_content'):null;
+ const action=document.querySelector('.tb-start a');
+ const preview=document.querySelector('.example-open');
+ const field=k=>document.querySelector('.tb-message [data-hub="'+k+'"]');
+ if(!action||!preview||!field('lead'))return;
+ const topics=new Map([
+ ['01','Uma subscrição de 8 € por mês custa 96 € por ano. Faça a conta com a sua mensalidade.'],
+ ['02','Recebeu um SMS sobre uma encomenda? Verifique a mensagem sem abrir a ligação.'],
+ ['03','O aviso tem de ser enviado ou recebido até à data indicada? Procure o verbo na cláusula de cancelamento.'],
+ ['04','A fatura subiu? Compare o preço base, os extras e os consumos com os do mês anterior.'],
+ ['05','Canais a 6 € e dados a 4 € por mês somam 120 € por ano. Quanto custam os seus extras?'],
+ ['06','Três meses a 25 € e nove a 35 € somam 390 €. Confirme no contrato quando termina o desconto.'],
+ ['07','Uma comissão de 4,50 € por mês custa 54 € por ano. Calcule o total das suas comissões.'],
+ ['08','Um número novo pediu dinheiro com urgência? Ligue primeiro para o contacto que já conhecia.'],
+ ['09','Procure a data de renovação e o prazo de aviso. Marque um lembrete antes da data limite.'],
+ ['10','Duas aplicações fazem o mesmo? Uma mensalidade de 7 € representa 84 € por ano.'],
+ ['11','Antes de mudar de operadora, confirme quando acaba a fidelização e quando o serviço será desligado.'],
+ ['12','Antes de arrendar, identifique o valor da caução e as rendas pagas antecipadamente.'],
+ ['13','Na fatura da luz, distinga a potência contratada em kVA da energia consumida em kWh.'],
+ ['14','Recebeu um aviso de bloqueio da conta? Contacte o banco pelo número oficial e evite a ligação da mensagem.'],
+ ['15','Compare o salário, o horário, o local e a duração escritos na proposta com o que ficou combinado.'],
+ ['16','Dois seguros incluem assistência em viagem? Compare as pessoas cobertas, os destinos e as exclusões.'],
+ ['17','Vai reclamar? Reúna o nome da empresa, a referência, as datas, as provas e o pedido. Verifique o que ficou escrito no contrato.'],
+ ['18','Uma loja desconhecida pede pagamento imediato? Verifique o endereço antes de avançar.'],
+ ['19','Uma compra de 3 €, três vezes por semana, soma 468 € em 52 semanas. Faça a conta com os seus valores.'],
+ ['20','25 € por mês durante 24 meses mais 300 € de instalação dão 900 €. Compare com 720 € a 30 € por mês sem instalação.']
+ ]);
+ const scam=['02','08','14','18'].includes(post);
+ const values=campaignCosts();
+ const guides=new Map([['04','telecomunicacoes'],['06','telecomunicacoes'],['11','telecomunicacoes'],['12','arrendamento'],['13','energia'],['15','trabalho'],['16','seguros']]);
+ const free='/analisar.html?plano=free&utm_source='+source;
+ function adapt(){
+  const pt=document.documentElement.lang.startsWith('pt');
+  if(pt&&topics.has(post))field('lead').textContent=topics.get(post);
+  action.href=free;
+  if(pt&&scam){
+   field('first').textContent='Parece uma burla?';
+   field('second').textContent='Verifique primeiro.';
+   field('contract').textContent='Verificar grátis';
+   field('privacy').textContent='Não introduza palavras-passe nem códigos de acesso.';
+   action.href='/espaco.html?utm_source='+source+'#proteger';
+  }else if(pt&&values){
+   field('first').textContent='Quanto custa';
+   field('second').textContent='no total?';
+   preview.textContent='Fazer a conta';
+  }else if(pt&&guides.has(post)){
+   field('first').textContent='Antes de decidir,';
+   field('second').textContent='veja os detalhes.';
+   preview.textContent='Ler o guia';
+  }
+  preview.href=pt&&guides.has(post)?'/contratos/'+guides.get(post)+'.html?utm_source='+source:'/exemplo.html';
+  if(pt&&guides.has(post))preview.removeAttribute('aria-haspopup');
+  else preview.setAttribute('aria-haspopup','dialog');
+  for(const a of document.querySelectorAll('a[href^="/analisar.html?"],#tb-tools a,.case-result a')){
+   const url=new URL(a.href);
+   if(url.origin!==location.origin)continue;
+   url.searchParams.set('utm_source',source);a.href=url.href;
+  }
+ }
+ adapt();
+ new MutationObserver(adapt).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ challenge?.addEventListener('click',adapt);
+ preview.addEventListener('click',e=>{
+  if(!document.documentElement.lang.startsWith('pt'))return;
+  if(guides.has(post)){e.stopImmediatePropagation();return}
+  if(!values||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const panel=sample?.querySelector('.tb-cost');
+  if(!panel)return;
+  panel.open=true;
+  requestAnimationFrame(()=>{if(sample.open){panel.querySelector('summary').focus();panel.scrollIntoView({block:'center',behavior:'instant'})}});
+ },true);
+}
+socialEntry();
