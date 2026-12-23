@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-PT"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto pode poupar por ano? Simulador grátis | Transparent.bond</title>
+<meta name="description" content="Calcule em cinco perguntas quanto poderia poupar ao reduzir despesas. Sem registo. Os valores ficam no seu dispositivo.">
+<link rel="canonical" href="https://transparent.bond/poupar.html">
+<meta property="og:title" content="Quanto pode poupar em 12 meses?">
+<meta property="og:description" content="Cinco perguntas sobre despesas do dia a dia. Faça a sua conta e desafie um amigo.">
+<meta property="og:url" content="https://transparent.bond/poupar.html">
+<meta property="og:image" content="https://transparent.bond/assets/logo-v51.png">
+<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/poupar.css">
+<script type="module" src="/assets/poupar.js"></script>
+</head><body>
+<header><a href="/">Transparent.bond</a><a href="/#ferramentas">Ferramentas ↗</a></header>
+<main>
+<section><span class="tag">Simulador gratuito</span>
+<h1>Quanto pode poupar <em>num ano?</em></h1>
+<p>Indique apenas o que conseguiria reduzir em cada categoria. Conte cada despesa uma única vez.</p>
+<small>Sem registo. Os valores ficam neste dispositivo.</small></section>
+<noscript>Ative o JavaScript para calcular a estimativa.</noscript>
+<form hidden novalidate autocomplete="off">
+<div class="progress"><b id="step"></b><progress value="1" max="5" aria-label="Progresso"></progress></div>
+<h2 tabindex="-1" id="question"></h2><p id="hint"></p>
+<label id="amount" for="value"></label>
+<div class="input"><input id="value" type="text" inputmode="decimal" maxlength="10" aria-describedby="hint error" placeholder="0,00"><b>€</b></div>
+<p role="alert" id="error"></p>
+<div class="buttons"><button id="back" type="button">Voltar</button><button class="primary" id="next">Continuar →</button></div>
+<button type="button" class="plain" id="skip">Não se aplica · contar 0 €</button>
+</form>
+<article hidden>
+<span class="tag">Redução estimada em 12 meses</span>
+<h2 tabindex="-1" id="total"></h2><strong id="monthly"></strong>
+<p id="advice"></p><dl></dl>
+<small>Despesas mensais × 12 e semanais × 52. A estimativa pressupõe que mantém as reduções durante um ano. Confirme eventuais custos de cancelamento.</small>
+<a id="analyse" class="primary" href="/analisar.html?plano=free">Analisar contrato grátis →</a>
+<hr>
+<label class="choice"><input type="checkbox" id="include"> Incluir o total anual na mensagem</label>
+<div class="buttons"><button id="share">Desafiar um amigo</button><button id="copy">Copiar ligação</button></div>
+<p id="status" role="status"></p><textarea hidden readonly aria-label="Mensagem para copiar"></textarea>
+<div class="buttons"><button id="edit" class="plain">Rever valores</button><button id="reset" class="plain">Recomeçar</button></div>
+</article>
+</main><footer><a href="https://www.instagram.com/transparent.bond/" target="_blank" rel="noopener noreferrer">Mais desafios no Instagram ↗</a><a href="/privacidade.html">Privacidade</a></footer>
+</body></html>
