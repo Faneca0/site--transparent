@@ -1,0 +1,7 @@
+.home-page a.savings-link{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px clamp(18px,3vw,34px);margin:18px auto 24px;width:100%;max-width:1180px;box-sizing:border-box;border-radius:22px;border:1px solid #9dbddd70;background:linear-gradient(112deg,#0d2441,#144776);color:#fff;text-decoration:none}
+.savings-link small{display:block;color:#a5efdb;font:600 11px/1.6 system-ui;letter-spacing:.11em;text-transform:uppercase;margin-bottom:6px}
+.savings-link strong{font:400 clamp(23px,3vw,34px)/1.13 Georgia,serif;letter-spacing:-.03em}
+.savings-link b{font:600 15px system-ui;color:#082747;background:#e6f4ff;border-radius:30px;padding:12px 19px}
+.savings-link:focus-visible{outline:3px solid #ec9226;outline-offset:3px}
+.savings-link:hover b{background:#baf3e4}
+html:not(:lang(pt)) .savings-link{display:none!important}
