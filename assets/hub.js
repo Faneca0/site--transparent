@@ -1,22 +1,26 @@
-import {tr,copy,homeCards} from './workspace-info.js';
+import {tr,copy,homeCards} from './workspace-info.js?v=651';
 const more=document.getElementById('more-tools');
+const grouped=document.querySelector('#tb-tools h3')?document.querySelector('#tb-tools').innerHTML:null;
 function showTools(){
  if(!more)return;
  const expanded=more.getAttribute('aria-expanded')==='true';
  more.hidden=false;
  more.textContent=tr(expanded?copy.showLess:copy.showAll,document.documentElement.lang.slice(0,2));
- for(const item of document.querySelectorAll('#tb-tools a:nth-child(n+5)'))item.hidden=!expanded;
+ const list=document.querySelectorAll('#tb-tools a');
+ const groupedHere=!!document.querySelector('#tb-tools h3');
+ list.forEach((item,i)=>item.hidden=!expanded&&(groupedHere?item.hasAttribute('data-extra'):i>=4));
+ if(groupedHere)more.textContent=expanded?'Ver menos ferramentas':'Ver mais ferramentas';
 }
 more?.addEventListener('click',()=>{
  more.setAttribute('aria-expanded',String(more.getAttribute('aria-expanded')!=='true'));
  showTools();
- if(more.getAttribute('aria-expanded')==='true')document.querySelector('#tb-tools a:nth-child(5)')?.focus();
+ if(more.getAttribute('aria-expanded')==='true')(document.querySelector('#tb-tools [data-extra]')||document.querySelector('#tb-tools a:nth-child(5)'))?.focus();
  else more.scrollIntoView({block:'nearest'});
 });
 function update(){
  const lang=document.documentElement.lang.slice(0,2);
  for(const el of document.querySelectorAll('[data-hub]'))el.textContent=tr(copy[el.dataset.hub],lang);
- const tools=document.querySelector('#tb-tools');if(tools)tools.innerHTML=homeCards(lang);showTools();
+ const tools=document.querySelector('#tb-tools');if(tools)tools.innerHTML=lang==="pt"&&grouped?grouped:homeCards(lang);showTools();
 }
 update();
 new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -351,7 +355,7 @@ function installDecisionGuide(){
  let current=-1;
  function render(index,focus=true){
   current=index;
-  open.textContent=t(name)+'  ↗';
+  open.textContent=t(name);
   close.setAttribute('aria-label',t('Fechar|Close|Cerrar'));
   caption.textContent=t(name);
   body.replaceChildren();
@@ -386,7 +390,7 @@ function installDecisionGuide(){
    const draft=make('textarea');
    draft.readOnly=true;
    draft.rows=6;
-   draft.setAttribute('aria-label',t(fraud?'Lista pessoal|Personal checklist|Lista personal':'Mensagem|Message|Mensaje'));
+   draft.setAttribute('aria-label',t('Lista pessoal|Personal checklist|Lista personal'));
    const pane=make('div','','dg-pane');
    pane.id='dg-draft';
    preview.setAttribute('aria-controls',pane.id);
@@ -427,11 +431,8 @@ function installDecisionGuide(){
     const remaining=row.slice(2).filter((_,i)=>!checked.has(i));
     const all=remaining.length===0;
     const questions=(all?row.slice(2):remaining).map((q,i)=>(i+1)+'. '+t(q)).join('\n\n');
-    const intro=t('Olá, antes de avançar, agradecia que me esclarecesse por escrito sobre o seguinte.|Hello, before I proceed, could you please clarify the following in writing?|Hola, antes de continuar, agradecería que me aclarase por escrito lo siguiente.');
-    draft.value=fraud?title.textContent+' — '+t('Verificação pessoal|Personal checklist|Verificación personal')+'\n\n'+questions:
-     intro+'\n\n'+questions+'\n\n'+t('Agradeço desde já a ajuda.|Thank you for your help.|Gracias de antemano.');
-    preview.textContent=fraud?t(all?'Ver lista completa|View full checklist|Ver lista completa':'Ver lista pendente|View remaining checks|Ver lista pendiente'):
-     t(all?'Preparar mensagem com as 3 perguntas|Draft a message with all 3 questions|Preparar mensaje con las 3 preguntas':'Preparar mensagem com as dúvidas pendentes|Draft a message with remaining questions|Preparar mensaje con las dudas pendientes');
+    draft.value=title.textContent+' — '+t('Lista pessoal|Personal checklist|Lista personal')+'\n\n'+questions;
+    preview.textContent=t(all?'Ver lista completa|View full checklist|Ver lista completa':'Ver perguntas pendentes|View remaining questions|Ver preguntas pendientes');
     expand(false);
    }
    updateCount();

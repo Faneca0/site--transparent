@@ -84,7 +84,13 @@ function render(report,data={}){
   const [label,description]=accessText[lang]||accessText.pt;
   const notice=element('aside',null,'no-print'),link=element('a',label,'button secondary');
   link.href='/espaco.html#resumo';link.target='_blank';link.rel='noopener noreferrer';
-  notice.append(link,element('p',description,'small-text muted'));root.append(notice);
+  notice.append(link);
+  if(lang==='pt'){
+   for(const [text,href] of [['Criar carta','/cartas.html'],['Carta à operadora','/cancelar.html#carta']]){
+    const a=element('a',text,'button secondary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';notice.append(' ',a);
+   }
+  }
+  notice.append(element('p',description,'small-text muted'));root.append(notice);
  }
  renderReportOverview(root,report,lang);
  renderDecision(root,report);if(report.omittedUnverified)root.append(element('p',u('unconfirmedOmitted'),'message'));for(const key of ['obligations','costs','deadlines','questions','limitations'])list(root,key,report[key]);section(root,'conclusion',report.conclusion);renderExtras(root,report,data);attachReader(root);setupExtras(data,report);

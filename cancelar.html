@@ -1,17 +1,17 @@
 <!doctype html><html lang="pt-PT"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posso cancelar o contrato de telecomunicações? | Transparent.bond</title>
-<meta name="description" content="Verifique se pode sair da fidelização em Portugal. Estime o limite dos encargos e prepare uma carta para a operadora, sem registo.">
+<meta name="description" content="Verifique se pode sair da fidelização em Portugal. Estime os encargos grátis. Cartas nos planos Completa e Premium.">
 <link rel="canonical" href="https://transparent.bond/cancelar.html">
-<meta property="og:title" content="Quanto custa sair da fidelização?"><meta property="og:description" content="Verifique o seu caso, estime custos e prepare uma carta."><meta property="og:url" content="https://transparent.bond/cancelar.html">
-<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/cancelar.css"><script defer src="/assets/cancelar.js"></script>
+<meta property="og:title" content="Quanto custa sair da fidelização?"><meta property="og:description" content="Verifique o seu caso e estime custos grátis. Cartas a partir de 6,99 €."><meta property="og:url" content="https://transparent.bond/cancelar.html">
+<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/cancelar.css"><script defer src="/assets/letter-access.js"></script><script defer src="/assets/cancelar.js?v=651"></script>
 </head><body>
 <header><a href="/">Transparent.bond</a><a href="/#ferramentas">Ferramentas</a></header>
 <main><div class="intro"><small>Portugal · Telecomunicações</small>
 <h1>Posso cancelar <em>o meu contrato?</em></h1>
-<p>Veja que documentos reunir, estime os encargos e prepare uma carta para a operadora.</p>
-<nav><a href="#caso">01 &nbsp; Verificar o caso</a><a href="#custo">02 &nbsp; Calcular custos</a><a href="#carta">03 &nbsp; Escrever carta</a></nav>
-<p class="note">Grátis e sem registo. Os dados que preencher ficam neste dispositivo. Só partilha a ligação pública.</p>
+<p>Veja que documentos reunir e estime os encargos gratuitamente.</p>
+<nav><a href="#caso">01 &nbsp; Verificar o caso</a><a href="#custo">02 &nbsp; Calcular custos</a><a href="#carta">03 &nbsp; Carta · Plano pago</a></nav>
+<p class="note">Cartas incluídas na Completa e na Premium. Os dados que preencher ficam neste dispositivo. Só partilha a ligação pública.</p>
 </div>
 <noscript>Ative o JavaScript para usar as ferramentas. Consulte a lei nas fontes abaixo.</noscript>
 <section id="caso"><small>01 / Orientação para consumidores</small><h2>O que aconteceu?</h2>
@@ -20,7 +20,7 @@
 <option value="switch">Quero mudar de operadora</option><option value="move">Mudei de casa</option><option value="fault">Fiquei sem serviço</option><option value="price">O preço aumentou</option><option value="end">Quero sair no fim da fidelização</option></select></label>
 <label><span id="detail"></span><select id="answer"></select></label>
 <div class="box" aria-live="polite"><strong id="verdict"></strong><p id="why"></p><b>O que reunir</b><p id="proof"></p><a id="law" href="#fontes"></a></div>
-<div class="row"><a class="btn" href="#carta">Preparar carta ↓</a><a href="#custo">Estimar encargos</a></div>
+<div class="row"><a class="btn" href="#custo">Estimar encargos</a><a href="#carta">Carta · Plano pago</a></div>
 </section>
 <section id="custo"><small>02 / Simulador</small><h2>Quanto custa sair da fidelização?</h2>
 <p>Estime o limite da denúncia por iniciativa própria, se não houver motivo de isenção. Use o período de fidelização atual e meses completos. Para períodos parciais peça o cálculo por data.</p>
@@ -35,7 +35,11 @@
 <output class="box" id="estimate" role="status" hidden></output></form>
 <p class="hint">Regime geral do art. 136.º, n.º 4, para contratos de consumo posteriores à entrada em vigor da Lei 16/2022. Há regras transitórias para contratos anteriores e regras próprias para equipamentos subsidiados (art. 139.º). Exclui esses equipamentos, prestações, devoluções e serviço até à cessação. Não é uma fatura.</p>
 </section>
-<section id="carta"><small>03 / Modelo editável</small><h2>Escrever à operadora</h2>
+<section id="carta"><small id="paid-label">Completa e Premium</small><h2>Escrever à operadora</h2><div id="access"><p>Escolha uma análise para criar, editar e guardar a sua carta.</p>
+<div class="box"><strong>Completa · 6,99 €</strong><p>Pagamento único por análise, sem subscrição. Após receber o relatório, volte aqui no mesmo navegador. O acesso termina 7 dias após o início do pagamento.</p>
+<a class="btn" href="/analisar.html?plano=standard">Iniciar análise Completa</a></div>
+<a href="/planos.html">Comparar planos</a><p class="hint" id="check-status" role="status">A verificar o acesso…</p>
+<button type="button" id="retry">Verificar acesso</button></div><div hidden id="editor">
 <p id="summary"></p><a href="#caso">Alterar situação ↑</a>
 <label>Objetivo<select id="mode"><option value="info">Pedir esclarecimentos sem cancelar</option><option value="stop">Solicitar a cessação do contrato</option></select></label>
 <p id="warning" class="box" hidden></p>
@@ -44,11 +48,11 @@
 <label>Factos a acrescentar (opcional)<textarea id="facts" rows="3" maxlength="900" placeholder="Indique as datas, o serviço afetado e a referência do pedido."></textarea></label>
 <p class="hint">Não inclua palavras-passe, códigos ou dados bancários. Pode deixar os campos por preencher e completar a carta depois.</p>
 <button class="btn">Gerar carta</button></form>
-<p id="notice" role="alert"></p>
+<p id="generation" role="status"></p><p id="notice" role="alert"></p>
 <div id="draft" hidden><label>Reveja e complete os campos entre parênteses retos<textarea id="body" rows="14" spellcheck="true"></textarea></label>
 <div class="row"><button id="copy">Copiar</button><button id="download">Guardar TXT</button><button id="print">Imprimir / PDF</button></div>
 <p role="status" id="feedback"></p></div>
-<p class="hint">O site não envia a carta. Use um canal oficial e guarde o comprovativo. Se quiser manter o número, coordene a portabilidade antes de pedir a desativação. Confirme a entrega de equipamentos.</p>
+<p class="hint">O site não envia a carta. Use um canal oficial e guarde o comprovativo. Se quiser manter o número, coordene a portabilidade antes de pedir a desativação. Confirme a entrega de equipamentos.</p></div>
 </section>
 <aside id="fontes"><h2>Fontes e limites</h2><p>Orientação geral, sem decisão vinculativa. Verifique as datas, eventuais exceções e os termos do seu contrato. Uma avaria não justifica deixar de pagar toda a fatura.</p>
 <a href="https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2022-187527517">Lei das Comunicações Eletrónicas · artigos 129.º, 131.º a 136.º e 139.º ↗</a>

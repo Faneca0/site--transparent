@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const common='Peço a confirmação do fim da fidelização, da data possível de cessação e dos eventuais encargos discriminados e fundamentados.';
+
 const cases={
  switch:['Ainda está fidelizado?',['Não sei','Sim','Já houve prorrogação automática, sem nova fidelização'],136,'Contrato, última fatura com a data de fim e comprovativo de eventuais alterações.'],
  end:['Em que fase está?',['Não conheço a data final','Ainda não acabou','Já prorrogou automaticamente, sem nova fidelização'],132,'Última fatura, condições de pré-aviso e confirmação do fim do período.'],
@@ -8,12 +8,7 @@ const cases={
  fault:['A falha não lhe é imputável. Qual destas situações se verifica?',['Não sei ou ainda não comuniquei','Até 24 horas','Mais de 24 horas no período de faturação','Mais de 15 dias seguidos após comunicar'],129,'Datas e horas da falha, registo de participação, número de avaria, despesas de comunicação e fatura.'],
  price:['O que explica o aumento?',['Ainda não confirmei','Atualização já prevista e corretamente aplicada','Alteração unilateral prejudicial, notificada há 30 dias ou menos','Notificação recebida há mais de 30 dias'],135,'Contrato original, cláusula de preços, aviso com data de receção e faturas antes e depois.']
 };
-const info={
- move:'Mudei de residência. Peço que confirmem por escrito a disponibilidade do serviço na nova morada [morada], incluindo as características e o preço de qualquer alternativa.',
- fault:'Comunico a indisponibilidade de [serviço] desde [data e hora]. Solicito a reposição do serviço, o registo da ocorrência e a verificação de créditos e do reembolso de despesas de participação aplicáveis.',
- price:'Recebi uma alteração de preço. Solicito a identificação da cláusula aplicável, o detalhe do cálculo e a confirmação dos prazos e direitos de resolução.',
- end:'Pretendo saber como evitar a continuação do serviço após o fim da fidelização.',switch:'Estou a avaliar a mudança de operadora.'
-};
+
 const free='Poderá haver resolução sem encargos de fidelização.';
 function outcome(r,n){
  if(r==='move')return n===1?[free,'Avise por escrito, por exemplo por email, com pelo menos 30 dias de antecedência e anexe o comprovativo da nova residência. O serviço prestado no pré-aviso continua a ser cobrado.',true]:['Confirme a cobertura e o preço','A mudança só por si não basta. A regra para residência permanente exige que a operadora não consiga assegurar o serviço contratado nem um equivalente na nova morada, incluindo características e preço. Peça essa avaliação por escrito.'];
@@ -64,21 +59,18 @@ $('fees').onreset=()=>{$('estimate').hidden=true;$('numbers').hidden=false};
 $('example').onclick=()=>{Object.entries({kind:'first',months:'24',left:'6',sum:'180',benefit:'160'}).forEach(([k,v])=>$(k).value=v);$('numbers').hidden=false;calculate()};
 $('letter').oninput=invalidate;
 $('letter').onsubmit=e=>{
- e.preventDefault();const r=$('reason').value,n=+$('answer').value,stop=$('mode').value==='stop',special=stop&&outcome(r,n)[2];
+ e.preventDefault();letterAccess($('letter'),templates=>{const r=$('reason').value,n=+$('answer').value,stop=$('mode').value==='stop',special=stop&&outcome(r,n)[2];
  const val=(id,hint)=>$(id).value.trim()||'['+hint+']';
  const now=new Date(),date=$('date').value,start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(special&&r==='move'?30:0));
  if(!$('dateLabel').hidden&&(!date||new Date(date+'T00:00:00')<start)){$('notice').textContent=special&&r==='move'?'Escolha uma data com pelo menos 30 dias de antecedência a contar do envio.':'Indique uma data de hoje ou posterior.';$('date').focus();return}
  const when=date.split('-').reverse().join('/');
- let text=info[r]+' '+common+' Este pedido é apenas informativo e não autoriza a desativação do serviço.';
- if(stop)text='Venho denunciar o contrato indicado com efeitos em '+when+', respeitando o pré-aviso aplicável. Se não for possível essa data, informem-me da primeira data disponível e do fundamento.';
- if(special)text={
- move:'Por mudança da minha residência permanente para [nova morada], onde não é possível assegurar o serviço contratado nem um equivalente em características e preço, comunico a resolução ao abrigo do art. 133.º da Lei das Comunicações Eletrónicas, com efeitos em '+when+'. Junto prova da nova residência e observo pelo menos 30 dias de pré-aviso.',
- fault:'Comuniquei a indisponibilidade de [serviço] em [data e hora], referência [número]. A falha não me é imputável e prolongou-se por mais de 15 dias após a comunicação. Comunico a resolução sem custos ao abrigo do art. 129.º, n.º 5, da Lei das Comunicações Eletrónicas e solicito os créditos devidos.',
- price:'Não aceito a alteração das condições contratuais [descrever], notificada em [data]. Estando dentro do prazo de 30 dias e não se verificando as exceções legais, comunico a resolução ao abrigo do art. 135.º da Lei das Comunicações Eletrónicas.'
- }[r]+' Solicito que não sejam cobrados encargos de fidelização.';
+ let text=templates.info[r]+' '+templates.common+templates.request;
+ if(stop)text=templates.stop.replace('{data}',when);
+ if(special)text=templates.special[r].replace('{data}',when)+templates.end;
  const holder=val('holder','nome do titular');
  $('body').value=['À atenção de '+val('company','operadora'),'Assunto — '+(special?'Resolução do contrato':stop?'Denúncia do contrato':'Pedido de informação')+'\nTitular — '+holder+'\nCliente ou contrato — '+val('customer','referência'),text,$('facts').value.trim(),stop?'Peço confirmação escrita da receção, da data efetiva de cessação, das instruções de devolução de equipamentos e da discriminação dos valores finais.':'Agradeço resposta por escrito.','Com os melhores cumprimentos,\n'+holder+'\n[data de envio]'].filter(Boolean).join('\n\n');
  $('notice').textContent='';$('draft').hidden=false;$('body').focus()
+ })
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('body').value);$('feedback').textContent='Carta copiada.'}catch{$('body').select();$('feedback').textContent='Texto selecionado. Use Copiar.'}};
 $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',$('body').value],{type:'text/plain;charset=utf-8'}));a.download='carta-operadora.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
