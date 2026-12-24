@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-PT"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posso cancelar o contrato de telecomunicações? | Transparent.bond</title>
+<meta name="description" content="Verifique se pode sair da fidelização em Portugal. Estime o limite dos encargos e prepare uma carta para a operadora, sem registo.">
+<link rel="canonical" href="https://transparent.bond/cancelar.html">
+<meta property="og:title" content="Quanto custa sair da fidelização?"><meta property="og:description" content="Verifique o seu caso, estime custos e prepare uma carta."><meta property="og:url" content="https://transparent.bond/cancelar.html">
+<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/cancelar.css"><script defer src="/assets/cancelar.js"></script>
+</head><body>
+<header><a href="/">Transparent.bond</a><a href="/#ferramentas">Ferramentas</a></header>
+<main><div class="intro"><small>Portugal · Telecomunicações</small>
+<h1>Posso cancelar <em>o meu contrato?</em></h1>
+<p>Veja que documentos reunir, estime os encargos e prepare uma carta para a operadora.</p>
+<nav><a href="#caso">01 &nbsp; Verificar o caso</a><a href="#custo">02 &nbsp; Calcular custos</a><a href="#carta">03 &nbsp; Escrever carta</a></nav>
+<p class="note">Grátis e sem registo. Os dados que preencher ficam neste dispositivo. Só partilha a ligação pública.</p>
+</div>
+<noscript>Ative o JavaScript para usar as ferramentas. Consulte a lei nas fontes abaixo.</noscript>
+<section id="caso"><small>01 / Orientação para consumidores</small><h2>O que aconteceu?</h2>
+<p>Para particulares com telefone, internet ou televisão em Portugal. Confirme os factos e a versão do contrato antes de agir.</p>
+<label>Motivo<select id="reason">
+<option value="switch">Quero mudar de operadora</option><option value="move">Mudei de casa</option><option value="fault">Fiquei sem serviço</option><option value="price">O preço aumentou</option><option value="end">Quero sair no fim da fidelização</option></select></label>
+<label><span id="detail"></span><select id="answer"></select></label>
+<div class="box" aria-live="polite"><strong id="verdict"></strong><p id="why"></p><b>O que reunir</b><p id="proof"></p><a id="law" href="#fontes"></a></div>
+<div class="row"><a class="btn" href="#carta">Preparar carta ↓</a><a href="#custo">Estimar encargos</a></div>
+</section>
+<section id="custo"><small>02 / Simulador</small><h2>Quanto custa sair da fidelização?</h2>
+<p>Estime o limite da denúncia por iniciativa própria, se não houver motivo de isenção. Use o período de fidelização atual e meses completos. Para períodos parciais peça o cálculo por data.</p>
+<p id="flag"></p>
+<form id="fees" autocomplete="off" novalidate>
+<label>Tipo de fidelização<select id="kind"><option value="">Escolher</option><option value="first">Inicial</option><option value="same">Nova, sem alteração do lacete local</option><option value="change">Nova, com alteração do lacete local</option><option value="unknown">Não sei / contrato antigo</option><option value="none">Fidelização terminada</option></select></label>
+<p class="hint">O lacete local é a ligação física à rede. Se tiver dúvidas sobre a alteração, peça confirmação à operadora.</p>
+<fieldset id="numbers"><label>Duração total (meses)<input id="months" inputmode="numeric" placeholder="24"></label><label>Meses por cumprir<input id="left" inputmode="numeric" placeholder="6"></label>
+<label>Mensalidades em falta, somadas (€)<input id="sum" inputmode="decimal" placeholder="180,00"></label><label>Vantagem total no contrato (€)<input id="benefit" inputmode="decimal" placeholder="160,00"></label></fieldset>
+<p class="hint">Some os preços que ainda teria de pagar, incluindo o fim de promoções. Use a vantagem total quantificada no contrato, por exemplo, a instalação oferecida. Se faltar este dado, peça-o à operadora.</p>
+<div class="row"><button class="btn">Calcular limite</button><button type="button" id="example">Testar exemplo</button><button type="reset">Limpar</button></div>
+<output class="box" id="estimate" role="status" hidden></output></form>
+<p class="hint">Regime geral do art. 136.º, n.º 4, para contratos de consumo posteriores à entrada em vigor da Lei 16/2022. Há regras transitórias para contratos anteriores e regras próprias para equipamentos subsidiados (art. 139.º). Exclui esses equipamentos, prestações, devoluções e serviço até à cessação. Não é uma fatura.</p>
+</section>
+<section id="carta"><small>03 / Modelo editável</small><h2>Escrever à operadora</h2>
+<p id="summary"></p><a href="#caso">Alterar situação ↑</a>
+<label>Objetivo<select id="mode"><option value="info">Pedir esclarecimentos sem cancelar</option><option value="stop">Solicitar a cessação do contrato</option></select></label>
+<p id="warning" class="box" hidden></p>
+<form id="letter" autocomplete="off">
+<fieldset><label>Operadora<input id="company" maxlength="80"></label><label>Nome do titular<input id="holder" maxlength="100"></label><label>N.º de cliente ou contrato<input id="customer" maxlength="60"></label><label id="dateLabel" hidden>Data de cessação pretendida<input type="date" id="date"></label></fieldset>
+<label>Factos a acrescentar (opcional)<textarea id="facts" rows="3" maxlength="900" placeholder="Indique as datas, o serviço afetado e a referência do pedido."></textarea></label>
+<p class="hint">Não inclua palavras-passe, códigos ou dados bancários. Pode deixar os campos por preencher e completar a carta depois.</p>
+<button class="btn">Gerar carta</button></form>
+<p id="notice" role="alert"></p>
+<div id="draft" hidden><label>Reveja e complete os campos entre parênteses retos<textarea id="body" rows="14" spellcheck="true"></textarea></label>
+<div class="row"><button id="copy">Copiar</button><button id="download">Guardar TXT</button><button id="print">Imprimir / PDF</button></div>
+<p role="status" id="feedback"></p></div>
+<p class="hint">O site não envia a carta. Use um canal oficial e guarde o comprovativo. Se quiser manter o número, coordene a portabilidade antes de pedir a desativação. Confirme a entrega de equipamentos.</p>
+</section>
+<aside id="fontes"><h2>Fontes e limites</h2><p>Orientação geral, sem decisão vinculativa. Verifique as datas, eventuais exceções e os termos do seu contrato. Uma avaria não justifica deixar de pagar toda a fatura.</p>
+<a href="https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2022-187527517">Lei das Comunicações Eletrónicas · artigos 129.º, 131.º a 136.º e 139.º ↗</a>
+<a href="https://diariodarepublica.pt/dr/detalhe/lei/16-2022-187481298">Lei 16/2022 · aplicação no tempo ↗</a>
+<a href="https://www.youtube.com/watch?v=me2p9oJlQ5Y">ANACOM · Atualização de preços ↗</a>
+<a href="/contratos/telecomunicacoes.html">Guia de telecomunicações</a>
+<p>Revisto em 24 de dezembro de 2026.</p>
+<div class="row"><a class="btn" href="/analisar.html?plano=free">Pré-análise grátis</a><button id="share">Partilhar ferramenta</button></div><p id="shared" role="status"></p></aside>
+</main><footer><a href="/">Início</a><button id="clear">Limpar todos os dados</button><a href="/privacidade.html">Privacidade</a></footer><pre id="paper"></pre></body></html>
