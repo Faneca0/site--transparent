@@ -36,15 +36,28 @@
 <label class="check"><input type="checkbox" id="used" required>Na entrega, o carro tem mais de 6 meses desde a primeira matrícula e mais de 6 000 km.</label>
 <p>Se não cumprir ambas as condições, confirme o IVA antes de usar a opção de inserção manual.</p></fieldset>
 <fieldset id="other" hidden disabled><legend>Imposto confirmado</legend><label>ISV (€)<input id="tax" required inputmode="decimal" placeholder="Indique 0 apenas se confirmado"></label><p>Confirme o valor nas Finanças. Inclua abaixo eventuais encargos aduaneiros e IVA em falta.</p></fieldset>
-<fieldset><legend>Custos adicionais</legend><div class="pair">
-<label>Transporte e viagem (€)<input id="travel" inputmode="decimal" placeholder="0"></label>
-<label>Inspeção e COC (€)<input id="inspect" inputmode="decimal" placeholder="0"></label>
-<label>Matrícula e registo (€)<input id="reg" inputmode="decimal" placeholder="0"></label>
-<label>IVA e alfândega extra (€)<input id="duty" inputmode="decimal" placeholder="0"></label>
-<label>Reparações e outros (€)<input id="extra" inputmode="decimal" placeholder="0"></label></div>
-<p>Campos vazios contam como zero. Inclua apenas valores que ainda não estejam no preço. O IVA, os direitos aduaneiros, o IUC e o seguro não são calculados automaticamente.</p></fieldset>
+<fieldset><legend>Legalização em Portugal</legend>
+<p>Referências de 2026 para ligeiros de passageiros. Se tiver valores confirmados, substitua as estimativas.</p>
+<label>Documentação para o IMT<select id="imt"><option value="">Não sei · 45 € a 165 €</option><option value="45">Com COC ou homologação nacional · 45 €</option><option value="165">Sem ambos · 165 €</option><option value="custom">Indicar outra taxa</option></select></label>
+<label id="customLabel" hidden>Taxa IMT (€)<input id="custom" required disabled inputmode="decimal"></label>
+<div class="pair"><label>Local da inspeção<select id="region"><option value="23">Continente</option><option value="22">Madeira</option><option value="16">Açores</option></select></label>
+<label>Inspeção para matrícula (€)<input id="inspect" required inputmode="decimal" value="93,52"></label></div>
+<p id="rate" aria-live="polite"></p>
+<div class="pair"><label>Primeiro registo (€)<input id="reg" required inputmode="decimal" value="55"></label>
+<label>Chapas de matrícula (€)<input id="plates" inputmode="decimal" placeholder="Orçamento"></label>
+<label>Obter COC ou documentos (€)<input id="docs" inputmode="decimal" placeholder="0 se já os tem"></label>
+<label>Intermediário (€)<input id="agent" inputmode="decimal" placeholder="0 se tratar sozinho"></label></div>
+<p>Registo estimado ao balcão nos 60 dias após a atribuição da primeira matrícula nacional. Ajuste conforme o ato e o canal.</p></fieldset>
+<fieldset><legend>Importação e transporte</legend>
+<div class="pair"><label>Transporte ou viagem (€)<input id="travel" inputmode="decimal" placeholder="Orçamento"></label>
+<label>Matrícula e seguro temporários (€)<input id="temp" inputmode="decimal" placeholder="0 se não aplicável"></label>
+<label>Direitos aduaneiros (€)<input id="duty" inputmode="decimal" placeholder="Se aplicável"></label>
+<label>IVA adicional (€)<input id="vat" inputmode="decimal" placeholder="Se aplicável"></label></div>
+<p>Inclua apenas despesas fora do preço de compra. Confirme IVA e alfândega com a AT. Os campos em branco ficam fora da soma. Use 0 para confirmar que não há custo.</p></fieldset>
+<label>Reparações e outros extras (€)<input id="extra" inputmode="decimal" placeholder="Opcional"></label>
 <div class="actions"><button>Calcular custo total</button><button type="reset" class="secondary">Limpar</button></div><p role="alert" id="error"></p></form>
-<div id="result" class="result" tabindex="-1" hidden></div></div></section>
+<div id="result" class="result" tabindex="-1" hidden></div>
+<div id="cars" hidden tabindex="-1"><h3>Carros em comparação</h3><p>As simulações ficam só nesta página até a recarregar ou fechar. Compare valores com as mesmas despesas incluídas.</p><div id="list"></div><div class="actions"><button id="another">Calcular outro carro</button><button class="secondary" id="printCars">Imprimir / PDF</button></div></div></div></section>
 <section id="visita"><div class="intro"><small>02 &nbsp; / &nbsp; Grátis</small><h2>Na visita ao vendedor</h2><p>Assinale apenas o que confirmou. Guarde em PDF antes de fechar a página para levar as respostas consigo.</p><a href="/contratos/compra-automovel.html">Rever contrato de compra</a></div>
 <div class="panel"><strong id="counter" role="status"></strong><progress id="progress" value="0" max="10"></progress>
 <div id="checks"></div><label>Notas da visita<textarea id="notes" rows="3" maxlength="1600" placeholder="Ex.: pedir fatura da última revisão"></textarea></label>
@@ -56,6 +69,9 @@
 <form id="ad" hidden autocomplete="off"><label>Texto do anúncio<textarea id="copy" rows="8" maxlength="18000" required spellcheck="false" placeholder="Cole a descrição, os quilómetros e o preço"></textarea></label><label>Ou ler imagem, PDF ou TXT<input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf,.txt"></label><p>Remova dados pessoais. A leitura é local e pode descarregar componentes externos. Reveja o texto antes de analisar. Uma ligação sozinha não é suficiente.</p><p role="status" id="ocr"></p><div class="actions"><button id="run">Analisar anúncio</button><button type="reset" class="secondary">Limpar</button></div><p role="alert" id="admsg"></p></form>
 <div id="report" hidden tabindex="-1"></div></div></section>
 <details id="sources"><summary>Fontes oficiais e limites da simulação</summary><p>Estimativa para o regime normal de 2026. Soma das componentes de cilindrada e CO₂, com agravamento aplicável ao gasóleo e redução por tempo de uso da tabela D. Mínimo considerado de 100 €. Podem existir diferenças de arredondamento, avaliação ou enquadramento. Confirme os valores antes de comprar.</p>
+<a href="https://www.imt-ip.pt/veiculos/matricula/matricula-para-veiculos-usados/">IMT · Matrícula de usados</a>
+<a href="https://diariodarepublica.pt/dr/detalhe/portaria/529-2026-1196996211">Inspeção · Tarifa de 76,03 € mais IVA</a>
+<a href="https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2001-34475775-125505535">Registo · Artigo 25.º</a>
 <a href="https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/SFP-Taxas-2026.pdf#page=30">AT · Tabelas de 2026</a>
 <a href="https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2007-34445975">Código do ISV · Artigos 7.º e 11.º</a>
 <a href="https://www.portaldasfinancas.gov.pt/pt/ES/menu.action?pai=5031&amp;segId=ES">Simulador oficial do ISV</a>
