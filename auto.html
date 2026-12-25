@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-PT"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de ISV e custos de importação de carros | Transparent Auto</title>
+<meta name="description" content="Estime o ISV de um carro usado da UE em 2026, compare o custo total com Portugal e leve uma lista de verificação para a visita.">
+<link rel="canonical" href="https://transparent.bond/auto.html"><meta property="og:title" content="Compensa importar este carro?"><meta property="og:description" content="Compare o preço final em Portugal e prepare a visita ao vendedor."><meta property="og:url" content="https://transparent.bond/auto.html">
+<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/auto.css"><script type="module" src="/assets/auto.js"></script></head>
+<body><header><a href="/">Transparent.bond</a><a href="/#ferramentas">Todas as ferramentas</a></header>
+<main><div class="hero"><small>Transparent Auto &nbsp; / &nbsp; Portugal</small>
+<h1>Compensa importar <em>este carro?</em></h1>
+<p>Compare o custo final, reveja o anúncio e saiba o que perguntar antes de pagar um sinal.</p>
+<svg viewBox="0 0 480 190" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path opacity=".3" d="M10 158H458M89 47H12m53 25H29M243 24h91"/><path d="M27 132l6-33 10-10 48-10 60-37q18-10 43-10h63q19 0 35 9l66 40 56 10q30 6 36 29l2 18-33 3h-11a40 40 0 0 0-80 0H155a40 40 0 0 0-80 0l-47-5Z"/><path d="M113 79l51-33 23-5h66q16 0 30 8l50 31Zm102-37-4 38m7 4 3 48M38 101l37-1-11 11H34m409-2-42-9 12 13 34 3M242 95h19m-91 0h18m-23 32h153"/><circle cx="115" cy="134" r="28"/><circle cx="368" cy="134" r="28"/><circle cx="115" cy="134" r="11"/><circle cx="368" cy="134" r="11"/></svg></div>
+<nav aria-label="Ferramentas automóveis"><a href="#importar">Simular custos</a><a href="#visita">Lista de compra</a><a href="#anuncio">Analisar anúncio</a></nav>
+<noscript>Ative o JavaScript para calcular os custos e analisar anúncios.</noscript>
+<section id="importar"><div class="intro"><small>01 &nbsp; / &nbsp; Grátis</small><h2>Do anúncio à matrícula</h2><p>Para particulares. Os valores ficam no dispositivo. Use os dados da documentação e os custos reais da sua compra.</p><button id="demo" class="secondary">Ver exemplo calculado</button>
+<details><summary>Como legalizar em Portugal</summary><ol>
+<li>Reúna o comprovativo de compra, certificado de matrícula estrangeiro, documentação técnica e comprovativos de transporte, se aplicável.</li>
+<li>Verifique o Certificado de Conformidade (COC), a homologação e a inspeção exigida pelo IMT.</li>
+<li>Apresente a Declaração Aduaneira de Veículo (DAV) no prazo de 20 dias úteis após a entrada em Portugal. Confirme a liquidação e o prazo de pagamento com a AT.</li>
+<li>Trate da matrícula portuguesa, do registo de propriedade e do seguro. Confirme os requisitos específicos antes de circular.</li></ol>
+<a href="https://www.gov.pt/servicos/pedir-atribuicao-de-matricula-para-um-veiculo">Guia oficial de matrícula</a></details></div>
+<div class="panel"><form id="cost" autocomplete="off">
+<label>Veículo (opcional)<input id="model" placeholder="Marca, modelo e versão" maxlength="80"></label>
+<div class="pair"><label>Preço de compra (€)<input id="price" inputmode="decimal" required placeholder="15000"></label><label>Preço em Portugal (€)<input id="pt" inputmode="decimal" placeholder="Opcional"></label></div>
+<label>Como quer calcular o ISV?<select id="regime"><option value="eu">Usado da UE · Tabela A de 2026</option><option value="other">Inserir ISV confirmado · Outros casos</option></select></label>
+<fieldset id="eu"><legend>Dados para o imposto</legend>
+<p>Apenas ligeiros de passageiros a gasolina ou gasóleo, com matrícula definitiva de outro país da UE, sem regime especial. Para híbridos, elétricos, isenções ou outros anos fiscais, insira o ISV confirmado.</p>
+<div class="pair">
+<label>1.ª matrícula<input id="first" type="date" required max="2026-12-31"></label>
+<label>Data de referência<input id="end" type="date" min="2026-01-01" max="2026-12-31" required></label></div>
+<p>Para a redução por idade, use a data limite de entrega da DAV. A data proposta é apenas uma referência para simular 2026.</p>
+<div class="pair"><label>Combustível<select id="fuel"><option value="petrol">Gasolina</option><option value="diesel">Gasóleo</option></select></label>
+<label>Cilindrada (cm³)<input id="cc" inputmode="numeric" required placeholder="1598"></label>
+<label>Ciclo de ensaio<select id="cycle" required><option value="">Consultar COC</option><option>WLTP</option><option>NEDC</option></select></label><label>CO₂ combinado (g/km)<input id="co2" required inputmode="numeric" placeholder="135"></label></div>
+<label id="partlabel" hidden>Partículas no COC ou homologação<select id="particles"><option value="">Não sei · calcular intervalo</option><option value="low">Abaixo de 0,001 g/km</option><option value="high">0,001 g/km ou mais</option></select></label>
+<label class="check"><input type="checkbox" id="used" required>Na entrega, o carro tem mais de 6 meses desde a primeira matrícula e mais de 6 000 km.</label>
+<p>Se não cumprir ambas as condições, confirme o IVA antes de usar a opção de inserção manual.</p></fieldset>
+<fieldset id="other" hidden disabled><legend>Imposto confirmado</legend><label>ISV (€)<input id="tax" required inputmode="decimal" placeholder="Indique 0 apenas se confirmado"></label><p>Confirme o valor nas Finanças. Inclua abaixo eventuais encargos aduaneiros e IVA em falta.</p></fieldset>
+<fieldset><legend>Custos adicionais</legend><div class="pair">
+<label>Transporte e viagem (€)<input id="travel" inputmode="decimal" placeholder="0"></label>
+<label>Inspeção e COC (€)<input id="inspect" inputmode="decimal" placeholder="0"></label>
+<label>Matrícula e registo (€)<input id="reg" inputmode="decimal" placeholder="0"></label>
+<label>IVA e alfândega extra (€)<input id="duty" inputmode="decimal" placeholder="0"></label>
+<label>Reparações e outros (€)<input id="extra" inputmode="decimal" placeholder="0"></label></div>
+<p>Campos vazios contam como zero. Inclua apenas valores que ainda não estejam no preço. O IVA, os direitos aduaneiros, o IUC e o seguro não são calculados automaticamente.</p></fieldset>
+<div class="actions"><button>Calcular custo total</button><button type="reset" class="secondary">Limpar</button></div><p role="alert" id="error"></p></form>
+<div id="result" class="result" tabindex="-1" hidden></div></div></section>
+<section id="visita"><div class="intro"><small>02 &nbsp; / &nbsp; Grátis</small><h2>Na visita ao vendedor</h2><p>Assinale apenas o que confirmou. Guarde em PDF antes de fechar a página para levar as respostas consigo.</p><a href="/contratos/compra-automovel.html">Rever contrato de compra</a></div>
+<div class="panel"><strong id="counter" role="status"></strong><progress id="progress" value="0" max="10"></progress>
+<div id="checks"></div><label>Notas da visita<textarea id="notes" rows="3" maxlength="1600" placeholder="Ex.: pedir fatura da última revisão"></textarea></label>
+<div class="actions"><button id="print">Imprimir ou guardar PDF</button><button class="secondary" id="clear">Limpar lista</button></div>
+<p>A lista não comprova o estado do carro. Para um veículo matriculado em Portugal, consulte a <a href="https://justica.gov.pt/Servicos/Pedir-e-consultar-certidao-permanente-automovel">certidão permanente automóvel</a> para verificar propriedade e encargos. O pedido pode ter custos.</p></div></section>
+<section id="anuncio"><div class="intro"><small>03 &nbsp; / &nbsp; Completa e Premium</small><h2>O que falta no anúncio?</h2><p>Identifique preços contraditórios, pedidos de sinal e informação em falta. Receba perguntas para levar ao vendedor.</p><p>A leitura usa regras de texto. Não consulta históricos, não perita o veículo nem confirma a identidade do vendedor ou o preço de mercado.</p></div>
+<div class="panel"><div id="locked"><h3>Análise de anúncios</h3><p>Incluída na Completa (6,99 €) e Premium (12,99 €). Pagamento único por análise contratual. Após receber o relatório, volte aqui no mesmo navegador. O acesso termina 7 dias após o início do pagamento.</p>
+<a class="button" href="/analisar.html?plano=standard">Iniciar análise Completa</a> <a href="/planos.html">Ver planos</a><p role="status" id="state"></p><button id="retry" class="secondary">Verificar acesso</button></div>
+<form id="ad" hidden autocomplete="off"><label>Texto do anúncio<textarea id="copy" rows="8" maxlength="18000" required spellcheck="false" placeholder="Cole a descrição, os quilómetros e o preço"></textarea></label><label>Ou ler imagem, PDF ou TXT<input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf,.txt"></label><p>Remova dados pessoais. A leitura é local e pode descarregar componentes externos. Reveja o texto antes de analisar. Uma ligação sozinha não é suficiente.</p><p role="status" id="ocr"></p><div class="actions"><button id="run">Analisar anúncio</button><button type="reset" class="secondary">Limpar</button></div><p role="alert" id="admsg"></p></form>
+<div id="report" hidden tabindex="-1"></div></div></section>
+<details id="sources"><summary>Fontes oficiais e limites da simulação</summary><p>Estimativa para o regime normal de 2026. Soma das componentes de cilindrada e CO₂, com agravamento aplicável ao gasóleo e redução por tempo de uso da tabela D. Mínimo considerado de 100 €. Podem existir diferenças de arredondamento, avaliação ou enquadramento. Confirme os valores antes de comprar.</p>
+<a href="https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/SFP-Taxas-2026.pdf#page=30">AT · Tabelas de 2026</a>
+<a href="https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2007-34445975">Código do ISV · Artigos 7.º e 11.º</a>
+<a href="https://www.portaldasfinancas.gov.pt/pt/ES/menu.action?pai=5031&amp;segId=ES">Simulador oficial do ISV</a>
+<a href="https://europa.eu/youreurope/citizens/vehicles/cars/vat-buying-selling-cars/index_pt.htm">União Europeia · IVA automóvel</a></details>
+</main><footer><a href="/">Transparent.bond</a><a href="/privacidade.html">Privacidade</a><a href="#importar">Voltar ao simulador</a></footer>
+</body></html>

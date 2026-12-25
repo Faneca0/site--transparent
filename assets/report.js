@@ -86,7 +86,7 @@ function render(report,data={}){
   link.href='/espaco.html#resumo';link.target='_blank';link.rel='noopener noreferrer';
   notice.append(link);
   if(lang==='pt'){
-   for(const [text,href] of [['Criar carta','/cartas.html'],['Carta à operadora','/cancelar.html#carta']]){
+   for(const [text,href] of [['Criar carta','/cartas.html'],['Carta à operadora','/cancelar.html#carta'],['Analisar anúncio auto','/auto.html#anuncio']]){
     const a=element('a',text,'button secondary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';notice.append(' ',a);
    }
   }

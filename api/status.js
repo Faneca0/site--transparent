@@ -34,6 +34,82 @@ async function sendLetters(req,res){
  }catch(e){return respondError(res,e)}
 }
 export default function handler(req,res){setup(res);
+ if(req.query?.workspace==='auto'){
+  if(req.method!=='GET')return res.status(405).json({error:'method_not_allowed'});
+  return verifiedReview(req).then(review=>{
+   if(!['standard','premium'].includes(review.tier))return res.status(402).json({error:'paid_required'});
+   return res.status(200).json({
+  "flags": [
+    [
+      "\\b(sinal|adiantamento|reserva|deposito|transferencia antecipada)\\b",
+      "O texto menciona pagamento ou reserva. Antes de transferir, confirme o veículo, a identidade do vendedor e as condições escritas do sinal."
+    ],
+    [
+      "urgente|so hoje|ate hoje|primeiro a pagar",
+      "Há linguagem de urgência. Peça tempo para uma inspeção independente."
+    ],
+    [
+      "financiamento|prestacao|mensalidade|/mes|retoma",
+      "O preço depende de crédito ou retoma? Peça o preço a pronto e o total a pagar em cada opção."
+    ],
+    [
+      "nao (aceito|permito|aceita|permite).{0,26}(teste|ensaio|inspecao|mecanico)|sem (visita|ensaio)",
+      "Há uma possível limitação à visita. Confirme se pode levar o veículo a uma oficina da sua escolha."
+    ],
+    [
+      "acidente|sinistro|pintura|batido|repara[cd]|avaria|motor trocado",
+      "Confirme por escrito as referências a danos, avarias ou intervenções, mesmo quando o vendedor afirma que não ocorreram. Peça faturas."
+    ],
+    [
+      "importad|matricula estrangeira|por legalizar",
+      "Confirme se o preço já inclui a legalização, a matrícula portuguesa e o ISV."
+    ],
+    [
+      "correia|distribuicao|embraiagem|turbo|filtro de particulas",
+      "Peça data, quilometragem e comprovativos das intervenções mencionadas."
+    ],
+    [
+      "eletrico|bateria|hibrido",
+      "Peça um relatório do estado da bateria e confirme a garantia e eventuais contratos de aluguer."
+    ],
+    [
+      "\\bnacional\\b.*\\bimportad[oa]\\b|\\bimportad[oa]\\b.*\\bnacional\\b",
+      "O texto menciona origem nacional e importação. Qual foi o país da primeira matrícula?"
+    ]
+  ],
+  "fields": [
+    [
+      "\\b(?:19|20)\\d{2}\\b",
+      "Quando foi a primeira matrícula? Peça uma confirmação documental."
+    ],
+    [
+      "gasolina|diesel|gasoleo|eletric|hibrid|gpl",
+      "Qual é a motorização exata e o combustível?"
+    ],
+    [
+      "\\bvin\\b|chassis|quadro",
+      "Pode confirmar o número de quadro no veículo e nos documentos durante a visita?"
+    ],
+    [
+      "revisoes|revisao|manutencao|livro de servico",
+      "Há histórico de manutenção com datas e faturas?"
+    ],
+    [
+      "inspecao|\\bipo\\b",
+      "Pode mostrar o relatório da última inspeção, se aplicável?"
+    ],
+    [
+      "garantia",
+      "Quem vende o veículo e que garantia está documentada?"
+    ],
+    [
+      "proprietario|penhora|reserva de propriedade|encargos",
+      "Quem é o proprietário registado e existem encargos pendentes?"
+    ]
+  ]
+});
+  }).catch(e=>respondError(res,e));
+ }
  if(req.query?.workspace==='letters')return sendLetters(req,res);
  if(['account','callback','cron'].includes(req.query?.workspace))return import('../lib/space-api.js').then(m=>m.default(req,res));
  if(req.query?.workspace==='access'){

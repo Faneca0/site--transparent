@@ -55,7 +55,7 @@ export const copy={
  comparePlans:'Comparar planos|Compare plans|Comparar planes',
  messageFeature:'Detetor de burlas por texto, fotografia ou captura de ecrã|Scam checks from text, photos or screenshots|Detector de estafas con texto, fotos o capturas',
  levelBasic:'Pré-análise e verificação de mensagens|Screening and message checks|Preanálisis y comprobación de mensajes',
- levelStandard:'Cartas editáveis, orçamento, subscrições, alertas e cofre local|Editable letters, budget, subscriptions, alerts and local vault|Cartas editables, presupuesto, suscripciones, avisos y caja local',
+ levelStandard:'Análise de anúncios auto, cartas, orçamento, subscrições, alertas e cofre local|Editable letters, budget, subscriptions, alerts and local vault|Cartas editables, presupuesto, suscripciones, avisos y caja local',
  levelPremium:'Comparação mensal com gráfico e CSV, sincronização cifrada e equipas|Monthly comparison with chart and CSV, encrypted sync and teams|Comparación mensual con gráfico y CSV, sincronización cifrada y equipos',
  extraPremium:'Comparação mensal com gráfico e CSV, sincronização cifrada e equipas|Monthly comparison with chart and CSV, encrypted sync and teams|Comparación mensual con gráfico y CSV, sincronización cifrada y equipos',
 
