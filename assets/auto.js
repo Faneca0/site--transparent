@@ -174,3 +174,109 @@ $('ad').onsubmit=async e=>{
  }catch{if(mark===revision)$('admsg').textContent='Análise indisponível. Confirme o acesso e a ligação.'}
  finally{$('run').disabled=false}
 }
+
+// The quick form uses the same tax engine as the detailed simulation.
+const quick=$('quick'),summary=$('summary')
+const reference=date.startsWith('2026')?date:'2026-12-31'
+if(reference!==date)$('scope').textContent+=' Simulação histórica a 31/12/2026. Não se aplica a outros anos fiscais.'
+const fields={carname:'model',motor:'fuel',size:'cc',carbon:'co2',test:'cycle',day:'first'}
+function mode(fast,copy=true){
+ if(!fast && !quick.hidden && copy){
+  if($('model').value!==$('carname').value.slice(0,80)||$('cc').value!==$('size').value||$('fuel').value!==$('motor').value){
+   const year=$('year').value
+   example=true;$('cost').reset();example=false
+   $('year').value=year
+  }
+  for(const [k,v] of Object.entries(fields)){
+   if(k==='motor'&&!['petrol','diesel'].includes($(k).value))continue
+   $(v).value=$(k).value.slice(0,80)
+  }
+  $('first').parentElement.firstChild.textContent=$('year').value && !$('day').value?'1.ª matrícula · confirme '+$('year').value:'1.ª matrícula'
+  $('regime').value=$('motor').value==='other'||!date.startsWith('2026')?'other':'eu'
+  refresh()
+ }
+ if(fast && !fastActive() && copy && $('regime').value==='eu'){
+  for(const [k,v] of Object.entries(fields))$(k).value=$(v).value
+  if($('first').value)$('year').value=$('first').value.slice(0,4)
+  adjust()
+ }
+ quick.hidden=!fast;$('cost').hidden=fast
+ $('fast').setAttribute('aria-pressed',String(fast));$('full').setAttribute('aria-pressed',String(!fast))
+ summary.hidden=true;$('result').hidden=true
+}
+function fastActive(){return !quick.hidden}
+$('fast').onclick=()=>{if(!fastActive())mode(true)}
+$('full').onclick=()=>{if(fastActive())mode(false)}
+$('demo').addEventListener('click',()=>{if(!$('result').hidden){quick.hidden=true;summary.hidden=true;$('cost').hidden=false;$('fast').setAttribute('aria-pressed','false');$('full').setAttribute('aria-pressed','true')}})
+function adjust(){
+ summary.hidden=true;$('warning').textContent=''
+ $('testLabel').hidden=!$('carbon').value.trim()
+ const y=$('motor').value==='other'?'':$('year').value
+ $('recent').hidden=$('day').disabled=!(y==='2026'||(y==='2025'&&date<'2026-07-01'))
+ if(!$('day').value.startsWith(y+'-'))$('day').value=''
+ $('day').min=y.length===4?y+'-01-01':''
+ $('day').max=y.length===4?y+'-12-31':''
+ $('sim').textContent=$('motor').value==='other'?'Inserir ISV confirmado':'Simular grátis'
+ $('size').required=$('motor').value!=='other'
+ $('year').required=$('size').required
+}
+quick.oninput=e=>{
+ if(e.target!==$('carname')){delete e.target.dataset.auto;$('found').textContent=''}
+ adjust()
+}
+$('cost').addEventListener('reset',()=>{$('year').value='';$('first').parentElement.firstChild.textContent='1.ª matrícula';$('found').textContent=''})
+$('carname').addEventListener('paste',e=>{
+ const el=e.target
+ if(el.selectionStart===0 && el.selectionEnd===el.value.length && e.clipboardData?.getData('text').length>16){
+  for(const id of ['motor','year','size','carbon','test','day'])$(id).value=''
+ }
+})
+quick.onreset=()=>{$('cost').reset();for(const el of quick.elements)delete el.dataset.auto;setTimeout(()=>{adjust();$('found').textContent=''},0)}
+$('carname').addEventListener('input',()=>{
+ const t=$('carname').value.toLowerCase().replace(/²/g,'2')
+ const detected=[],read=(key,val,label)=>{
+  if(val&&(!$(key).value||$(key).value===$(key).dataset.auto)){
+   $(key).value=val;$(key).dataset.auto=val;detected.push(label)
+  }else if(!val&&$(key).value===$(key).dataset.auto){$(key).value='';delete $(key).dataset.auto}
+ }
+ read('year',t.match(/\b(?:19\d\d|20[012]\d)\b(?!\s*(?:cc|cm))/)?.[0],'ano')
+ read('size',t.match(/\b(\d{1,2}[. ]?\d{3}|\d{3})\s*(?:cc\b|cm[³3])/i)?.[1].replace(/[. ]/g,''),'cilindrada')
+ read('carbon',t.match(/\b(\d{1,3})\s*g\s*\/\s*km/)?.[1],'CO₂')
+ read('test',t.match(/\b(wltp|nedc)\b/)?.[0].toUpperCase(),'ciclo')
+ read('motor',/h[ií]brido|hybrid|el[eé]trico|phev|gpl/.test(t)?'other':/diesel|gas[oó]leo/.test(t)?'diesel':/gasolina/.test(t)?'petrol':'','combustível')
+ $('found').textContent=detected.length?'Dados detetados · '+detected.join(', '):''
+})
+quick.onsubmit=e=>{
+ e.preventDefault();adjust()
+ if($('motor').value==='other'){mode(false);$('tax').focus();return}
+ try{
+ const y=Number($('year').value),size=Number($('size').value),fuel=$('motor').value,c=$('carbon').value.trim()
+ if(y<1886||y>2026)throw Error('Indique o ano da primeira matrícula até 2026.')
+ if(!/^\d{3,5}$/.test($('size').value)||size>20000)throw Error('Use a cilindrada exata em cm³, por exemplo 1598.')
+ if(c&&!/^\d{1,4}$/.test(c))throw Error('Indique o CO₂ em g/km ou deixe o campo vazio.')
+ const dates=$('day').value?[$('day').value]:[y+'-01-01',y+'-12-31']
+ const cycles=c?($('test').value?[$('test').value]:['WLTP','NEDC']):['WLTP']
+ const rows=(c?[Number(c)]:[110,140,170]).flatMap(co2=>cycles.map(cycle=>{
+  const taxes=dates.map(first=>estimate({first,end:reference,size,fuel,cycle,co2,particles:''}))
+  const min=Math.min(...taxes.map(t=>t.min)),max=Math.max(...taxes.map(t=>t.max))
+  return {cycle,co2,isv:range(min,max),total:range(min+19352,max+31352)}
+ }))
+ summary.replaceChildren()
+ add(summary,'small',c?'Estimativa de legalização':'Exemplos · emissões desconhecidas')
+ add(summary,'h3',[$('carname').value.trim().slice(0,60),y,size+' cm³'].filter(Boolean).join(' · '))
+ if(!c)add(summary,'p','Sem CO₂ confirmado, estes três exemplos WLTP são ilustrativos. O valor real pode ficar fora deles.')
+ if(c&&rows.length>1)add(summary,'p','Use apenas a linha do ciclo indicado no certificado de conformidade.')
+ for(const r of rows){
+  if(rows.length===1)add(summary,'strong',r.total)
+  else{const line=add(summary,'div','');line.className='line';add(line,'span',r.co2+' g/km · '+r.cycle);add(line,'b',r.total)}
+ }
+ add(summary,'p','Inclui ISV, inspeção no continente, IMT e registo. Exclui compra, transporte, chapas, documentação e outros custos.')
+ const more=add(summary,'details','');add(more,'summary','Como chegámos aos valores?')
+ for(const r of rows)add(more,'p','ISV · '+r.co2+' g/km '+r.cycle+' · '+r.isv)
+ add(more,'p','Inspeção 93,52 € · IMT 45 € a 165 € · Registo 55 €. Referência de '+reference.split('-').reverse().join('/')+'. O intervalo considera a documentação, as possíveis datas de matrícula e, no gasóleo, o agravamento por partículas.')
+ const btn=add(summary,'button','Afinar valores e incluir transporte')
+ btn.onclick=()=>{mode(false);$('price').focus()}
+ summary.hidden=false;summary.focus()
+ }catch(err){$('warning').textContent=err.message}
+}
+
