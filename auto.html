@@ -4,7 +4,7 @@
 <title>Simulador de ISV e custos de importação de carros | Transparent Auto</title>
 <meta name="description" content="Estime o ISV de um carro usado da UE em 2026, compare o custo total com Portugal e leve uma lista de verificação para a visita.">
 <link rel="canonical" href="https://transparent.bond/auto.html"><meta property="og:title" content="Compensa importar este carro?"><meta property="og:description" content="Compare o preço final em Portugal e prepare a visita ao vendedor."><meta property="og:url" content="https://transparent.bond/auto.html">
-<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/auto.css?v=quick1"><script type="module" src="/assets/auto.js?v=quick1"></script></head>
+<link rel="icon" href="/assets/mark-v51.svg"><link rel="stylesheet" href="/assets/auto.css?v=decisao2"><script type="module" src="/assets/auto.js?v=decisao2"></script></head>
 <body><header><a href="/">Transparent.bond</a><a href="/#ferramentas">Todas as ferramentas</a></header>
 <main><div class="hero"><small>Transparent Auto &nbsp; / &nbsp; Portugal</small>
 <h1>Compensa importar <em>este carro?</em></h1>
@@ -12,7 +12,7 @@
 <svg viewBox="0 0 480 190" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path opacity=".3" d="M10 158H458M89 47H12m53 25H29M243 24h91"/><path d="M27 132l6-33 10-10 48-10 60-37q18-10 43-10h63q19 0 35 9l66 40 56 10q30 6 36 29l2 18-33 3h-11a40 40 0 0 0-80 0H155a40 40 0 0 0-80 0l-47-5Z"/><path d="M113 79l51-33 23-5h66q16 0 30 8l50 31Zm102-37-4 38m7 4 3 48M38 101l37-1-11 11H34m409-2-42-9 12 13 34 3M242 95h19m-91 0h18m-23 32h153"/><circle cx="115" cy="134" r="28"/><circle cx="368" cy="134" r="28"/><circle cx="115" cy="134" r="11"/><circle cx="368" cy="134" r="11"/></svg></div>
 <nav aria-label="Ferramentas automóveis"><a href="#importar">Simular custos</a><a href="#visita">Lista de compra</a><a href="#anuncio">Analisar anúncio</a></nav>
 <noscript>Ative o JavaScript para calcular os custos e analisar anúncios.</noscript>
-<section id="importar"><div class="intro"><small>01 &nbsp; / &nbsp; Grátis</small><h2>Quanto custa legalizar?</h2><p>Simulação gratuita para usados da UE. Os seus dados ficam neste dispositivo.</p><button id="demo" class="secondary">Ver exemplo completo</button>
+<section id="importar"><div class="intro"><small>01 &nbsp; / &nbsp; Grátis</small><h2>Quanto custa e será que compensa?</h2><p>Introduza os dados essenciais para estimar a legalização. Se quiser comparar dois preços, recebe também uma recomendação de compra e negociação. Gratuito, no seu dispositivo.</p><button id="demo" class="secondary">Ver exemplo completo</button>
 <details><summary>Como legalizar em Portugal</summary><ol>
 <li>Reúna o comprovativo de compra, certificado de matrícula estrangeiro, documentação técnica e comprovativos de transporte, se aplicável.</li>
 <li>Verifique o Certificado de Conformidade (COC), a homologação e a inspeção exigida pelo IMT.</li>
@@ -30,7 +30,7 @@
 <label>CO₂ (g/km) · opcional<input id="carbon" inputmode="numeric" placeholder="Se souber"></label></div>
 <label id="testLabel" hidden>Ciclo de ensaio<select id="test"><option value="">Não sei · ver ambos</option><option>WLTP</option><option>NEDC</option></select></label>
 <label id="recent" hidden>Data da 1.ª matrícula<input id="day" type="date" disabled required></label>
-<p id="scope">Ligeiros de passageiros com matrícula definitiva na UE, mais de 6 meses e mais de 6 000 km. Regime normal de 2026.</p>
+<details id="quickCompare"><summary>Quero saber se compensa importar (opcional)</summary><div class="pair"><label>Preço no estrangeiro (€)<input id="quickPrice" inputmode="decimal" placeholder="14000"></label><label>Preço de um carro equivalente em Portugal (€)<input id="quickPt" inputmode="decimal" placeholder="20000"></label></div><label>Transporte + outros custos ainda não incluídos (€)<input id="quickExtras" inputmode="decimal" placeholder="Se souber"></label><p class="hint">Inclua chapas, documentos, transporte, eventuais impostos adicionais e reparações. Não inclua novamente ISV, inspeção, IMT ou registo. Deixe em branco se não tiver orçamento.</p></details><p id="scope">Ligeiros de passageiros com matrícula definitiva na UE, mais de 6 meses e mais de 6 000 km. Regime normal de 2026.</p>
 <div class="actions"><button id="sim">Simular grátis</button><button type="reset" class="secondary">Limpar</button></div>
 <p role="alert" id="warning"></p></form>
 <div id="summary" class="result" tabindex="-1" hidden></div>

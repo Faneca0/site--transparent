@@ -1,8 +1,17 @@
 import {estimate} from './isv2026.js'
+import {importDecision} from './auto-decision.js'
 const $=id=>document.getElementById(id)
 function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 const euro=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100)
 const range=(min,max)=>min===max?euro(min):euro(min)+' a '+euro(max)
+function showDecision(box,options){
+ const d=importDecision(options),block=add(box,'div','');block.className='decision';block.dataset.state=d.state
+ add(block,'small','Conselho Transparent.bond');add(block,'h3',d.title)
+ for(const [label,value] of d.rows){const line=add(block,'div','');line.className='line';add(line,'span',label);add(line,'b',euro(value))}
+ for(const advice of d.advice)add(block,'p',advice)
+ if(d.rows.length)add(block,'p','A margem de 5% é uma referência prudencial ilustrativa, não uma taxa oficial nem garantia de cobertura dos imprevistos.')
+ const visit=add(block,'a','Abrir lista de verificações antes da compra');visit.href='#visita'
+}
 const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Lisbon'}).format(new Date())
 $('end').defaultValue=date.startsWith('2026')?date:'2026-12-31'
 if(!date.startsWith('2026'))$('regime').options[1].defaultSelected=true
@@ -61,6 +70,7 @@ function calculate(e){
  const msg=saving>0?'Margem a favor da importação: '+range(saving,upper):upper<0?'A compra em Portugal custa menos '+range(-upper,-saving):min===max?'Os custos são iguais.':'O intervalo inclui o preço em Portugal.'
  add(box,'p','Preço em Portugal: '+euro(pt)+'. '+msg+(missing.length?' Comparação provisória.':''))
  }
+ showDecision(box,{price,pt,min,max,incomplete:missing.length>0 || !$('extra').value.trim()})
  if(imtMin!==imtMax||low!==high)add(box,'p','O intervalo depende de '+[!imt?'documentação para o IMT':'',tax.min!==tax.max?'partículas do motor':''].filter(Boolean).join(' e ')+'.')
  add(box,'h3','Despesas em detalhe')
  row('Taxa do IMT',range(imtMin,imtMax))
@@ -195,6 +205,7 @@ function mode(fast,copy=true){
   $('regime').value=$('motor').value==='other'||!date.startsWith('2026')?'other':'eu'
   refresh()
  }
+ if(!fast && copy){if($('quickPrice').value)$('price').value=$('quickPrice').value;if($('quickPt').value)$('pt').value=$('quickPt').value}
  if(fast && !fastActive() && copy && $('regime').value==='eu'){
   for(const [k,v] of Object.entries(fields))$(k).value=$(v).value
   if($('first').value)$('year').value=$('first').value.slice(0,4)
@@ -256,10 +267,12 @@ quick.onsubmit=e=>{
  if(c&&!/^\d{1,4}$/.test(c))throw Error('Indique o CO₂ em g/km ou deixe o campo vazio.')
  const dates=$('day').value?[$('day').value]:[y+'-01-01',y+'-12-31']
  const cycles=c?($('test').value?[$('test').value]:['WLTP','NEDC']):['WLTP']
+ const quickPrice=cents('quickPrice'),quickPt=cents('quickPt'),quickExtras=cents('quickExtras')
+ if(($('quickPrice').value.trim()&&!quickPrice)||($('quickPt').value.trim()&&!quickPt))throw Error('Indique um preço superior a zero.')
  const rows=(c?[Number(c)]:[110,140,170]).flatMap(co2=>cycles.map(cycle=>{
   const taxes=dates.map(first=>estimate({first,end:reference,size,fuel,cycle,co2,particles:''}))
   const min=Math.min(...taxes.map(t=>t.min)),max=Math.max(...taxes.map(t=>t.max))
-  return {cycle,co2,isv:range(min,max),total:range(min+19352,max+31352)}
+  return {cycle,co2,isv:range(min,max),total:range(min+19352,max+31352),min:min+19352,max:max+31352}
  }))
  summary.replaceChildren()
  add(summary,'small',c?'Estimativa de legalização':'Exemplos · emissões desconhecidas')
@@ -271,6 +284,8 @@ quick.onsubmit=e=>{
   else{const line=add(summary,'div','');line.className='line';add(line,'span',r.co2+' g/km · '+r.cycle);add(line,'b',r.total)}
  }
  add(summary,'p','Inclui ISV, inspeção no continente, IMT e registo. Exclui compra, transporte, chapas, documentação e outros custos.')
+ const min=quickPrice+quickExtras+Math.min(...rows.map(r=>r.min)),max=quickPrice+quickExtras+Math.max(...rows.map(r=>r.max))
+ showDecision(summary,{price:quickPrice,pt:quickPt,min,max,incomplete:!$('quickExtras').value.trim(),unknownTax:!c})
  const more=add(summary,'details','');add(more,'summary','Como chegámos aos valores?')
  for(const r of rows)add(more,'p','ISV · '+r.co2+' g/km '+r.cycle+' · '+r.isv)
  add(more,'p','Inspeção 93,52 € · IMT 45 € a 165 € · Registo 55 €. Referência de '+reference.split('-').reverse().join('/')+'. O intervalo considera a documentação, as possíveis datas de matrícula e, no gasóleo, o agravamento por partículas.')
