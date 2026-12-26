@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {calculate} from "../assets/simuladores.js";
+const num=x=>Number(x.replace(/[^\d,\-]/g,"").replace(",","."));
+test("importação: encargos desconhecidos não recebem parecer favorável",()=>{const r=calculate("importacao",{abroad:14000,local:20000,extras:null});assert.equal(r.tone,"neutral");assert.equal(num(r.value),6000);assert.match(r.status,/falta/);});
+test("importação: custo, poupança e negociação",()=>{const r=calculate("importacao",{abroad:14000,local:20000,extras:3500});assert.equal(r.tone,"good");assert.equal(num(r.value),2500);assert.equal(num(r.breakdown[0][1]),17500);assert.equal(num(r.breakdown[3][1]),1500);assert.equal(num(r.breakdown[4][1]),15500);});
+test("importação: margem curta e prejuízo",()=>{assert.equal(calculate("importacao",{abroad:14000,local:20000,extras:5500}).tone,"neutral");assert.equal(calculate("importacao",{abroad:19000,local:20000,extras:3000}).tone,"bad");});
+test("automóvel",()=>assert.equal(num(calculate("automovel",{fuel:100,fixed:600,other:25}).value),2100));
+test("subscrições",()=>{assert.equal(num(calculate("subscricoes",{total:45,cancel:15}).breakdown[1][1]),180);assert.throws(()=>calculate("subscricoes",{total:10,cancel:11}));});
+test("eletricidade",()=>assert.equal(num(calculate("energia",{current:70,alternative:55}).value),180));
+test("aumentos",()=>assert.equal(num(calculate("aumentos",{current:35,percent:5}).value),21));
+test("fidelização",()=>{assert.equal(num(calculate("fidelizacao",{current:45,alternative:30,months:8,fee:60}).value),60);assert.equal(calculate("fidelizacao",{current:45,alternative:30,months:8,fee:200}).tone,"bad");});
+test("valores inválidos",()=>{assert.throws(()=>calculate("importacao",{abroad:0,local:100,extras:null}));assert.throws(()=>calculate("energia",{current:-10,alternative:5}));});
