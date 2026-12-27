@@ -1,6 +1,16 @@
 {
-  "crons": [{"path":"/api/avisos","schedule":"0 8 * * *"}],
-  "rewrites": [{"source":"/api/avisos","destination":"/api/status?workspace=cron"}],
+  "crons": [
+    {
+      "path": "/api/avisos",
+      "schedule": "0 8 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/avisos",
+      "destination": "/api/status?workspace=cron"
+    }
+  ],
   "functions": {
     "api/status.js": {
       "maxDuration": 60
@@ -283,6 +293,51 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/assets/growth.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/assets/auto.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/assets/cancelar.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/assets/poupar.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/assets/simuladores.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
         }
       ]
     }

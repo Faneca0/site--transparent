@@ -97,7 +97,7 @@ function calculate(e){
  }
  const print=add(buttons,'button','Imprimir / PDF');print.className='secondary';print.onclick=()=>window.print()
  const link=add(box,'a','Fontes e limites da simulação');link.href='#sources';link.onclick=()=>{$('sources').open=true}
- box.hidden=false;box.focus()
+ box.hidden=false;box.focus();document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));
  }catch(err){$('error').textContent=err.message}
 }
 $('cost').onsubmit=calculate
@@ -291,7 +291,7 @@ quick.onsubmit=e=>{
  add(more,'p','Inspeção 93,52 € · IMT 45 € a 165 € · Registo 55 €. Referência de '+reference.split('-').reverse().join('/')+'. O intervalo considera a documentação, as possíveis datas de matrícula e, no gasóleo, o agravamento por partículas.')
  const btn=add(summary,'button','Afinar valores e incluir transporte')
  btn.onclick=()=>{mode(false);$('price').focus()}
- summary.hidden=false;summary.focus()
+ summary.hidden=false;summary.focus();document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));
  }catch(err){$('warning').textContent=err.message}
 }
 

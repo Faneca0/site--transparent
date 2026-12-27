@@ -23,7 +23,7 @@ if(el('check')){
  return flags.length?'Sinais a confirmar\n\n'+flags.join('\n\n'):'Não foram encontrados padrões conhecidos. Isto não garante que o SMS seja legítimo. Confirme por um contacto oficial.'
  }
  const result=el('result')
- el('check').onsubmit=e=>{e.preventDefault();result.hidden=false;result.textContent=el('sms').value.trim()?inspect(el('sms').value):'Introduza o texto da mensagem.'}
+ el('check').onsubmit=e=>{e.preventDefault();result.hidden=false;result.textContent=el('sms').value.trim()?inspect(el('sms').value):'Introduza o texto da mensagem.';if(el('sms').value.trim()){document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));}}
  el('sms').oninput=el('check').onreset=()=>{result.hidden=true;result.textContent='';el('demo').hidden=true}
  document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{const s=examples[b.dataset.test];el('demo').hidden=false;el('demo').textContent='«'+s+'»\n\n'+inspect(s)})
  return
@@ -47,7 +47,7 @@ form.onsubmit=e=>{
  letterAccess(form,({models})=>{
  const [title,intro,ask]=models[model()],v=(id,f)=>el(id).value.trim()||f
  body.value=['À atenção de '+v('company','[empresa]'),new Date().toLocaleDateString('pt-PT'),'Assunto — '+title+'\nReferência — '+v('ref','[referência]'),'Exmos. Senhores,',intro,v('facts','[Descreva os factos e indique as datas relevantes.]'),v('ask',ask),'Com os melhores cumprimentos,\n[Nome]\n[Contacto]'].join('\n\n')
- edited=false;el('paper').textContent=body.value;draft.hidden=false;el('feedback').textContent='';body.focus();body.scrollIntoView({block:'center'})
+ edited=false;el('paper').textContent=body.value;draft.hidden=false;document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));el('feedback').textContent='';body.focus();body.scrollIntoView({block:'center'})
  })
 }
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(body.value);el('feedback').textContent='Carta copiada.'}catch{body.select();el('feedback').textContent='Use a opção Copiar do dispositivo.'}}

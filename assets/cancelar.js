@@ -52,7 +52,7 @@ function fee(){
  const a=Math.round(b*l/t),c=Math.round(s*rate/100);
  return 'Limite estimado · '+money(Math.min(a,c))+'\n\nVantagem proporcional — '+money(b)+' × '+l+' / '+t+' = '+money(a)+'\nMensalidades restantes — '+rate+'% de '+money(s)+' = '+money(c)+'\n\nAplica-se o menor destes valores, assumindo meses completos e cessação nessa data. O valor efetivo pode ser inferior.';
 }
-function calculate(){ $('estimate').hidden=false;$('estimate').textContent=fee() }
+function calculate(){ $('estimate').hidden=false;$('estimate').textContent=fee();document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'})); }
 $('fees').onsubmit=e=>{e.preventDefault();calculate()};
 $('fees').oninput=()=>{$('estimate').hidden=true;$('numbers').hidden=['none','unknown'].includes($('kind').value)};
 $('fees').onreset=()=>{$('estimate').hidden=true;$('numbers').hidden=false};
@@ -69,7 +69,7 @@ $('letter').onsubmit=e=>{
  if(special)text=templates.special[r].replace('{data}',when)+templates.end;
  const holder=val('holder','nome do titular');
  $('body').value=['À atenção de '+val('company','operadora'),'Assunto — '+(special?'Resolução do contrato':stop?'Denúncia do contrato':'Pedido de informação')+'\nTitular — '+holder+'\nCliente ou contrato — '+val('customer','referência'),text,$('facts').value.trim(),stop?'Peço confirmação escrita da receção, da data efetiva de cessação, das instruções de devolução de equipamentos e da discriminação dos valores finais.':'Agradeço resposta por escrito.','Com os melhores cumprimentos,\n'+holder+'\n[data de envio]'].filter(Boolean).join('\n\n');
- $('notice').textContent='';$('draft').hidden=false;$('body').focus()
+ $('notice').textContent='';$('draft').hidden=false;document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));$('body').focus()
  })
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('body').value);$('feedback').textContent='Carta copiada.'}catch{$('body').select();$('feedback').textContent='Texto selecionado. Use Copiar.'}};

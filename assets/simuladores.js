@@ -84,7 +84,7 @@ function install(form) {
     event.preventDefault();
     if(!form.reportValidity())return;
     const values=Object.fromEntries(Array.from(form.querySelectorAll("input"),i=>[i.name,i.value===""?null:i.valueAsNumber]));
-    try {render(form,calculate(form.dataset.calc,values));error.hidden=true;} catch(e) {form.querySelector(".sim-result").hidden=true;error.textContent=e.message;error.hidden=false;}
+    try {render(form,calculate(form.dataset.calc,values));error.hidden=true;document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));} catch(e) {form.querySelector(".sim-result").hidden=true;error.textContent=e.message;error.hidden=false;}
   });
 }
 if(typeof document!=="undefined")document.querySelectorAll("form[data-calc]").forEach(install);

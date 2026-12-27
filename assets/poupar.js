@@ -29,7 +29,7 @@ function step(focus=true){
 }
 function finish(){
  form.hidden=true
- result.hidden=false
+ result.hidden=false;document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));
  const annual=values.map((c,j)=>c*questions[j][3])
  total=annual.reduce((a,b)=>a+b,0)
  $('#total').textContent=euro(total)
