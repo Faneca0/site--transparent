@@ -112,7 +112,7 @@ const groups=[
  ['Documentos e histórico',['Compare o VIN no carro com o documento de matrícula.','Confirme a identidade do vendedor e a legitimidade da venda.','Verifique encargos e reservas de propriedade no registo aplicável.','Compare quilómetros e datas em faturas, revisões e inspeções.']],
  ['Estado e ensaio',['Peça um arranque a frio e observe avisos no painel.','Inspecione pneus, vidros, pintura e folgas entre painéis.','Faça um ensaio em condições seguras, com autorização e seguro.','Peça uma avaliação independente antes de assumir um compromisso.']],
  ['Antes de pagar',['Confirme por escrito preço final, sinal, extras e condições de devolução.','Registe garantias, defeitos declarados, chaves e documentos a entregar.']]]
-function count(){const n=document.querySelectorAll('#checks :checked').length;$('progress').value=n;$('counter').textContent=n+' de 10 verificações concluídas'}
+function count(){const n=document.querySelectorAll('#checks :checked').length;$('progress').value=n;$('counter').textContent=n+' de 10 verificações concluídas';const advice=$('buy-advice');if(advice)advice.textContent=n===10?'Lista concluída. Confirme documentos e peça avaliação independente se tiver dúvidas; não é uma certificação do veículo.':n===0?'Comece pela identidade, documentos e histórico. Não pague sinal sem confirmação.':'Ainda há '+(10-n)+' verificações por concluir. Peça as provas em falta antes de decidir.'}
 for(const [title,items] of groups){
  add($('checks'),'h3',title)
  for(const line of items){const label=add($('checks'),'label','');label.className='check';const input=document.createElement('input');input.type='checkbox';input.onchange=count;label.append(input,line)}
