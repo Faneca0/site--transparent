@@ -6,12 +6,19 @@ function selectTopic(){
  const id=location.hash.slice(1),selected=topics.find(el=>el.id===id);
  topics.forEach(el=>{el.hidden=el!==selected;});
  cards.forEach(el=>{if(el.hash==='#'+id)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');});
- if(selected)requestAnimationFrame(()=>selected.scrollIntoView({block:'start'}));
+ if(id==='diagnostico-viagem'){
+  $('travel-diagnosis-details').open=true;
+  requestAnimationFrame(()=>$('diagnostico-viagem').scrollIntoView({block:'start'}));
+ }else if(selected){
+  requestAnimationFrame(()=>{selected.querySelector('h2')?.focus({preventScroll:true});selected.scrollIntoView({block:'start'});});
+ }else if(id==='ferramentas-viagem'){
+  requestAnimationFrame(()=>{$('travel-tools-heading').focus({preventScroll:true});$('ferramentas-viagem').scrollIntoView({block:'start'});});
+ }
 }
 cards.forEach(card=>card.addEventListener('click',()=>{if(location.hash===card.hash)selectTopic();}));
 window.addEventListener('hashchange',selectTopic);selectTopic();
 function list(id,items){$(id).replaceChildren(...items.map(text=>{const el=document.createElement('li');el.textContent=text;return el;}));}
-function display(id){$(id).hidden=false;}
+function display(id){const result=$(id);result.hidden=false;requestAnimationFrame(()=>{const bounds=result.getBoundingClientRect();if(bounds.bottom>innerHeight&&bounds.top>innerHeight*.45)result.scrollIntoView({block:'nearest'});});}
 function val(form,key){return Number(form.elements[key].value);}
 function validInt(n,max){return Number.isInteger(n)&&n>=1&&n<=max;}
 function onForm(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();if(e.currentTarget.reportValidity())fn(e.currentTarget);});}
