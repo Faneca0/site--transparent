@@ -13,3 +13,6 @@ test('campaign sources are allowlisted; internal visits and shortened social ref
 });
 
 test('resource and plan counters are restricted to allowlisted pages',()=>{assert.deepEqual(metricFields({event:'resource_used',page:'/simuladores.html',source:'direct'}),['event:resource_used','resource:/simuladores.html']);assert.deepEqual(metricFields({event:'plan_click',page:'/guias.html',source:'internal'}),['event:plan_click','plan_from:/guias.html']);assert.equal(metricFields({event:'resource_used',page:'/admin.html',source:'direct'}),null);assert.equal(metricFields({event:'resource_used',page:'/sms.html?text=private',source:'direct'}),null);assert.equal(metricFields({event:'resource_used',page:'/sms.html',source:'direct',text:'private'}),null);});
+
+
+test('travel metrics never accept form values',()=>{assert.deepEqual(metricFields({event:'resource_used',page:'/viagens.html',source:'direct'}),['event:resource_used','resource:/viagens.html']);assert.equal(metricFields({event:'resource_used',page:'/viagens.html',source:'direct',destination:'PT'}),null);});
