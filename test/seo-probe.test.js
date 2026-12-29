@@ -16,5 +16,6 @@ test('public probe detects noindex, canonical errors and missing sharing metadat
 });
 test('HTTP probe requests only fixed public resources and never claims index status',async()=>{
  const urls=[];const d=await inspectPublicSite(async(url,opts)=>{urls.push(url);assert.equal(opts.redirect,'manual');return new Response('',{status:503});});
- assert.equal(urls.length,22);assert.ok(urls.every(u=>u.startsWith(ORIGIN+'/')&&!u.includes('/api/')&&!u.includes('admin.html')));assert.equal(d.ok,false);assert.equal(d.indexingVerified,false);assert.ok(d.checks.every(c=>c.errors[0]==='http_503'));
+ assert.equal(urls.length,PUBLIC_PATHS.length+3);assert.ok(urls.every(u=>u.startsWith(ORIGIN+'/')&&!u.includes('/api/')&&!u.includes('admin.html')));assert.equal(d.ok,false);assert.equal(d.indexingVerified,false);assert.ok(d.checks.every(c=>c.errors[0]==='http_503'));
 });
+
