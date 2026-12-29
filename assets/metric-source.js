@@ -1,5 +1,5 @@
 // Only fixed categories leave the browser. No raw URL or referrer is transmitted.
-const campaignSources=['google','bing','instagram','facebook','tiktok','whatsapp','linkedin'];
+const campaignSources=['google','bing','instagram','facebook','tiktok','whatsapp','linkedin','youtube'];
 export function metricSource(search,referrer,origin){
  const campaign=new URLSearchParams(search).get('utm_source')?.trim().toLowerCase();
  if(campaign==='referral'||campaignSources.includes(campaign))return campaign;
@@ -8,6 +8,7 @@ export function metricSource(search,referrer,origin){
   const u=new URL(referrer);
   if(u.origin===origin)return 'internal';
   const h=u.hostname.toLowerCase();
+  if(h==='youtu.be')return 'youtube';
   if(h==='fb.com'||h.endsWith('.fb.com'))return 'facebook';
   if(h==='wa.me'||h.endsWith('.wa.me'))return 'whatsapp';
   if(h==='lnkd.in'||h.endsWith('.lnkd.in'))return 'linkedin';
@@ -15,3 +16,4 @@ export function metricSource(search,referrer,origin){
   return 'other';
  }catch{return 'other';}
 }
+

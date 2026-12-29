@@ -3,6 +3,8 @@ test('metrics allow only fixed categories and never raw URLs, identifiers or doc
 import {metricSource} from '../assets/metric-source.js';
 test('campaign sources are allowlisted; internal visits and shortened social referrals are classified without sending URLs',()=>{
  const origin='https://transparent.bond';
+ assert.equal(metricSource('?utm_source=youtube','',origin),'youtube');
+ assert.deepEqual(metricFields({event:'page',page:'/viagens.html',source:'youtube'}),['page:/viagens.html','source:youtube']);
  assert.equal(metricSource('?utm_source=Instagram','',origin),'instagram');
  assert.equal(metricSource('?utm_source=private@example.com','',origin),'direct');
  assert.equal(metricSource('','https://transparent.bond/planos.html?secret=private',origin),'internal');
