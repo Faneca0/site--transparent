@@ -14,3 +14,14 @@ test('transparent check counts only retained facts, and labels two-document comp
  assert.equal(r.risk,'medium');assert.equal(r.transparentCheck.findings,1);assert.equal(r.transparentCheck.excluded,1);assert.equal(r.transparentCheck.documents,2);assert.equal(r.transparentCheck.comparisons,1);assert.deepEqual(r.comparison[0].evidenceDocumentsB,['B']);assert.deepEqual(r.costs[0].evidenceDocuments,['A']);
  const q=traceReport({...r,legalReferences:[{contractQuote:a}]},[a,b],1);assert.equal(q.transparentCheck.legalReferences,1);assert.deepEqual(q.legalReferences[0].evidenceDocuments,['A']);
 });
+
+import {numericEvidence} from '../lib/report-quality.js';
+test('numeric evidence preserves sign and whole grouped values, avoiding unsupported fragments',()=>{
+ assert.equal(numericEvidence('1000,50 €','Preço total: 1 000,50 €'),true);
+ assert.equal(numericEvidence('1000,50 €','Preço total: 1.000,50 €'),true);
+ assert.equal(numericEvidence('1000,50 €','Preço total: 1,000.50 €'),true);
+ assert.equal(numericEvidence('1 €','Preço total: 1 000,50 €'),false);
+ assert.equal(numericEvidence('100 €','Acerto: -100 €'),false);
+ assert.equal(numericEvidence('-100 €','Acerto: -100 €'),true);
+ assert.equal(numericEvidence('1000 €','Preço total: 1.000 €'),false);
+});

@@ -18,3 +18,13 @@ test('resource and plan counters are restricted to allowlisted pages',()=>{asser
 
 
 test('travel metrics never accept form values',()=>{assert.deepEqual(metricFields({event:'resource_used',page:'/viagens.html',source:'direct'}),['event:resource_used','resource:/viagens.html']);assert.equal(metricFields({event:'resource_used',page:'/viagens.html',source:'direct',destination:'PT'}),null);});
+
+import {relaunchTopic} from '../assets/metric-source.js';
+test('relaunch aggregate categories are limited to fixed topic and matching landing, never raw UTMs',()=>{
+ const campaign='?utm_campaign=relancamento_2027&utm_medium=organic&utm_content=03-faturas';
+ assert.equal(relaunchTopic(campaign,'/comparar-fatura.html'),'03-faturas');
+ assert.equal(relaunchTopic(campaign,'/admin.html'),null);
+ assert.equal(relaunchTopic(campaign.replace('03-faturas','person@example.com'),'/comparar-fatura.html'),null);
+ assert.deepEqual(metricFields({event:'page',page:'/comparar-fatura.html',source:'facebook',campaign:'03-faturas'}),['page:/comparar-fatura.html','source:facebook','campaign:03-faturas']);
+ for(const b of [{event:'page',page:'/',source:'direct',campaign:'03-faturas'},{event:'page',page:'/comparar-fatura.html',source:'facebook',campaign:'user@example.com'},{event:'resource_used',page:'/comparar-fatura.html',source:'facebook',campaign:'03-faturas'}])assert.equal(metricFields(b),null);
+});

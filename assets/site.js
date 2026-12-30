@@ -1,5 +1,5 @@
 import {questionPanel} from './questions.js';
-import {renderPremiumDemo} from './premium-demo-v563.js';
+import {renderPremiumDemo} from './premium-demo-v563.js?v=655';
 import {renderSample} from './report-layout-v560.js';
 import {installAvailability} from './availability-v540.js';
 import {installAccessibility,updateAccessibility} from './accessibility.js';

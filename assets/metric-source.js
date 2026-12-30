@@ -17,3 +17,16 @@ export function metricSource(search,referrer,origin){
  }catch{return 'other';}
 }
 
+
+// Fixed campaign landing categories only, not visitor or tracking identifiers.
+export const RELAUNCH_LANDINGS=Object.freeze({
+ '01-relancamento':'/ferramentas.html','02-propostas':'/decisao.html',
+ '03-faturas':'/comparar-fatura.html','04-contratos':'/preparar-contrato.html',
+ '05-auto':'/negociar-auto.html','06-premium':'/exemplo.html','07-viagens':'/viagens.html'
+});
+export function relaunchTopic(search,path){
+ const params=new URLSearchParams(search);
+ if(params.get('utm_campaign')!=='relancamento_2027'||params.get('utm_medium')!=='organic')return null;
+ const topic=params.get('utm_content');
+ return Object.hasOwn(RELAUNCH_LANDINGS,topic)&&RELAUNCH_LANDINGS[topic]===path?topic:null;
+}

@@ -7,4 +7,7 @@ es:{heading:'Experimente Premium',notice:'Demostración interactiva con un contr
 };
 function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node;}
 export function demoReport(lang){const e=examples[lang]||examples.pt;return {documentType:e.title,findings:e.findings,questions:e.questions,actionDrafts:e.actionDrafts,rewrites:e.rewrites};}
-export function renderPremiumDemo(host,lang){if(!host)return;const e=examples[lang]||examples.pt;host.replaceChildren(el('h2',e.heading),el('p',e.notice));renderPremiumActions(host,demoReport(lang),'premium',lang,{demo:true});}
+export function renderPremiumDemo(host,lang){if(!host)return;const e=examples[lang]||examples.pt;host.replaceChildren(el('h2',e.heading),el('p',e.notice));renderPremiumActions(host,demoReport(lang),'premium',lang,{demo:true});
+ const c={pt:['Analisar o meu documento com Premium · 12,99 €','Pagamento único. Reveja o documento e as condições antes de pagar.','Comparar planos'],en:['Review my document with Premium · €12.99','One-time payment. Review your document and the terms before paying.','Compare plans'],es:['Analizar mi documento con Premium · 12,99 €','Pago único. Revise el documento y las condiciones antes de pagar.','Comparar planes']}[lang]||['Analisar o meu documento com Premium · 12,99 €','Pagamento único. Reveja o documento e as condições antes de pagar.','Comparar planos'];
+ const area=el('div','');area.className='demo-actions no-print';const link=el('a',c[0]);link.href='/analisar.html?plano=premium';link.className='button';const plans=el('a',c[2]);plans.href='/planos.html';plans.className='button secondary';area.append(link,plans);const note=el('p',c[1]);note.className='muted small-text';host.append(area,note);
+}
