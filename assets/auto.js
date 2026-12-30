@@ -1,5 +1,5 @@
 import {estimate} from './isv2026.js'
-import {importDecision} from './auto-decision.js'
+import {importDecision,compareCars} from './auto-decision.js?v=3'
 const $=id=>document.getElementById(id)
 function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 const euro=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100)
@@ -27,6 +27,14 @@ function refresh(){
 function inspection(){return Math.round(7603*(100+Number($('region').value))/100)}
 $('region').onchange=()=>{$('inspect').value=(inspection()/100).toFixed(2).replace('.',',');refresh()}
 refresh();$('cost').oninput=refresh;$('regime').onchange=refresh;$('fuel').onchange=refresh
+const savedCars=new Map(),comparison=add($('cars'),'p','');comparison.setAttribute('role','status');$('list').before(comparison);
+function updateComparison(){const rows=[...savedCars.values()],d=compareCars(rows),excluded=rows.length-d.count;let text='';
+ if(d.state==='clear')text=d.name+' apresenta o menor custo total estimado entre as simulações completas, com pelo menos '+euro(d.gap)+' de diferença.';
+ if(d.state==='overlap')text='Os intervalos de custo sobrepõem-se entre simulações completas. Não há uma alternativa claramente mais barata.';
+ if(d.state==='pending')text='Ainda não há duas estimativas completas para comparar.';
+ if(excluded&&rows.length>=2)text+=' '+excluded+' estimativa(s) incompleta(s) ou histórica(s) excluída(s) da comparação.';
+ comparison.textContent=text.trim();
+}
 let example=false; $("cost").onreset=()=>{if(!example)setTimeout(refresh,0)}
 function cents(id){
  const v=$(id).value.trim().replace(/\s/g,'')
@@ -49,13 +57,14 @@ function calculate(e){
  const imtMin=imt==='custom'?cents('custom'):Number(imt||45)*100,imtMax=imt?imtMin:16500
  const legal=values.inspect+values.reg+values.plates+values.docs+values.agent
  const shipping=values.travel+values.temp+values.duty+values.vat
- const extra=cents('extra')
+ const extra=cents('extra'),extraMissing=!$('extra').value.trim(),partial=missing.length>0||extraMissing
  const tax=manual?{min:cents('tax'),max:cents('tax')}:estimate({first:$('first').value,end:$('end').value,fuel:$('fuel').value,cycle:$('cycle').value,particles:$('particles').value,size:Number($('cc').value),co2:Number($('co2').value)})
  const low=tax.min+imtMin+legal,high=tax.max+imtMax+legal
  const min=price+shipping+low+extra,max=price+shipping+high+extra
  const row=(name,value)=>{const r=add(box,'div','');r.className='line';add(r,'span',name);add(r,'b',value)}
  const name=$('model').value.trim()||'Simulação sem nome'
  add(box,'h3',name)
+ if(!manual&&!date.startsWith('2026'))add(box,'p','Simulação histórica de 2026; confirme as taxas do ano aplicável.');
  add(box,'b','Importação e legalização'+(missing.length?' · parcial':''))
  const subtotal=range(low+shipping,high+shipping)
  add(box,'strong',subtotal)
@@ -63,14 +72,14 @@ function calculate(e){
  row('Transporte, IVA e alfândega',euro(shipping))
  row('Preço de compra',euro(price))
  row('Extras',euro(extra))
- row('Total com o carro'+(missing.length?' · parcial':''),range(min,max))
- if(missing.length)add(box,'p','Por apurar: '+missing.map(id=>fees[id]).join(', ')+'. Estes custos ainda podem alterar o total.').className='pending'
+ row('Total com o carro'+(partial?' · parcial':''),range(min,max))
+ if(partial)add(box,'p','Por apurar: '+[...missing.map(id=>fees[id]),...(extraMissing?['Extras']:[])].join(', ')+'. Estes custos ainda podem alterar o total.').className='pending'
  if(pt){
  const saving=pt-max,upper=pt-min
  const msg=saving>0?'Margem a favor da importação: '+range(saving,upper):upper<0?'A compra em Portugal custa menos '+range(-upper,-saving):min===max?'Os custos são iguais.':'O intervalo inclui o preço em Portugal.'
- add(box,'p','Preço em Portugal: '+euro(pt)+'. '+msg+(missing.length?' Comparação provisória.':''))
+ add(box,'p','Preço em Portugal: '+euro(pt)+'. '+msg+(partial?' Comparação provisória.':''))
  }
- showDecision(box,{price,pt,min,max,incomplete:missing.length>0 || !$('extra').value.trim()})
+ showDecision(box,{price,pt,min,max,incomplete:partial,historical:!manual&&!date.startsWith('2026')})
  if(imtMin!==imtMax||low!==high)add(box,'p','O intervalo depende de '+[!imt?'documentação para o IMT':'',tax.min!==tax.max?'partículas do motor':''].filter(Boolean).join(' e ')+'.')
  add(box,'h3','Despesas em detalhe')
  row('Taxa do IMT',range(imtMin,imtMax))
@@ -90,9 +99,9 @@ function calculate(e){
  add(card,'p','Compra · '+euro(price))
  add(card,'p','Importar e legalizar · '+subtotal)
  add(card,'b','Com o carro e extras · '+range(min,max))
- if(missing.length)add(card,'p','Parcial · falta apurar '+missing.map(id=>fees[id]).join(', '))
+ if(partial)add(card,'p','Parcial · falta apurar '+[...missing.map(id=>fees[id]),...(extraMissing?['Extras']:[])].join(', '));if(!manual&&!date.startsWith('2026'))add(card,'p','Referência fiscal histórica de 2026.');savedCars.set(card,{name,min,max,complete:!partial&&(manual||date.startsWith('2026'))});updateComparison()
  const remove=add(card,'button','Remover');remove.className='secondary'
- remove.onclick=()=>{card.remove();$('cars').hidden=!$('list').childElementCount;save.disabled=false}
+ remove.onclick=()=>{savedCars.delete(card);card.remove();updateComparison();$('cars').hidden=!$('list').childElementCount;save.disabled=false}
  $('cars').hidden=false;save.disabled=true;$('cost').reset();$('result').hidden=true;$('cars').focus()
  }
  const print=add(buttons,'button','Imprimir / PDF');print.className='secondary';print.onclick=()=>window.print()
@@ -275,7 +284,7 @@ quick.onsubmit=e=>{
   return {cycle,co2,isv:range(min,max),total:range(min+19352,max+31352),min:min+19352,max:max+31352}
  }))
  summary.replaceChildren()
- add(summary,'small',c?'Estimativa de legalização':'Exemplos · emissões desconhecidas')
+ add(summary,'small',(c?'Estimativa de legalização':'Exemplos · emissões desconhecidas')+' · referência 2026')
  add(summary,'h3',[$('carname').value.trim().slice(0,60),y,size+' cm³'].filter(Boolean).join(' · '))
  if(!c)add(summary,'p','Sem CO₂ confirmado, estes três exemplos WLTP são ilustrativos. O valor real pode ficar fora deles.')
  if(c&&rows.length>1)add(summary,'p','Use apenas a linha do ciclo indicado no certificado de conformidade.')
@@ -285,10 +294,11 @@ quick.onsubmit=e=>{
  }
  add(summary,'p','Inclui ISV, inspeção no continente, IMT e registo. Exclui compra, transporte, chapas, documentação e outros custos.')
  const min=quickPrice+quickExtras+Math.min(...rows.map(r=>r.min)),max=quickPrice+quickExtras+Math.max(...rows.map(r=>r.max))
- showDecision(summary,{price:quickPrice,pt:quickPt,min,max,incomplete:!$('quickExtras').value.trim(),unknownTax:!c})
+ showDecision(summary,{price:quickPrice,pt:quickPt,min,max,incomplete:!$('quickExtras').value.trim(),unknownTax:!c,historical:!date.startsWith('2026')})
  const more=add(summary,'details','');add(more,'summary','Como chegámos aos valores?')
  for(const r of rows)add(more,'p','ISV · '+r.co2+' g/km '+r.cycle+' · '+r.isv)
  add(more,'p','Inspeção 93,52 € · IMT 45 € a 165 € · Registo 55 €. Referência de '+reference.split('-').reverse().join('/')+'. O intervalo considera a documentação, as possíveis datas de matrícula e, no gasóleo, o agravamento por partículas.')
+ if($('quickExtras').value.trim())add(summary,'p','No modo detalhado, distribua os '+euro(quickExtras)+' de custos adicionais pelas respetivas rubricas, sem repetir valores.');
  const btn=add(summary,'button','Afinar valores e incluir transporte')
  btn.onclick=()=>{mode(false);$('price').focus()}
  summary.hidden=false;summary.focus();document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));

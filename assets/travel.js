@@ -21,7 +21,7 @@ function list(id,items){$(id).replaceChildren(...items.map(text=>{const el=docum
 function display(id){const result=$(id);result.hidden=false;requestAnimationFrame(()=>{const bounds=result.getBoundingClientRect();if(bounds.bottom>innerHeight&&bounds.top>innerHeight*.45)result.scrollIntoView({block:'nearest'});});}
 function val(form,key){return Number(form.elements[key].value);}
 function validInt(n,max){return Number.isInteger(n)&&n>=1&&n<=max;}
-function onForm(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();if(e.currentTarget.reportValidity())fn(e.currentTarget);});}
+function onForm(id,fn){const form=$(id),result=({ 'trip-diagnosis':'trip-diagnosis-result','trip-cost':'trip-cost-result','flight-form':'flight-result','payment-form':'payment-result','roaming-form':'roaming-result'})[id];const invalidate=()=>{if(result)$(result).hidden=true};form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);form.addEventListener('reset',invalidate);form.addEventListener('submit',e=>{e.preventDefault();invalidate();if(e.currentTarget.reportValidity())fn(e.currentTarget);});}
 onForm('trip-diagnosis',f=>{
  const region=f.elements.region.value,days=val(f,'days'),people=val(f,'people'),car=f.elements.car.value;
  if(!validInt(days,365)||!validInt(people,100))return;
@@ -37,7 +37,7 @@ onForm('trip-diagnosis',f=>{
  if(days>=15)rec.push('Para uma estadia mais longa, confirme limites de utilização do seguro, do roaming e das condições de entrada.');
  if(people>1)rec.push('Verifique documentos e coberturas de cada viajante, incluindo requisitos especiais se viajarem menores.');
  rec.push('Guarde reservas, comprovativos e contactos de assistência num local acessível sem internet.');
- $('trip-cost').elements.days.value=days;$('trip-cost').elements.people.value=people;$('roaming-form').elements.region.value=region;list('diagnosis-advice',rec);display('trip-diagnosis-result');metric();
+ $('trip-cost').elements.days.value=days;$('trip-cost').elements.people.value=people;$('roaming-form').elements.region.value=region;$('trip-cost-result').hidden=true;$('roaming-result').hidden=true;list('diagnosis-advice',rec);display('trip-diagnosis-result');metric();
 });
 onForm('trip-cost',f=>{
  const days=val(f,'days'),people=val(f,'people'),keys=['transport','stay','food','local','extra','reserve'];
@@ -45,7 +45,9 @@ onForm('trip-cost',f=>{
  const values=keys.map(k=>val(f,k));if(values.some(n=>!Number.isFinite(n)||n<0||n>1000000))return;
  const total=values.reduce((sum,n)=>sum+Math.round(n*100),0)/100;
  $('trip-total').textContent=money.format(total);$('trip-person').textContent=money.format(total/people);$('trip-day').textContent=money.format(total/days/people);
- $('trip-cost-tip').textContent=total===0?'Ainda não introduziu despesas. O resultado não representa o custo real da viagem.':values[5]===0?'Inclua uma margem para imprevistos se ainda não o fez, e confirme bagagem, taxas locais e câmbios.':'Confirme se incluiu bagagem, taxas locais e câmbios. A margem para imprevistos já faz parte do total.';
+ const labels=['Transporte','Alojamento','Alimentação','Deslocações','Outras despesas','Imprevistos'],missing=keys.flatMap((k,i)=>f.elements[k].value.trim()===''?[labels[i]]:[]);
+ $('trip-total').previousElementSibling.textContent=missing.length?'Total parcial':'Total previsto';
+ $('trip-cost-tip').textContent=missing.length?'Total parcial — por confirmar: '+missing.join(', ')+'. Use 0 apenas quando souber que não existe despesa.':total===0?'Indicou todas as despesas a zero; confirme que não existem outros encargos.':values[5]===0?'Inclua uma margem para imprevistos se ainda não o fez, e confirme bagagem, taxas locais e câmbios.':'Confirme se incluiu bagagem, taxas locais e câmbios. A margem para imprevistos já faz parte do total.';
  display('trip-cost-result');metric();
 });
 onForm('flight-form',f=>{
