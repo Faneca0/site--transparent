@@ -1,7 +1,8 @@
 import {photoQueue} from './photos.js';
 import {readDocument} from './workspace-reader.js';
 import {startAnalysisPresentation} from './analysis-loader-v565.js';
-import {renderPremiumActions} from './premium-actions.js';
+import {renderPremiumActions} from './premium-actions.js?v=654';
+import {indexDocument,locateEvidence} from './evidence-reader.js';
 import {printReport} from './report-print-v562.js';
 import {renderReportOverview} from './report-layout-v560.js?v=653';
 import {BETA_KEY,betaText} from './free-beta.js';
@@ -69,7 +70,9 @@ function attachReader(root){
  let docs=[draft.texto];try{const d=JSON.parse(draft.texto);if(typeof d.documentA==='string'&&typeof d.documentB==='string')docs=[d.documentA,d.documentB];}catch{}
  const reader=element('section',null,'document-reader no-print');reader.hidden=true;reader.append(element('h2',u('contractReader')),element('p',u('readerNotice'),'muted small-text'));
  const excerpt=element('pre',null,'reader-text');excerpt.tabIndex=0;const close=element('button',u('closeHelp'),'button secondary');close.type='button';close.addEventListener('click',()=>{reader.hidden=true;excerpt.replaceChildren();});reader.append(excerpt,close);root.prepend(reader);
- for(const quote of root.querySelectorAll('blockquote')){const q=quote.textContent.trim();if(q.length<12)continue;const doc=docs.find(d=>d.includes(q));if(!doc)continue;const locate=element('button',u('showInText'),'keyword-locate no-print');locate.type='button';locate.addEventListener('click',()=>{const i=doc.indexOf(q),start=Math.max(0,i-350),end=Math.min(doc.length,i+q.length+350);excerpt.replaceChildren(document.createTextNode((start?'…':'')+doc.slice(start,i)),element('mark',q),document.createTextNode(doc.slice(i+q.length,end)+(end<doc.length?'…':'')));reader.hidden=false;reader.scrollIntoView({block:'center'});excerpt.focus();});quote.after(locate);}
+ const indexes=docs.map(indexDocument),documentName=lang==='pt'?'Documento':lang==='es'?'Documento':'Document';
+ for(const quote of root.querySelectorAll('blockquote')){const q=quote.textContent.trim();if(q.length<12)continue;const buttons=element('div',null,'no-print');for(const [i,index] of indexes.entries()){const found=locateEvidence(index,q);if(!found)continue;const locate=element('button',u('showInText')+' · '+documentName+' '+String.fromCharCode(65+i),'keyword-locate no-print');locate.type='button';locate.addEventListener('click',()=>{const doc=index.source,from=Math.max(0,found.start-350),to=Math.min(doc.length,found.end+350);excerpt.replaceChildren(document.createTextNode(documentName+' '+String.fromCharCode(65+i)+'\n\n'+(from?'…':'')+doc.slice(from,found.start)),element('mark',doc.slice(found.start,found.end)),document.createTextNode(doc.slice(found.end,to)+(to<doc.length?'…':'')));reader.hidden=false;reader.scrollIntoView({block:'center'});excerpt.focus();});buttons.append(locate);}if(buttons.children.length)quote.after(buttons);}
+
 }
 function render(report,data={}){
  $('report-type').textContent=report.documentType||'';

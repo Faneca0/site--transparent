@@ -6,3 +6,5 @@
 .premium-action-centre .premium-check strong{display:block;color:var(--green);font-size:12px;margin-bottom:4px}
 .premium-action-centre details{margin-top:8px;color:var(--muted)}
 .premium-action-centre .button{white-space:normal}
+
+.premium-action-centre textarea{display:block;width:100%;margin:.5rem 0;min-height:110px;resize:vertical;font:inherit;box-sizing:border-box}.premium-action-centre textarea[hidden],.premium-action-centre label[hidden]{display:none!important}.premium-action-centre .button+.button{margin-inline-start:.35rem}
