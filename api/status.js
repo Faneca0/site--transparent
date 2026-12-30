@@ -1,7 +1,9 @@
+import {serviceReview} from '../lib/service-review.js';
+import {checkOrigin} from '../lib/space-db.js';
 import {verifiedReview,currentAccess,clearReview} from '../lib/plan-access.js';
 import {buildAutoPlan} from '../lib/auto-plan.js';
 import {promotionConfig} from '../lib/promotions.js';
-import {setup,assertConfigured,checkoutEnabled,respondError,post} from '../lib/server.js';
+import {setup,assertConfigured,checkoutEnabled,respondError,post,protectApi} from '../lib/server.js';
 import {assistantStatus,assist} from '../lib/workspace-assistant.js';
 const models=[
  ['Reclamação sobre o serviço','Apresento uma reclamação pelos factos abaixo descritos.','Peço a correção do problema e uma resposta por escrito.','Indique as datas, o serviço em causa e as tentativas de resolução.'],
@@ -35,6 +37,9 @@ async function sendLetters(req,res){
  }catch(e){return respondError(res,e)}
 }
 export default function handler(req,res){setup(res);
+ if(req.query?.workspace==='service-review'){
+  return (async()=>{try{checkOrigin(req);const body=post(req,res);await protectApi(req,'payment');const review=await verifiedReview(req);return res.status(200).json(serviceReview(review.tier,body.service,body.data))}catch(e){return respondError(res,e)}})();
+ }
  if(req.query?.workspace==='auto-plan'){
   if(req.method!=='GET')return res.status(405).json({error:'method_not_allowed'});
   return verifiedReview(req).then(review=>res.status(200).json(buildAutoPlan(review.tier))).catch(e=>respondError(res,e));

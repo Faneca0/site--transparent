@@ -1,3 +1,4 @@
+import {countMetric} from '../lib/metrics.js';
 import {issueReview} from '../lib/plan-access.js';
 import {recordOperation} from '../lib/operations.js';
 import {randomBytes} from 'node:crypto';
@@ -8,7 +9,7 @@ export default async function handler(req,res){const started=performance.now();
  try{
   const b=post(req,res);if(b.beta===true)throw new HttpError(402,'paid_required');assertConfigured();await protectApi(req,'payment');const metadata=await paidSession(b.sessionId,b.proof);key='tr:v4:report:'+b.sessionId;
   const existing=await redis('GET',key);
-  if(b.ack!==undefined){if(typeof b.ack!=='string'||!/^[a-f0-9]{36}$/.test(b.ack))throw new HttpError(400,'invalid_input');if(existing==='done')return res.status(200).json({acknowledged:true});const acknowledged=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,'issued:'+b.ack,'done',RETENTION);if(Number(acknowledged)!==1)throw new HttpError(409,'analysis_in_progress');return res.status(200).json({acknowledged:true});}
+  if(b.ack!==undefined){if(typeof b.ack!=='string'||!/^[a-f0-9]{36}$/.test(b.ack))throw new HttpError(400,'invalid_input');if(existing==='done')return res.status(200).json({acknowledged:true});const acknowledged=await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,'issued:'+b.ack,'done',RETENTION);if(Number(acknowledged)!==1)throw new HttpError(409,'analysis_in_progress');if(process.env.TRANSPARENT_METRICS==='true'){try{await countMetric(['event:report_delivered'])}catch{}}return res.status(200).json({acknowledged:true});}
   if(existing==='done')throw new HttpError(410,'report_delivered');
   if(existing&&!(typeof existing==='string'&&existing.startsWith('issued:')))throw new HttpError(409,'analysis_in_progress');
   validateDocument(b.texto,metadata.document_hash);priorIssued=existing;
@@ -24,3 +25,4 @@ export default async function handler(req,res){const started=performance.now();
   acquired=false;const accessUntil=issueReview(res,b.sessionId,b.proof,metadata);await recordOperation('report',null,performance.now()-started);return res.status(200).json({report,receipt,accessUntil,cached:false,tier:metadata.tier,questions:planFor(metadata.tier).questions,jurisdiction:metadata.jurisdiction,category:metadata.category||'auto'});
  }catch(e){if(acquired){try{if(priorIssued){await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1 end; return 0",1,key,lock,priorIssued,RETENTION);}else{await redis('EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end; return 0",1,key,lock);}}catch{/* lock expires automatically */}}await recordOperation('report',e,performance.now()-started);return respondError(res,e);}
 }
+

@@ -1,5 +1,5 @@
 // Aggregate only; no storage, cookies, unique identifiers, raw referrers or query strings.
-import {metricSource,relaunchTopic} from './metric-source.js?v=655';
+import {metricSource,relaunchTopic} from './metric-source.js?v=657';
 const path=location.pathname==='/index.html'?'/':location.pathname;
 const source=()=>metricSource(location.search,document.referrer,location.origin);
 const optedOut=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';

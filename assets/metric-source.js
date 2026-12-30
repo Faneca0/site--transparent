@@ -22,7 +22,7 @@ export function metricSource(search,referrer,origin){
 export const RELAUNCH_LANDINGS=Object.freeze({
  '01-relancamento':'/ferramentas.html','02-propostas':'/decisao.html',
  '03-faturas':'/comparar-fatura.html','04-contratos':'/preparar-contrato.html',
- '05-auto':'/negociar-auto.html','06-premium':'/exemplo.html','07-viagens':'/viagens.html'
+ '05-auto':'/negociar-auto.html','06-premium':'/exemplo.html','07-viagens':'/viagens.html','08-legalizacao':'/auto.html','09-previa-contratos':'/analisar.html','10-previa-faturas':'/comparar-fatura.html'
 });
 export function relaunchTopic(search,path){
  const params=new URLSearchParams(search);
