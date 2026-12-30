@@ -31,3 +31,10 @@
 .focus-page .focus-category .focus-links .tile{border:0;border-bottom:1px solid var(--travel-edge);border-radius:0;box-shadow:none;background:transparent;padding:12px 4px;transform:none}
 .focus-page .focus-category .focus-links .tile:last-child{border-bottom:0}
 .focus-page .focus-category .focus-links .tile:hover{background:var(--travel-card);border-radius:8px}
+
+.home-page #tb-tools.focus-home a.auto-highlight{grid-column:1/-1;min-height:110px;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:6px 16px;padding:22px 24px;border:1px solid #6ca9e9;background:linear-gradient(110deg,#133559,#214e79);color:#fff;box-shadow:0 6px 22px #14395d22}
+.home-page #tb-tools.focus-home a.auto-highlight .tb-sign{width:50px;height:53px;align-self:center;background:#ffffff1a;color:#d9ecff}
+.home-page #tb-tools.focus-home a.auto-highlight strong{font-size:clamp(17px,2.1vw,25px);color:#fff}
+.home-page #tb-tools.focus-home a.auto-highlight small{font-size:14px;color:#d9ecff}
+.auto-highlight-cta{grid-column:3;grid-row:1/3;align-self:center;font-size:14px;font-weight:700;color:#fff;white-space:nowrap}
+@media(max-width:600px){.home-page #tb-tools.focus-home a.auto-highlight{grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;padding:16px;gap:6px 12px}.home-page #tb-tools.focus-home a.auto-highlight .tb-sign{width:42px;height:45px}.home-page #tb-tools.focus-home a.auto-highlight small{font-size:13px}.auto-highlight-cta{grid-column:2;grid-row:3;white-space:normal}}

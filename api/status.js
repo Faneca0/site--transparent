@@ -1,4 +1,5 @@
 import {verifiedReview,currentAccess,clearReview} from '../lib/plan-access.js';
+import {buildAutoPlan} from '../lib/auto-plan.js';
 import {promotionConfig} from '../lib/promotions.js';
 import {setup,assertConfigured,checkoutEnabled,respondError,post} from '../lib/server.js';
 import {assistantStatus,assist} from '../lib/workspace-assistant.js';
@@ -34,6 +35,10 @@ async function sendLetters(req,res){
  }catch(e){return respondError(res,e)}
 }
 export default function handler(req,res){setup(res);
+ if(req.query?.workspace==='auto-plan'){
+  if(req.method!=='GET')return res.status(405).json({error:'method_not_allowed'});
+  return verifiedReview(req).then(review=>res.status(200).json(buildAutoPlan(review.tier))).catch(e=>respondError(res,e));
+ }
  if(req.query?.workspace==='auto'){
   if(req.method!=='GET')return res.status(405).json({error:'method_not_allowed'});
   return verifiedReview(req).then(review=>{
@@ -124,3 +129,4 @@ export default function handler(req,res){setup(res);
   if(req.method==='POST')return assist(req,res);
  }
  if(req.method!=='GET')return res.status(405).json({error:'method_not_allowed'});let paidAvailable=false;try{assertConfigured();paidAvailable=checkoutEnabled();}catch{}return res.status(200).json({paidAvailable,...(paidAvailable&&Object.keys(promotionConfig()).length?{promotionsAvailable:true}:{}),...(process.env.VERCEL_ENV==='preview'&&paidAvailable?{testMode:true}:{})});}
+

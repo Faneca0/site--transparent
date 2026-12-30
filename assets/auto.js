@@ -44,8 +44,18 @@ function cents(id){
 }
 $('another').onclick=()=>$('model').focus()
 $('printCars').onclick=()=>window.print()
-function calculate(e){
+let calculating=false
+async function calculate(e){
  e?.preventDefault()
+ if(calculating)return
+ calculating=true
+ try{
+ const plan=await getAutoPlan()
+ if(!plan||fastActive())return
+ calculatePaid(plan)
+ }finally{calculating=false}
+}
+function calculatePaid(plan){
  const box=$('result');box.replaceChildren();box.hidden=true;$('error').textContent=''
  try{
  const price=cents('price'),pt=cents('pt'),manual=$('regime').value==='other'
@@ -79,7 +89,7 @@ function calculate(e){
  const msg=saving>0?'Margem a favor da importação: '+range(saving,upper):upper<0?'A compra em Portugal custa menos '+range(-upper,-saving):min===max?'Os custos são iguais.':'O intervalo inclui o preço em Portugal.'
  add(box,'p','Preço em Portugal: '+euro(pt)+'. '+msg+(partial?' Comparação provisória.':''))
  }
- showDecision(box,{price,pt,min,max,incomplete:partial,historical:!manual&&!date.startsWith('2026')})
+ if(plan.tier==='premium')showDecision(box,{price,pt,min,max,incomplete:partial,historical:!manual&&!date.startsWith('2026')})
  if(imtMin!==imtMax||low!==high)add(box,'p','O intervalo depende de '+[!imt?'documentação para o IMT':'',tax.min!==tax.max?'partículas do motor':''].filter(Boolean).join(' e ')+'.')
  add(box,'h3','Despesas em detalhe')
  row('Taxa do IMT',range(imtMin,imtMax))
@@ -90,7 +100,9 @@ function calculate(e){
  }
  row(manual?'ISV indicado':'ISV estimado · 2026',range(tax.min,tax.max))
  add(box,'p',(manual?'':'A cilindrada, o CO₂ e o agravamento já entram no cálculo do ISV. ')+'IUC e seguro anual ficam fora do total. Confirme os impostos antes de comprar.')
+ renderRoadmap(box,plan)
  const buttons=add(box,'div','');buttons.className='actions'
+ if(plan.tier==='premium'){
  const save=add(buttons,'button','Guardar e comparar')
  save.onclick=()=>{
  const card=add($('list'),'article','')
@@ -104,6 +116,7 @@ function calculate(e){
  remove.onclick=()=>{savedCars.delete(card);card.remove();updateComparison();$('cars').hidden=!$('list').childElementCount;save.disabled=false}
  $('cars').hidden=false;save.disabled=true;$('cost').reset();$('result').hidden=true;$('cars').focus()
  }
+ }
  const print=add(buttons,'button','Imprimir / PDF');print.className='secondary';print.onclick=()=>window.print()
  const link=add(box,'a','Fontes e limites da simulação');link.href='#sources';link.onclick=()=>{$('sources').open=true}
  box.hidden=false;box.focus();document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));
@@ -111,11 +124,11 @@ function calculate(e){
 }
 $('cost').onsubmit=calculate
 $('demo').onclick=()=>{
- if(['price','model','first','cc','co2','travel','vat','extra','pt','tax','duty','temp','docs','agent','plates','custom'].some(k=>$(k).value)&&!confirm('Substituir os valores pelo exemplo?'))return
- example=true;$('cost').reset();example=false
- for(const [id,value] of Object.entries({regime:'eu',model:'Exemplo · Alemanha · Gasolina',price:15000,pt:19500,first:'2021-06-02',end:'2026-10-15',cc:1598,co2:135,cycle:'WLTP',travel:750,imt:45,docs:80,reg:55,plates:25,agent:0,duty:0,vat:0,temp:0,extra:250}))$(id).value=value
- $('used').checked=true;refresh();calculate()
- $('result').prepend(Object.assign(document.createElement('b'),{textContent:'Exemplo fictício · custos ilustrativos'}))
+ if(!fastActive())mode(true,false)
+ if(['carname','year','size','carbon','quickPrice','quickPt','quickExtras','quickManualTax'].some(k=>$(k).value)&&!confirm('Substituir os valores pelo exemplo?'))return
+ for(const el of quick.elements)delete el.dataset.auto; $('quickManualTax').value='';$('day').value='';$('found').textContent=''
+ for(const [id,value] of Object.entries({carname:'Exemplo fictício · gasolina',motor:'petrol',year:2021,size:1598,carbon:135,test:'WLTP',quickPrice:15000,quickPt:19500,quickExtras:1100}))$(id).value=value
+ $('quickCompare').open=true;adjust();quick.requestSubmit()
 }
 const groups=[
  ['Documentos e histórico',['Compare o VIN no carro com o documento de matrícula.','Confirme a identidade do vendedor e a legitimidade da venda.','Verifique encargos e reservas de propriedade no registo aplicável.','Compare quilómetros e datas em faturas, revisões e inspeções.']],
@@ -196,7 +209,45 @@ $('ad').onsubmit=async e=>{
 
 // The quick form uses the same tax engine as the detailed simulation.
 const quick=$('quick'),summary=$('summary')
-const reference=date.startsWith('2026')?date:'2026-12-31'
+async function getAutoPlan(){
+ $('auto-access-msg').textContent='A verificar o acesso…'
+ try{
+ const r=await fetch('/api/status?workspace=auto-plan',{...options,signal:AbortSignal.timeout(18000)})
+ if([401,402,403,409,410].includes(r.status)){
+  mode(true,false);$('cars').hidden=true;$('auto-access-msg').textContent='Sem análise paga ativa neste navegador. Escolha um plano ou confirme o acesso após receber o relatório.';return null
+ }
+ if(!r.ok)throw Error()
+ const a=await r.json()
+ if(!['standard','premium'].includes(a.tier)||!Array.isArray(a.stages))throw Error()
+ $('auto-access-msg').textContent='Acesso '+(a.tier==='premium'?'Premium':'Completa')+' confirmado.'
+ if(a.tier!=='premium')$('cars').hidden=true
+ return a
+ }catch{$('auto-access-msg').textContent='Não foi possível verificar o acesso. Tente novamente, sem repetir o pagamento.';return null}
+}
+async function openDetailed(){
+ const access=await getAutoPlan()
+ if(access){if(fastActive())mode(false);$('price').focus()}
+ else $('auto-access-msg').scrollIntoView({block:'nearest'})
+}
+function renderRoadmap(box,plan){
+ const road=add(box,'section','');road.className='auto-roadmap'
+ add(road,'h3','O seu percurso de legalização');add(road,'p',plan.notice)
+ const progress=add(road,'p','');progress.setAttribute('role','status')
+ let total=0
+ const count=()=>progress.textContent=road.querySelectorAll('input:checked').length+' de '+total+' passos confirmados'
+ for(const stage of plan.stages){
+  add(road,'h4',stage.title)
+  for(const item of stage.items){total++;const label=add(road,'label','');label.className='check';const input=document.createElement('input');input.type='checkbox';input.onchange=count;label.append(input,item)}
+  const link=add(road,'a','Consultar fonte oficial');link.href=stage.source
+ }
+ count()
+ if(plan.tier==='premium'&&plan.negotiation){
+  add(road,'h3','Preparar negociação');const label=add(road,'label','Mensagem editável para o vendedor')
+  const message=add(label,'textarea','');message.rows=6;message.value=plan.negotiation
+  const copy=add(road,'button','Copiar mensagem');copy.type='button';copy.className='secondary';copy.onclick=async()=>{try{await navigator.clipboard.writeText(message.value);copy.textContent='Copiado'}catch{message.select()}}
+ }
+}
+const reference=date.startsWith('2026')?date:'2026-12-31' 
 if(reference!==date)$('scope').textContent+=' Simulação histórica a 31/12/2026. Não se aplica a outros anos fiscais.'
 const fields={carname:'model',motor:'fuel',size:'cc',carbon:'co2',test:'cycle',day:'first'}
 function mode(fast,copy=true){
@@ -211,7 +262,8 @@ function mode(fast,copy=true){
    $(v).value=$(k).value.slice(0,80)
   }
   $('first').parentElement.firstChild.textContent=$('year').value && !$('day').value?'1.ª matrícula · confirme '+$('year').value:'1.ª matrícula'
-  $('regime').value=$('motor').value==='other'||!date.startsWith('2026')?'other':'eu'
+  $('regime').value=$('quickManualTax').value.trim()||$('motor').value==='other'||!date.startsWith('2026')?'other':'eu'
+  if($('quickManualTax').value.trim())$('tax').value=$('quickManualTax').value
   refresh()
  }
  if(!fast && copy){if($('quickPrice').value)$('price').value=$('quickPrice').value;if($('quickPt').value)$('pt').value=$('quickPt').value}
@@ -220,14 +272,14 @@ function mode(fast,copy=true){
   if($('first').value)$('year').value=$('first').value.slice(0,4)
   adjust()
  }
- quick.hidden=!fast;$('cost').hidden=fast
+ quick.hidden=!fast;$('cost').hidden=fast;$('auto-paywall').hidden=!fast
  $('fast').setAttribute('aria-pressed',String(fast));$('full').setAttribute('aria-pressed',String(!fast))
  summary.hidden=true;$('result').hidden=true
 }
 function fastActive(){return !quick.hidden}
 $('fast').onclick=()=>{if(!fastActive())mode(true)}
-$('full').onclick=()=>{if(fastActive())mode(false)}
-$('demo').addEventListener('click',()=>{if(!$('result').hidden){quick.hidden=true;summary.hidden=true;$('cost').hidden=false;$('fast').setAttribute('aria-pressed','false');$('full').setAttribute('aria-pressed','true')}})
+$('full').onclick=()=>void openDetailed()
+$('auto-access').onclick=()=>void openDetailed()
 function adjust(){
  summary.hidden=true;$('warning').textContent=''
  $('testLabel').hidden=!$('carbon').value.trim()
@@ -236,8 +288,10 @@ function adjust(){
  if(!$('day').value.startsWith(y+'-'))$('day').value=''
  $('day').min=y.length===4?y+'-01-01':''
  $('day').max=y.length===4?y+'-12-31':''
- $('sim').textContent=$('motor').value==='other'?'Inserir ISV confirmado':'Simular grátis'
- $('size').required=$('motor').value!=='other'
+ const manual=$('quickManualTax').value.trim()!==''
+ $('sim').textContent='Simular grátis'
+ $('size').required=!manual&&$('motor').value!=='other'
+ if(manual){$('recent').hidden=true;$('day').disabled=true}
  $('year').required=$('size').required
 }
 quick.oninput=e=>{
@@ -268,8 +322,9 @@ $('carname').addEventListener('input',()=>{
 })
 quick.onsubmit=e=>{
  e.preventDefault();adjust()
- if($('motor').value==='other'){mode(false);$('tax').focus();return}
  try{
+ if($('quickManualTax').value.trim()){const tax=cents('quickManualTax'),price=cents('quickPrice'),extras=cents('quickExtras');summary.replaceChildren();add(summary,'h3','Prévia com ISV confirmado por si');add(summary,'strong',euro(tax+price+extras));add(summary,'p','Soma parcial do ISV, preço e outros custos que introduziu. As taxas de legalização e despesas não indicadas ficam de fora.');const btn=add(summary,'button','Ver análise detalhada e plano de legalização');btn.onclick=()=>void openDetailed();summary.hidden=false;summary.focus();return}
+ if($('motor').value==='other'){ $('quickManualTax').focus();throw Error('Indique o ISV confirmado pela AT para este regime.') }
  const y=Number($('year').value),size=Number($('size').value),fuel=$('motor').value,c=$('carbon').value.trim()
  if(y<1886||y>2026)throw Error('Indique o ano da primeira matrícula até 2026.')
  if(!/^\d{3,5}$/.test($('size').value)||size>20000)throw Error('Use a cilindrada exata em cm³, por exemplo 1598.')
@@ -294,13 +349,14 @@ quick.onsubmit=e=>{
  }
  add(summary,'p','Inclui ISV, inspeção no continente, IMT e registo. Exclui compra, transporte, chapas, documentação e outros custos.')
  const min=quickPrice+quickExtras+Math.min(...rows.map(r=>r.min)),max=quickPrice+quickExtras+Math.max(...rows.map(r=>r.max))
- showDecision(summary,{price:quickPrice,pt:quickPt,min,max,incomplete:!$('quickExtras').value.trim(),unknownTax:!c,historical:!date.startsWith('2026')})
+ if(quickPrice&&c)add(summary,'p','Total parcial com o preço e custos indicados: '+range(min,max)+'. Outros encargos podem alterar o resultado.');
+ if(quickPrice&&quickPt&&c)add(summary,'p','Preço de referência em Portugal: '+euro(quickPt)+'. A análise paga discrimina os encargos antes de decidir.')
  const more=add(summary,'details','');add(more,'summary','Como chegámos aos valores?')
  for(const r of rows)add(more,'p','ISV · '+r.co2+' g/km '+r.cycle+' · '+r.isv)
  add(more,'p','Inspeção 93,52 € · IMT 45 € a 165 € · Registo 55 €. Referência de '+reference.split('-').reverse().join('/')+'. O intervalo considera a documentação, as possíveis datas de matrícula e, no gasóleo, o agravamento por partículas.')
  if($('quickExtras').value.trim())add(summary,'p','No modo detalhado, distribua os '+euro(quickExtras)+' de custos adicionais pelas respetivas rubricas, sem repetir valores.');
- const btn=add(summary,'button','Afinar valores e incluir transporte')
- btn.onclick=()=>{mode(false);$('price').focus()}
+ const btn=add(summary,'button','Ver análise detalhada e plano de legalização')
+ btn.onclick=()=>void openDetailed()
  summary.hidden=false;summary.focus();document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'resource_used'}));
  }catch(err){$('warning').textContent=err.message}
 }

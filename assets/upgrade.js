@@ -1,4 +1,3 @@
-import {questionPanel} from './questions.js';
 import {copy as toolCopy,tr as toolText} from './workspace-info.js';
 import {preAnalyse,redact,previewTopics,detectDocumentLanguage} from './local.js';
 import {startAnalysisPresentation} from './analysis-loader-v565.js';
@@ -39,6 +38,11 @@ Object.assign(words.es,{
  helpChat:'Completo incluye 3 preguntas y Premium incluye 8. Se comparten entre el informe y el asistente de su área personal.',
  chatHint:'El asistente responde automáticamente y puede equivocarse. Cada envío consume una pregunta y vuelve a enviar el texto del contrato. Guarde el informe antes de cerrar esta página.'
 });
+const commercialCopy={
+ pt:{freeDesc:'Prévia local: até dois temas detetados, sem relatório nem avaliação de riscos.',freeF2:'Até dois temas identificados na prévia',freeF3:'Sem envio do documento para análise IA',standardDesc:'Relatório específico do documento, evidências e passos concretos.',premiumDesc:'Relatório aprofundado, comparação de propostas e preparação da negociação.',previewDetected:'Palavra-chave encontrada',previewCount:'Total de temas detetados (não são riscos confirmados)',screenPrompt:'Exemplo do que a análise paga pode esclarecer:',screenUnlock:'Passe da prévia à decisão',screenMore:'Completa · 6,99 € — explicação das cláusulas, riscos com evidências, custos e recomendações aplicáveis, PDF e 3 perguntas.',screenPremiumMore:'Premium · 12,99 € — inclui comparação, prioridades, kit editável quando aplicável e 8 perguntas.',screenCTA:'Análise Completa · 6,99 €',screenPremium:'Análise Premium · 12,99 €',autoStandardFeature:'Auto: cálculo discriminado, roteiro de legalização e PDF',autoPremiumFeature:'Auto: comparação de vários veículos e negociação',compareAuto:'Legalização automóvel · detalhe e roteiro',compareAutoPremium:'Auto · comparação de veículos e negociação'},
+ en:{freeDesc:'Local preview: up to two detected topics, no report or risk assessment.',freeF2:'Up to two detected topics in the preview',freeF3:'No document sent for AI analysis',standardDesc:'Document-specific report, evidence and practical next steps.',premiumDesc:'In-depth report, proposal comparison and negotiation preparation.',previewDetected:'Keyword found',previewCount:'Total topics detected (not confirmed risks)',screenPrompt:'Example of what the paid analysis may clarify:',screenUnlock:'Move from preview to decision',screenMore:'Complete · €6.99 — clauses, evidence-based risks, applicable costs and recommendations, PDF and 3 questions.',screenPremiumMore:'Premium · €12.99 — comparison, priorities, editable kit where applicable and 8 questions.',screenCTA:'Complete · €6.99',screenPremium:'Premium · €12.99',autoStandardFeature:'Auto: itemised costs, registration roadmap and PDF',autoPremiumFeature:'Auto: multi-car comparison and negotiation',compareAuto:'Vehicle registration · detailed costs and roadmap',compareAutoPremium:'Auto · multi-car comparison and negotiation'},
+ es:{freeDesc:'Vista previa local: hasta dos temas detectados, sin informe ni evaluación de riesgos.',freeF2:'Hasta dos temas detectados',freeF3:'Sin envío del documento para análisis con IA',standardDesc:'Informe específico del documento, evidencias y próximos pasos.',premiumDesc:'Informe detallado, comparación de propuestas y preparación de la negociación.',previewDetected:'Palabra clave encontrada',previewCount:'Total de temas detectados (no son riesgos confirmados)',screenPrompt:'Ejemplo de lo que el análisis de pago puede aclarar:',screenUnlock:'De la vista previa a la decisión',screenMore:'Completo · 6,99 € — cláusulas, riesgos con evidencias, costes y recomendaciones aplicables, PDF y 3 preguntas.',screenPremiumMore:'Premium · 12,99 € — comparación, prioridades, kit editable cuando proceda y 8 preguntas.',screenCTA:'Completo · 6,99 €',screenPremium:'Premium · 12,99 €',autoStandardFeature:'Auto: costes desglosados, pasos de matriculación y PDF',autoPremiumFeature:'Auto: comparación de vehículos y negociación',compareAuto:'Matriculación · costes y pasos detallados',compareAutoPremium:'Auto · comparación de vehículos y negociación'}
+};for(const [lang,copy] of Object.entries(commercialCopy))Object.assign(words[lang],copy);
 export const v3=(lang,key)=>words[lang]?.[key]||words.en[key]||key;
 let language='pt',setup;
 export function updateUpgrade(lang){language=lang;for(const e of document.querySelectorAll('[data-v3]'))e.textContent=v3(lang,e.dataset.v3);for(const e of document.querySelectorAll('[data-v3-placeholder]'))e.placeholder=v3(lang,e.dataset.v3Placeholder);for(const b of document.querySelectorAll('[data-help]'))b.setAttribute('aria-label',v3(lang,'help')+' '+v3(lang,'compare'+b.dataset.help));const close=$('feature-dialog-close');if(close)close.setAttribute('aria-label',v3(lang,'closeHelp'));const plan=$('plan-select');if(!plan)return;const tier=plan.value;
@@ -63,30 +67,18 @@ export function setupUpgrade(options){setup=options;const t=k=>v3(options.getLan
   if(r.categoryTerm){const line=create('p',t('screenBasis')+': ');line.append(create('mark',r.categoryTerm));box.append(line);}
   box.append(create('p',t('screenRead')+': '+t(r.readable?'screenGood':'screenBad')),create('h4',t('screenTopics')));
   const list=create('ul',null,'keyword-list');
-  const source=text.value;
-  for(const match of r.matches){
-   const li=create('li'),panel=create('details'),head=create('summary');
-   head.append(create('span',t(match.key)),create('mark',match.term));
-   panel.append(head);
-   panel.addEventListener('toggle',()=>{
-    if(!panel.open){panel.querySelector('blockquote')?.remove();return}
-    if(text.value!==source||panel.querySelector('blockquote'))return;
-    const start=Math.max(0,match.start-135),end=Math.min(source.length,match.end+180);
-    const quote=create('blockquote');
-    quote.append((start?'…':'')+source.slice(start,match.start),create('mark',source.slice(match.start,match.end)),source.slice(match.end,end)+(end<source.length?'…':''));
-    panel.append(quote);
-   });
-   li.append(panel);list.append(li);
+  for(const match of r.matches.slice(0,2)){
+   const li=create('li');li.append(create('strong',t(match.key)),create('p',t('previewDetected')+': '+match.term));list.append(li);
   }
+  if(r.matches.length>2)box.append(create('p',t('previewCount')+': '+r.matches.length));
   if(r.matches.length)box.append(list);else box.append(create('p',t('none')));
   box.append(create('p',t('screenNote'),'muted small-text'));
-  if(r.readable&&r.matches.length)box.append(questionPanel(r.matches.map(m=>m.key),reportLang));
   const teaser=create('div',null,'preview-unlock');teaser.append(create('h4',t('screenUnlock')));
   if(!r.readable){teaser.append(create('p',t('screenBadNext')));box.append(teaser);return;}
-  const topics=previewTopics(r);
+  const topics=previewTopics(r).slice(0,1);
   if(topics.length){teaser.append(create('p',t('screenPrompt')));const list=create('ul',null,'locked-list');for(const key of topics){const li=create('li');li.dataset.topic=key;li.append(create('strong',t(key)),create('p',t('op_'+key)));list.append(li);}teaser.append(list);}else teaser.append(create('p',t('screenNoTopics')));
   teaser.append(create('p',t('screenMore'),'muted small-text'),create('p',t('screenPremiumMore'),'muted small-text'));
-  const actions=create('div',null,'preview-actions');const cta=create('button',t('screenCTA'),'button secondary');cta.type='button';cta.addEventListener('click',()=>{select('standard');($('beta-consent-label').hidden?$('consent'):$('beta-consent')).focus();});const premium=create('button',t('screenPremium'),'button premium-button');premium.type='button';premium.addEventListener('click',()=>{select('premium');$('second-file').focus();});actions.append(premium,cta);teaser.append(actions);box.append(teaser);
+  const actions=create('div',null,'preview-actions');const cta=create('button',t('screenCTA'),'button secondary');cta.type='button';cta.addEventListener('click',()=>{select('standard');plan.focus();});const premium=create('button',t('screenPremium'),'button premium-button');premium.type='button';premium.addEventListener('click',()=>{select('premium');plan.focus();});actions.append(premium,cta);teaser.append(actions);box.append(teaser);
  }
  $('preflight').addEventListener('click',async()=>{if(previewRunning)return;options.clearError();if(text.value.trim().length<40){$('free-result').hidden=true;options.showError('shortError');return;}previewRunning=true;const source=text.value;let loader;try{$('free-result').hidden=true;loader=startAnalysisPresentation({lang:options.getLang(),tier:'free',modal:true});await new Promise(resolve=>setTimeout(resolve,0));const r=preAnalyse(source);await loader.ready();loader.close();if(text.value!==source)return;lastPreview=r;renderPreview(r);const result=$('free-result');result.focus({preventScroll:true});result.scrollIntoView({block:'start'});if(r.readable)document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'free_analysis'}));}catch{options.showError('readError');}finally{loader?.close();previewRunning=false;}});
  text.addEventListener('input',()=>{lastPreview=null;$('free-result').replaceChildren();$('free-result').hidden=true;});

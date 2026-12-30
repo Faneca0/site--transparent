@@ -6,7 +6,7 @@ import {installAccessibility,updateAccessibility} from './accessibility.js';
 import {inspectFile,scaledDimensions,documentDeadline,choosePageText,detectFileExtension} from './file-safety.js';
 import {preAnalyse,redact,combineDocuments} from './local.js';
 import {governingLawHint,likelyBlankPage} from './document-hints.js';
-import {setupUpgrade,updateUpgrade,v3} from './upgrade.js';
+import {setupUpgrade,updateUpgrade,v3} from './upgrade.js?v=656';
 import {copy,getLanguage,translate,SESSION_KEY,request} from './i18n.js';
 const $=id=>document.getElementById(id);
 const form=$('analysis-form'),input=$('file-input'),drop=$('drop-zone'),text=$('contract-text'),progress=$('progress'),status=$('file-status'),button=$('checkout-button'),error=$('form-error');
@@ -149,7 +149,7 @@ review.querySelector('form').onsubmit=e=>{
  }
  review.close();
 };
-setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});setLang(lang);installAccessibility(lang);try{localStorage.removeItem('contrato_texto')}catch{}const restoredDraft=restore();const selectedPlan=new URLSearchParams(location.search).get('plano');if(!restoredDraft&&['free','standard','premium'].includes(selectedPlan))$('plan-select').value=selectedPlan;const categoryParam=new URLSearchParams(location.search).get('tipo');if(!restoredDraft&&categoryParam&&[...$('category').options].some(o=>o.value===categoryParam))$('category').value=categoryParam;updateUpgrade(lang);updateCount();state();
+setupUpgrade({getLang:()=>lang,refresh:state,updateCount,clearError,showError});setLang(lang);installAccessibility(lang);try{localStorage.removeItem('contrato_texto')}catch{}const restoredDraft=restore();const selectedPlan=new URLSearchParams(location.search).get('plano');if(!restoredDraft&&['free','standard','premium'].includes(selectedPlan))$('plan-select').value=selectedPlan;const categoryParam=new URLSearchParams(location.search).get('tipo');if(!restoredDraft&&categoryParam&&['auto','telecom','rental','employment','credit','vehicle','insurance','energy','gym','services','business'].includes(categoryParam))$('category').value=categoryParam;updateUpgrade(lang);updateCount();state();
 $('jurisdiction').addEventListener('change',updateCount);
 window.addEventListener('pageshow',()=>{pending=false;state();});
 
