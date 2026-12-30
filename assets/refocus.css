@@ -1,0 +1,33 @@
+/* Selected consumer services — existing brand palette and visual identity */
+.home-page #tb-tools.focus-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-page #tb-tools.focus-home a.tb-tool{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:12px;row-gap:5px;min-height:110px;padding:17px 14px;text-decoration:none}
+.home-page #tb-tools.focus-home .tb-sign{grid-row:1/3;align-self:start;width:38px;height:42px}
+.home-page #tb-tools.focus-home strong{grid-column:2;grid-row:1;font-size:15px;line-height:1.28}
+.home-page #tb-tools.focus-home small{grid-column:2;grid-row:2;color:var(--tb-muted,var(--ink));font-size:12px;line-height:1.45;font-weight:400}
+.home-page #tb-tools.focus-home a:focus-visible,.focus-links a:focus-visible{outline:2px solid #2079d7;outline-offset:3px}
+.focus-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.focus-category{min-width:0;background:var(--panel);border:1px solid var(--travel-edge);border-radius:20px;padding:21px;box-shadow:0 6px 22px #1534510a;scroll-margin-top:100px}
+.focus-category[hidden],.focus-links .tile[hidden]{display:none!important}
+.focus-heading{display:flex;align-items:flex-start;gap:14px;padding-bottom:15px;border-bottom:1px solid var(--travel-edge)}
+.focus-heading h2{margin:0 0 4px;font-size:21px;letter-spacing:-.035em;color:var(--ink)}
+.focus-heading p{margin:0;font-size:13px;color:var(--note);line-height:1.45}
+.focus-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:#e4effe;color:#1559ad}
+.focus-icon svg{width:24px;height:24px}
+.focus-links{display:grid;gap:0;margin:6px 0 0}
+.focus-links .tile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;min-height:48px;color:var(--ink);border-bottom:1px solid var(--travel-edge);text-decoration:none}
+.focus-links .tile:last-child{border-bottom:0}
+.focus-links .tile strong,.focus-links .tile small{display:block;line-height:1.35}
+.focus-links .tile strong{font-size:15px}.focus-links .tile small{font-size:12px;color:var(--note);margin-top:3px}
+.focus-links .tile:hover{color:var(--travel-accent)}.focus-arrow{color:var(--travel-accent);font-size:19px}
+.focus-page #exp-count{color:var(--note);font-size:13px;margin:0 0 14px}
+.focus-page .exp-search input{margin-top:6px}
+.focus-skip{position:absolute;top:8px;left:8px;z-index:1000;padding:12px;background:var(--panel);color:var(--ink);transform:translateY(-150%)}
+.focus-skip:focus{transform:none}
+@media(max-width:900px){.home-page #tb-tools.focus-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.focus-catalog{grid-template-columns:1fr;gap:14px}.focus-category{padding:17px}.home-page #tb-tools.focus-home{gap:9px}.home-page #tb-tools.focus-home a.tb-tool{min-height:125px;padding:13px 10px;grid-template-columns:30px minmax(0,1fr);column-gap:8px}.home-page #tb-tools.focus-home .tb-sign{width:30px;height:34px}.home-page #tb-tools.focus-home strong{font-size:14px}.home-page #tb-tools.focus-home small{font-size:11px}}
+@media(max-width:350px){.home-page #tb-tools.focus-home{grid-template-columns:1fr}.home-page #tb-tools.focus-home a.tb-tool{min-height:88px}}
+@media(prefers-color-scheme:dark){.focus-icon{background:#183858;color:#b9daff}}
+/* Lists inside service cards, not a second grid of miniature cards. */
+.focus-page .focus-category .focus-links .tile{border:0;border-bottom:1px solid var(--travel-edge);border-radius:0;box-shadow:none;background:transparent;padding:12px 4px;transform:none}
+.focus-page .focus-category .focus-links .tile:last-child{border-bottom:0}
+.focus-page .focus-category .focus-links .tile:hover{background:var(--travel-card);border-radius:8px}

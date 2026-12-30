@@ -20,7 +20,7 @@ more?.addEventListener('click',()=>{
 function update(){
  const lang=document.documentElement.lang.slice(0,2);
  for(const el of document.querySelectorAll('[data-hub]'))el.textContent=tr(copy[el.dataset.hub],lang);
- const tools=document.querySelector('#tb-tools');if(tools)tools.innerHTML=lang==="pt"&&grouped?grouped:homeCards(lang);showTools();
+ const tools=document.querySelector('#tb-tools');if(tools?.classList.contains('focus-home')){for(const el of tools.querySelectorAll('[data-focus-copy]'))el.textContent=tr(el.dataset.focusCopy,lang);}else if(tools){tools.innerHTML=lang==="pt"&&grouped?grouped:homeCards(lang);showTools();}
 }
 update();
 new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -455,7 +455,7 @@ function installDecisionGuide(){
  new MutationObserver(()=>render(current,false)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  render(-1,false);
 }
-installDecisionGuide();
+if(!document.querySelector('.focus-home'))installDecisionGuide();
 
 
 // Keep campaign attribution limited to the network. Never forward arbitrary query strings.
