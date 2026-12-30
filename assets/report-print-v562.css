@@ -87,3 +87,9 @@
 }
 /* Avoid inherited content-box widths for the three-column recommendation row. */
 @media print { .report-print *, .report-print *::before, .report-print *::after { box-sizing:border-box; } }
+
+.transparent-check{margin:1rem 0;padding:1rem;border:1px solid #dce5ef;border-radius:12px}
+.transparent-check dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.5rem;margin:.75rem 0 0}
+.transparent-check dl div{padding:.35rem 0;border-bottom:1px solid #dce5ef}
+.transparent-check dt{font-size:.85em}.transparent-check dd{margin:0;font-weight:650;font-size:1.15em}
+@media print{.transparent-check{break-inside:avoid;page-break-inside:avoid}.transparent-check dl{grid-template-columns:repeat(3,1fr)}}

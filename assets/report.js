@@ -3,7 +3,7 @@ import {readDocument} from './workspace-reader.js';
 import {startAnalysisPresentation} from './analysis-loader-v565.js';
 import {renderPremiumActions} from './premium-actions.js';
 import {printReport} from './report-print-v562.js';
-import {renderReportOverview} from './report-layout-v560.js';
+import {renderReportOverview} from './report-layout-v560.js?v=652';
 import {BETA_KEY,betaText} from './free-beta.js';
 import {installAccessibility} from './accessibility.js';
 import {acknowledgeDelivery} from './delivery-ack.js';
@@ -22,7 +22,7 @@ const riskNames=['low','medium','high','critical','indeterminate'];
 function risk(value){return riskNames.includes(value)?value:'indeterminate';}
 function pill(value){const r=risk(value);return element('span',t(r),'pill '+r);}
 function section(parent,title,body){if(typeof body!=='string'||!body.trim())return;const section=element('section');section.append(element('h2',t(title)),element('p',body));parent.append(section);}
-function list(parent,title,items,translator=t){if(!Array.isArray(items)||!items.length)return;const group=element('section');group.append(element('h2',translator(title)));const ul=element('ul',null,'report-list');for(const item of items){const li=element('li');if(typeof item==='string')li.textContent=item;else if(item&&typeof item.description==='string'){li.append(element('p',item.description));for(const key of ['evidence','evidenceA','evidenceB'])if(item[key])li.append(element('blockquote',item[key],'fact-quote'));}else continue;ul.append(li);}if(ul.children.length){group.append(ul);parent.append(group);}}
+function list(parent,title,items,translator=t){if(!Array.isArray(items)||!items.length)return;const group=element('section');group.append(element('h2',translator(title)));const ul=element('ul',null,'report-list');for(const item of items){const li=element('li');if(typeof item==='string')li.textContent=item;else if(item&&typeof item.description==='string'){li.append(element('p',item.description));for(const key of ['evidence','evidenceA','evidenceB'])if(item[key]){const docs=item[key==='evidence'?'evidenceDocuments':'evidenceDocuments'+key.slice(-1)];if(docs?.length)li.append(element('span',docs.join(' / '),'muted small-text'));li.append(element('blockquote',item[key],'fact-quote'));}}else continue;ul.append(li);}if(ul.children.length){group.append(ul);parent.append(group);}}
 
 const u=k=>v3(lang,k);
 const pdfLabels={pt:['Guardar PDF','Imprimir'],en:['Save PDF','Print'],es:['Guardar PDF','Imprimir']};const pdfCopy=pdfLabels[lang]||pdfLabels.pt;$('save-warning').textContent=u('saveWarning');
@@ -31,15 +31,15 @@ function renderExtras(root,report,data){const tier=data.tier;
 
  list(root,'attachments',report.attachments,u);
  if(tier==='premium'){
-  if(report.rewrites?.length){const s=element('section');s.append(element('h2',u('rewrites')));for(const item of report.rewrites){const card=element('article',null,'finding');card.append(element('h3',item.description),element('blockquote',item.evidence),element('strong',u('proposedWording')),element('p',item.proposal));s.append(card);}root.append(s);}
-  if(report.actionDrafts?.length){const s=element('section');s.append(element('h2',u('actionDrafts')),element('p',u('draftNotice'),'muted small-text'));for(const item of report.actionDrafts){const card=element('article',null,'finding');card.append(element('h3',u('draft_'+item.kind)),element('blockquote',item.evidence),element('p',item.draft));s.append(card);}root.append(s);}
+  if(report.rewrites?.length){const s=element('section');s.append(element('h2',u('rewrites')));for(const item of report.rewrites){const card=element('article',null,'finding');card.append(element('h3',item.description),element('span',item.evidenceDocuments?.join(' / ')||'','muted small-text'),element('blockquote',item.evidence),element('strong',u('proposedWording')),element('p',item.proposal));s.append(card);}root.append(s);}
+  if(report.actionDrafts?.length){const s=element('section');s.append(element('h2',u('actionDrafts')),element('p',u('draftNotice'),'muted small-text'));for(const item of report.actionDrafts){const card=element('article',null,'finding');card.append(element('h3',u('draft_'+item.kind)),element('span',item.evidenceDocuments?.join(' / ')||'','muted small-text'),element('blockquote',item.evidence),element('p',item.draft));s.append(card);}root.append(s);}
   list(root,'negotiationPoints',report.negotiationPoints,u);
  }
 
  const sources=element('section',null,'source-list');sources.append(element('h2',u('legalTitle')),element('p',u('legalNotice'),'muted small-text'));
  const refs=report.legalReferences||[],attempts=report.legalSources||[];
  if(!refs.length)sources.append(element('p',u('noLegalRefs'),'muted'));
- for(const ref of refs){const card=element('article',null,'finding'),a=element('a',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,element('p',u('consulted')+' '+new Date(ref.checkedAt).toLocaleString(lang),'muted small-text'),element('blockquote',ref.quote),element('p',u('contractQuote'),'muted small-text'),element('blockquote',ref.contractQuote,'fact-quote'),element('p',ref.relevance));sources.append(card);}
+ for(const ref of refs){const card=element('article',null,'finding'),a=element('a',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a,element('p',u('consulted')+' '+new Date(ref.checkedAt).toLocaleString(lang),'muted small-text'),element('blockquote',ref.quote),element('p',u('contractQuote'),'muted small-text'),element('span',ref.evidenceDocuments?.join(' / ')||'','muted small-text'),element('blockquote',ref.contractQuote,'fact-quote'),element('p',ref.relevance));sources.append(card);}
  if(attempts.length){const list=element('ul');for(const src of attempts){const li=element('li'),a=element('a',src.title);a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,document.createTextNode(' — '+u(src.status==='retrieved'?'retrieved':'notRetrieved')));list.append(li);}sources.append(element('h3',u('checkedSources')),list);}else sources.append(element('p',u('unsupportedLaw'),'muted small-text'));
  root.append(sources);
 }
