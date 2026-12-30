@@ -3,7 +3,7 @@ import {readDocument} from './workspace-reader.js';
 import {startAnalysisPresentation} from './analysis-loader-v565.js';
 import {renderPremiumActions} from './premium-actions.js';
 import {printReport} from './report-print-v562.js';
-import {renderReportOverview} from './report-layout-v560.js?v=652';
+import {renderReportOverview} from './report-layout-v560.js?v=653';
 import {BETA_KEY,betaText} from './free-beta.js';
 import {installAccessibility} from './accessibility.js';
 import {acknowledgeDelivery} from './delivery-ack.js';

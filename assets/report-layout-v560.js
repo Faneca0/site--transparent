@@ -7,7 +7,7 @@ function icon(name){const svg=document.createElementNS('http://www.w3.org/2000/s
 export function renderReportOverview(root,report,lang){
  const t=k=>translate(lang,k),u=k=>v3(lang,'lux'+k),risk=risks.includes(report.risk)?report.risk:'indeterminate';
  const list=k=>Array.isArray(report[k])?report[k]:[];
- const all=list('findings');
+ const order={critical:0,high:1,medium:2,indeterminate:3,low:4};const all=list('findings').slice().sort((a,b)=>(order[a.risk]??3)-(order[b.risk]??3));
  const pill=r=>el('span',t(risks.includes(r)?r:'indeterminate'),'pill '+(risks.includes(r)?r:'indeterminate'));
  const layout=el('div',null,'lux-report-grid'),left=el('div',null,'lux-report-left'),overview=el('section',null,'lux-summary'),text=el('div');
  text.append(el('h2',u('vision')),el('p',report.summary||u('noInfo')),el('p',t('qualitative'),'muted small-text'));
@@ -22,8 +22,8 @@ export function renderReportOverview(root,report,lang){
  const c=report.transparentCheck;if(c?.version===1){const section=el('section',null,'transparent-check'),pt=lang==='pt'||lang?.startsWith('pt'),labels=pt?['Documentos','Pontos com excerto','Custos','Prazos','Obrigações','Comparações','Referências legais','Questões e limitações','Itens excluídos']:['Documents','Findings with excerpts','Costs','Deadlines','Obligations','Comparisons','Legal references','Questions and limitations','Excluded items'];section.append(el('h2','Transparent Check'),el('p',pt?'Rastreabilidade dos elementos apresentados. A correspondência textual não confirma a validade jurídica, a interpretação nem a ausência de outros riscos.':'Traceability of reported items. A matching excerpt does not establish legal validity, correct interpretation or absence of other risks.','muted small-text'));const dl=el('dl');['documents','findings','costs','deadlines','obligations','comparisons','legalReferences','openQuestions','excluded'].forEach((key,i)=>{const row=el('div');row.append(el('dt',labels[i]),el('dd',String(c[key]??0)));dl.append(row)});section.append(dl);root.append(section); }
  const detail=el('section',null,'lux-finding-details');detail.append(el('h2',u('details')));if(!all.length)detail.append(el('p',v3(lang,'noGrounded'),'muted'));
  for(const f of all){const card=el('article',null,'finding'),head=el('div',null,'finding-head');head.append(el('h3',f.title),pill(f.risk));card.append(head,el('p',f.explanation));if(f.evidenceVerified&&f.evidence)card.append(el('div',t('evidence')+(f.evidenceDocuments?.length?' · '+f.evidenceDocuments.join(' / '):''),'kicker'),el('blockquote',f.evidence));else card.append(el('p',t('noEvidence'),'muted small-text'));if(f.action){const action=el('div',null,'action');action.append(el('strong',t('action')),el('p',f.action));card.append(action);}detail.append(card);}
- const actions=all.filter(f=>typeof f.action==='string'&&f.action.trim());
- {const section=el('section',null,'lux-recommendations'),heading=el('div',null,'lux-rec-heading'),img=el('img');img.src='/assets/glass-stack-v560.svg';img.alt='';img.width=320;img.height=220;heading.append(img,el('h2',u('actions')));section.append(heading);if(!actions.length)section.append(el('p',u('noInfo'),'muted'));for(const f of actions){const card=el('article');card.append(icon('check'),el('h3',f.title),el('p',f.action));section.append(card);}root.append(section);}
+ const actions=all.filter(f=>f.evidenceVerified&&typeof f.action==='string'&&f.action.trim());
+ {const section=el('section',null,'lux-recommendations'),heading=el('div',null,'lux-rec-heading'),img=el('img');img.src='/assets/glass-stack-v560.svg';img.alt='';img.width=320;img.height=220;heading.append(img,el('h2',u('actions')));section.append(heading);if(!actions.length)section.append(el('p',u('noInfo'),'muted'));for(const f of actions){const card=el('article');card.append(icon('check'),el('h3',f.title),pill(f.risk),el('p',f.action));section.append(card);}root.append(section);}
  root.append(detail);
 }
 const sample={
