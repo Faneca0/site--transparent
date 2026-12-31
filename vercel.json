@@ -341,5 +341,42 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/auto",
+      "destination": "/auto.html",
+      "permanent": true
+    },
+    {
+      "source": "/planos",
+      "destination": "/planos.html",
+      "permanent": true
+    },
+    {
+      "source": "/cancelar",
+      "destination": "/cancelar.html",
+      "permanent": true
+    },
+    {
+      "source": "/cartas",
+      "destination": "/cartas.html",
+      "permanent": true
+    },
+    {
+      "source": "/comparar-fatura",
+      "destination": "/comparar-fatura.html",
+      "permanent": true
+    },
+    {
+      "source": "/decisao",
+      "destination": "/decisao.html",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }

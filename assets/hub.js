@@ -1,4 +1,4 @@
-import {tr,copy,homeCards} from './workspace-info.js?v=651';
+import {tr,copy,homeCards} from './workspace-info.js?v=659';
 const more=document.getElementById('more-tools');
 const grouped=document.querySelector('#tb-tools h3')?document.querySelector('#tb-tools').innerHTML:null;
 function showTools(){

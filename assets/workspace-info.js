@@ -60,9 +60,9 @@ export const copy={
  extraPremium:'Comparação mensal com gráfico e CSV, sincronização cifrada e equipas|Monthly comparison with chart and CSV, encrypted sync and teams|Comparación mensual con gráfico y CSV, sincronización cifrada y equipos',
 
  preview:'Ver exemplo|View example|Ver ejemplo',
- first:'Antes de assinar,|Before you sign,|Antes de firmar,',
- second:'leia as entrelinhas.|read the fine print.|lee la letra pequeña.',
- lead:'Use uma fotografia ou um PDF para descobrir o que o seu contrato diz sobre custos, prazos e cancelamento.|Use a photo or PDF to see what your contract says about costs, dates and cancellation.|Usa una foto o un PDF para ver qué dice tu contrato sobre costes, plazos y cancelación.',
+ first:'Antes de pagar,|Before you pay,|Antes de pagar,',
+ second:'confirme a conta.|check the numbers.|comprueba las cuentas.',
+ lead:'Simule a importação automóvel, compare propostas ou reveja uma cobrança. Comece gratuitamente e escolha uma análise detalhada quando precisar.|Estimate car import costs, compare offers or review a charge. Start free and choose a detailed analysis when needed.|Estima el coste de importar un coche, compara ofertas o revisa un cobro. Empieza gratis y elige un análisis detallado cuando lo necesites.',
  contract:'Analisar grátis|Review for free|Analizar gratis',
  bill:'Verificar mensagem|Check a message|Verificar mensaje',
  privacy:'Pré-análise no seu dispositivo, sem registo|On-device screening, no account needed|Preanálisis en tu dispositivo, sin registro',
