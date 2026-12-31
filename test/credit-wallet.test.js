@@ -44,8 +44,8 @@ test('wallet: one-time purchase, duplicate notification, reservation, failure re
     if(script.includes("redis.call('SET',KEYS[2],ARGV[3],'EX',180)")){
      if(current(k1,v1)!==v2||db.has(k2))return json(0);db.set(k2,v3);return json(1);
     }
-    if(script.includes("redis.call('DEL',KEYS[3])")){
-     if(current(k1,v1)!==v2||db.has(k2))return json(0);hash(k1).set(v1,v3);db.delete(k3);return json(1);
+    if(script.includes("redis.call('EXISTS',KEYS[2])~=0")&&script.includes("redis.call('HSET',KEYS[1],ARGV[1],ARGV[3])")){
+     if(current(k1,v1)!==v2||db.has(k2))return json(0);hash(k1).set(v1,v3);return json(1);
     }
     if(script.includes("redis.call('DEL',KEYS[2])")){
      if(current(k1,v1)!==v2)return json(0);db.delete(k2);hash(k1).set(v1,v3);return json(1);

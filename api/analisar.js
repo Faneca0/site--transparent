@@ -28,6 +28,7 @@ export default async function handler(req,res){const started=performance.now();
   if(metadata.wallet){
    const expiresAt=await walletDeliver(metadata,b.sessionId,lock,report);acquired=false;
    const accessUntil=issueReview(res,b.sessionId,b.proof,{...metadata,expiresAt});
+   if(process.env.TRANSPARENT_METRICS==='true'){try{await countMetric(['event:report_delivered'])}catch{}}
    await recordOperation('report',null,performance.now()-started);
    return res.status(200).json({report,accessUntil,cached:false,tier:metadata.tier,questions:planFor(metadata.tier).questions,jurisdiction:metadata.jurisdiction,category:metadata.category||'auto',wallet:true});
   }
