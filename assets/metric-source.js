@@ -1,5 +1,5 @@
 // Only fixed categories leave the browser. No raw URL or referrer is transmitted.
-const campaignSources=['google','bing','instagram','facebook','tiktok','whatsapp','linkedin','youtube'];
+const campaignSources=['google','bing','instagram','facebook','tiktok','whatsapp','linkedin','youtube','reddit','partner','community'];
 export function metricSource(search,referrer,origin){
  const campaign=new URLSearchParams(search).get('utm_source')?.trim().toLowerCase();
  if(campaign==='referral'||campaignSources.includes(campaign))return campaign;
@@ -30,3 +30,10 @@ export function relaunchTopic(search,path){
  const topic=params.get('utm_content');
  return Object.hasOwn(RELAUNCH_LANDINGS,topic)&&RELAUNCH_LANDINGS[topic]===path?topic:null;
 }
+
+// Fixed January content labels only; never persist or pass arbitrary query values.
+export const JANUARY_TOPICS=Object.freeze({"auto_custo_total":"/auto.html","auto_dois_carros":"/auto.html","telecom_24_meses":"/decisao.html","fatura_cobrancas":"/comparar-fatura.html","margem_auto":"/auto.html","documentos_auto":"/auto.html","usado_verificar":"/guias/comprar-carro-usado.html","instalacao":"/decisao.html","mensal_anual":"/decisao.html","franquia":"/decisao.html","leitura":"/comparar-fatura.html","cancelamento_prova":"/cancelar.html","energia_termo_fixo":"/decisao.html","arrendamento_condicoes":"/contratos/arrendamento.html","renda_caucao":"/contratos/arrendamento.html","proposta_trabalho":"/contratos/trabalho.html","viagem_total":"/viagens.html","fecho_janeiro":"/","novo_ano":"/","autotuga":"/auto.html","uve":"/auto.html","forumdacasa":"/comparar-fatura.html","literaciafinanceira":"/decisao.html","razaoautomovel":"/auto.html"});
+export const JANUARY_SOURCES=Object.freeze(['facebook','instagram','tiktok','youtube','reddit','partner','community','linkedin','whatsapp']);
+export const FUNNEL_STAGES=Object.freeze(['page','resource_used','plan_click','free_analysis','checkout_open']);
+export function januaryContext(search){const p=new URLSearchParams(search),source=p.get('utm_source'),topic=p.get('utm_content');return p.get('utm_campaign')==='janeiro_2027'&&p.get('utm_medium')==='organic'&&JANUARY_SOURCES.includes(source)&&Object.hasOwn(JANUARY_TOPICS,topic)?{source,topic}:null;}
+export function carryJanuary(url,origin,context){if(!context||url.origin!==origin||!['/auto.html','/decisao.html','/comparar-fatura.html','/planos.html','/analisar.html','/cartas.html','/cancelar.html','/negociar-auto.html','/preparar-contrato.html','/exemplo.html','/ferramentas.html','/'].includes(url.pathname)||url.searchParams.has('utm_source'))return null;const out=new URL(url.href);out.searchParams.set('utm_source',context.source);out.searchParams.set('utm_medium','organic');out.searchParams.set('utm_campaign','janeiro_2027');out.searchParams.set('utm_content',context.topic);return out.href;}
