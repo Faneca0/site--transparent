@@ -95,7 +95,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(busy||pending||pr
    if(purchase.pending||purchase.confirmed){location.assign('/espaco.html#conta');return;}throw Error('checkoutError');
   }
   const result=useWallet?(draft.sessionId?{sessionId:draft.sessionId,resume:true}:await request('/api/status?workspace=account',{action:'walletRedeem',uid:walletAccount.uid,documentHash,proofHash,jurisdiction,language,tier,category,accept:true})):await request('/api/checkout',{documentHash,proofHash,jurisdiction,language,tier,category,startNow:true,consentAccepted:true,...(promo?{promotionCode:promo.code,expectedPrice:promo.amount}:{}),...(retryOnly?{retryOnly:true}:{}),...(draft.sessionId?{resumeSession:draft.sessionId}:{})});
-  if(typeof result.sessionId!=='string'||!/^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(result.sessionId))throw Error('checkoutError');
+  if(typeof result.sessionId!=='string'||!(/^(?:cs_(?:test|live)_[A-Za-z0-9]{10,250}|gc_(?:test|live)_[A-Za-z0-9_-]{24}_[a-f0-9]{32})$/.test(result.sessionId)))throw Error('checkoutError');
   try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({...draft,sessionId:result.sessionId}));}catch{throw Error('storageError');}
   if(result.resume===true){location.assign('/analise_sucesso_1874387298.html?session_id='+encodeURIComponent(result.sessionId));return;}
   if(typeof result.url!=='string'||!result.url.startsWith('https://checkout.stripe.com/'))throw Error('checkoutError');document.dispatchEvent(new CustomEvent('transparent:metric',{detail:'checkout_open'}));location.assign(result.url);

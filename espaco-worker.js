@@ -1,8 +1,8 @@
 // Optional offline shell. Only a fixed list of same-origin static resources, with exact queries.
 // Never cache a user document, an API response, an authenticated URL or any payment route.
-const cacheName='tb-espaco-static-v657-17';
+const cacheName='tb-espaco-static-v658-18';
 const shell=['/espaco.html','/espaco.webmanifest','/assets/hub.css','/assets/flourish.svg','/assets/workspace.css',
- '/assets/workspace.js?v=657','/assets/portal.js?v=657','/assets/workspace-core.js','/assets/workspace-store.js',
+ '/assets/workspace.js?v=658','/assets/portal.js?v=658','/assets/workspace-core.js','/assets/workspace-store.js',
  '/assets/workspace-reader.js','/assets/photos.js','/assets/photos.css','/assets/workspace-info.js','/assets/workspace-translate.js',
  '/assets/i18n.js','/assets/file-safety.js','/assets/local.js','/assets/document-hints.js',
  '/assets/metric-source.js','/assets/mark-v51.svg','/assets/logo-v51.png','/assets/folder-v6.webp',

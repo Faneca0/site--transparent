@@ -53,7 +53,7 @@ const fold=(label,inside)=>`<details><summary>${t(label)}</summary><div class="s
 const form=(a,html,submit)=>`<form class="stack" data-form="${a}">${html}${row(`<button type="submit">${t(submit)}</button>`)}</form>`;
 const pass=(key='password',current=false)=>field(key,current?'Palavra-passe|Password|Contraseña':'Nova palavra-passe (12 ou mais caracteres)|New password (12+ characters)|Nueva contraseña (12 caracteres o más)','password',`minlength="12" maxlength="256" autocomplete="${current?'current-password':'new-password'}"`);
 const confirmPass=()=>field('repeat','Confirmar palavra-passe|Repeat password|Repetir contraseña','password','minlength="12" maxlength="256" autocomplete="new-password"');
-const login=()=>field('login','Nome de utilizador ou email|Username or email|Usuario o correo','text','autocomplete="username" autocapitalize="off" maxlength="254"');
+const login=()=>field('login','Número de cliente ou email|Customer number or email|Número de cliente o correo','text','autocomplete="username" autocapitalize="off" maxlength="254"');
 const opt=(values)=>values.map(([id,text])=>`<option value="${esc(id)}">${esc(text)}</option>`).join('');
 const refresh='Atualizar|Refresh|Actualizar';
 const account='Conta online|Online account|Cuenta en línea';
@@ -95,7 +95,7 @@ function signedOut(s){
  const ref=refCode();
  const start=desc('Entre para sincronizar um perfil ou colaborar com a equipa. As ferramentas locais também funcionam sem conta.|Sign in to sync a profile or work with your team. Local tools also work without an account.|Entre para sincronizar o colaborar con su equipo. Las herramientas locales también funcionan sin cuenta.');
  const sign=form('login',grid(login()+pass('password',true)),'Entrar|Sign in|Entrar');
- const register=form('register',login()+grid(pass()+confirmPass())+
+ const register=form('register',field('login','Email|Email|Correo electrónico','email','autocomplete="email" maxlength="254"')+grid(pass()+confirmPass())+
  (ref?desc('Convite recebido. Crie a primeira tarefa na equipa ou verifique a conta para receber a recompensa.|Invitation received. Add your first team task or verify your account to claim your reward.|Invitación recibida. Cree su primera tarea de equipo o verifique su cuenta para recibir la recompensa.'):'')+
  desc('Use uma palavra-passe diferente da do cofre. Guarde o código de recuperação apresentado no final.|Choose a password different from your vault password. Save the recovery code shown afterwards.|Elija una contraseña distinta de la caja. Guarde el código de recuperación.')+
  `<label class="row"><input type="checkbox" required>${t('Li e aceito as |I agree to the |Acepto las ')}<a target="_blank" rel="noopener" href="/termos.html#espaco">${t('condições|terms|condiciones')}</a> · <a target="_blank" rel="noopener" href="/privacidade.html#espaco">${t('privacidade|privacy|privacidad')}</a></label>`,join);
@@ -140,10 +140,10 @@ function plans(s){
 const walletTier=tier=>tier==='premium'?'Premium':'Completa';
 function wallet(s){
  const w=s.account?.wallet;if(!w)return '';
- const states={pending:'Pagamento pendente',available:'Disponível',reserved:'Em análise',consumed:'Utilizado',expired:'Não concluído',reversed:'Pagamento revertido'};
+ const states={pending:'Pagamento pendente',available:'Disponível',reserved:'Em análise',consumed:'Utilizado',expired:'Não concluído',reversed:'Pagamento revertido',revoked:'Crédito de apoio retirado'};
  const labels={standard:'6,99 €',premium:'12,99 €'};
  const options=['standard','premium'].map(tier=>`<div class="item"><div class="grow"><strong>${walletTier(tier)} · ${Number(w.available[tier]||0)} ${t('disponíveis|available|disponibles')}</strong><small>${labels[tier]} / crédito</small></div>${w.enabled?btn('walletCheckout',t('Comprar 1 crédito|Buy 1 credit|Comprar 1 crédito'),tier):''}${w.available[tier]>0?`<a class="btn secondary" href="/analisar.html?plano=${tier}#analysis-form">${t('Utilizar|Use|Utilizar')}</a>`:''}</div>`).join('');
- const rows=w.records.map(r=>`<div class="item"><div class="grow"><strong>${walletTier(r.tier)} · ${esc(states[r.state]||'—')}</strong><small>${new Date(r.created*1000).toLocaleDateString('pt-PT')}</small></div>${r.state==='pending'&&w.enabled?btn('walletResume','Retomar pagamento|Resume payment|Reanudar pago',r.purchase):''}${r.state==='reserved'?btn('walletRelease','Libertar crédito|Release credit|Liberar crédito',r.purchase):''}${r.archived&&r.state==='consumed'?`<a class="btn secondary" href="/analise_sucesso_1874387298.html?wallet_report=${encodeURIComponent(r.purchase)}">Consultar</a>`:''}${r.archived?btn('walletErase','Apagar relatório|Delete report|Eliminar informe',r.purchase,'remove'):''}</div>`).join('');
+ const rows=w.records.map(r=>`<div class="item"><div class="grow"><strong>${walletTier(r.tier)} · ${esc(states[r.state]||'—')}</strong><small>${new Date(r.created*1000).toLocaleDateString('pt-PT')}${r.source==='admin'?' · Crédito de apoio':''}</small></div>${r.state==='pending'&&w.enabled?btn('walletResume','Retomar pagamento|Resume payment|Reanudar pago',r.purchase):''}${r.state==='reserved'?btn('walletRelease','Libertar crédito|Release credit|Liberar crédito',r.purchase):''}${r.archived&&r.state==='consumed'?`<a class="btn secondary" href="/analise_sucesso_1874387298.html?wallet_report=${encodeURIComponent(r.purchase)}">Consultar</a>`:''}${r.archived?btn('walletErase','Apagar relatório|Delete report|Eliminar informe',r.purchase,'remove'):''}</div>`).join('');
  return card('Os meus créditos|My credits|Mis créditos',
  desc('Um pagamento, um crédito, uma análise. Sem subscrição. Os créditos não utilizados não expiram.|One payment, one credit, one analysis. No subscription. Unused credits do not expire.|Un pago, un crédito, un análisis. Sin suscripción. Los créditos sin usar no caducan.')+
  '<div class="list">'+options+'</div>'+
@@ -154,7 +154,8 @@ function wallet(s){
 function signedIn(s,ctx){
  const a=s.account;
  return card(account,
- `<div class="split"><span class="chip">${t('Sessão iniciada|Signed in|Sesión iniciada')} · ${esc(a.uid.slice(0,8))}</span>${btn('logout','Terminar sessão|Sign out|Cerrar sesión')}</div>`+
+ `<div class="split"><span class="chip">${t('Sessão iniciada|Signed in|Sesión iniciada')} · ${esc(a.displayName||'')}</span>${btn('logout','Terminar sessão|Sign out|Cerrar sesión')}</div>`+
+ (a.customerNumber?'<div class="item"><div class="grow"><small>Número de cliente</small><strong>'+esc(a.customerNumber)+'</strong></div>'+btn('copyNumber','Copiar número|Copy number|Copiar número')+'</div>':'')+
  row(nav('equipa','A minha equipa|My team|Mi equipo')+nav('alertas','Gerir alertas|Manage alerts|Gestionar alertas'))+
  (a.bankLinked?row(btn('bankStop','Desligar banco|Disconnect bank|Desconectar banco')):'')+
  (a.email&&!a.verified&&s.email?fold('Verificar email|Verify email|Verificar correo',row(btn('verifyEmail','Enviar código|Send code|Enviar código'))+form('confirmEmail',field('code','Código|Code|Código'),verify)):'')+
@@ -267,6 +268,7 @@ export function mountPortal(el,ctx){
     if(!confirm(a==='walletRelease'?'Libertar o crédito reservado? Só é possível se nenhuma análise estiver a ser processada.':'Apagar definitivamente o relatório? O crédito já utilizado não será reposto.'))return;
     await request(a,{uid,purchase:v});await update();ctx.notify('Atualizado.');return;
    }
+   if(a==='copyNumber'){try{await navigator.clipboard.writeText(u.customerNumber);ctx.notify('Número de cliente copiado.')}catch{display('Número de cliente|Customer number|Número de cliente',u.customerNumber)}return;}
    if(a==='refer'){
     const url=location.origin+'/espaco.html?ref='+encodeURIComponent(u.ref)+'#conta';
     try{await navigator.clipboard.writeText(url);ctx.notify(t('Ligação copiada|Link copied|Enlace copiado'))}catch{display('Convite|Invite|Invitación',url)}
