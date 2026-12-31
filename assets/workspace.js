@@ -1,5 +1,5 @@
 import {photoQueue} from './photos.js';
-import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js';
+import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js?v=657';
 import {translate,supported,pairs,summarySupported,deviceSummary} from './workspace-translate.js';
 import {catalogue,icon,tr,link,copy,planLabels,planCost,canOpen,toolPlans} from './workspace-info.js';
 import {today,providerTrends,recurring,markDuplicates,plusDays,fold,cents,statement,budget,guessCategory,alerts,annual,nextDate,calendar,scan,offer,offerTimeline,timelineCsv,bill,summary,parseDate} from './workspace-core.js';

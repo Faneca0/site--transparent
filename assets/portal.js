@@ -7,6 +7,11 @@ const end='/api/status?workspace=account';
 const esc=s=>String(s??'').replace(/[<>&"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const t=s=>tr(s,document.documentElement.lang.slice(0,2));
 const errors={
+ wallet_balance:'Tem créditos por utilizar ou pagamentos pendentes. Utilize-os ou contacte o apoio antes de eliminar a conta.|You have unused credits or pending payments.|Tiene créditos sin usar o pagos pendientes.',
+ analysis_in_progress:'A análise ainda está em processamento. Aguarde e tente novamente.|Analysis is still processing.|El análisis está en curso.',
+ payment_reversed:'O pagamento foi devolvido ou contestado.|Payment was reversed or disputed.|El pago fue devuelto o impugnado.',
+ checkout_expired:'O pagamento anterior expirou. Pode iniciar outro.|The previous checkout expired.|El pago anterior ha caducado.',
+
  paid_required:'Escolha a análise Completa ou Premium para aceder a esta ferramenta.|Choose Complete or Premium to use this tool.|Elija Completa o Premium para usar esta herramienta.',
  premium_required:'Esta ferramenta faz parte da análise Premium.|This tool is included in Premium.|Esta herramienta forma parte del análisis Premium.',
  login:'Entre na sua conta online.|Sign in to your online account.|Entre en su cuenta en línea.',
@@ -132,6 +137,20 @@ function plans(s){
  if(!s.account?.customer)return '';
  return card('Pagamentos anteriores|Previous payments|Pagos anteriores',row(btn('billingPortal','Gerir pagamentos|Manage payments|Gestionar pagos')));
 }
+const walletTier=tier=>tier==='premium'?'Premium':'Completa';
+function wallet(s){
+ const w=s.account?.wallet;if(!w)return '';
+ const states={pending:'Pagamento pendente',available:'Disponível',reserved:'Em análise',consumed:'Utilizado',expired:'Não concluído',reversed:'Pagamento revertido'};
+ const labels={standard:'6,99 €',premium:'12,99 €'};
+ const options=['standard','premium'].map(tier=>`<div class="item"><div class="grow"><strong>${walletTier(tier)} · ${Number(w.available[tier]||0)} ${t('disponíveis|available|disponibles')}</strong><small>${labels[tier]} / crédito</small></div>${w.enabled?btn('walletCheckout',t('Comprar 1 crédito|Buy 1 credit|Comprar 1 crédito'),tier):''}${w.available[tier]>0?`<a class="btn secondary" href="/analisar.html?plano=${tier}#analysis-form">${t('Utilizar|Use|Utilizar')}</a>`:''}</div>`).join('');
+ const rows=w.records.map(r=>`<div class="item"><div class="grow"><strong>${walletTier(r.tier)} · ${esc(states[r.state]||'—')}</strong><small>${new Date(r.created*1000).toLocaleDateString('pt-PT')}</small></div>${r.state==='pending'&&w.enabled?btn('walletResume','Retomar pagamento|Resume payment|Reanudar pago',r.purchase):''}${r.state==='reserved'?btn('walletRelease','Libertar crédito|Release credit|Liberar crédito',r.purchase):''}${r.archived&&r.state==='consumed'?`<a class="btn secondary" href="/analise_sucesso_1874387298.html?wallet_report=${encodeURIComponent(r.purchase)}">Consultar</a>`:''}${r.archived?btn('walletErase','Apagar relatório|Delete report|Eliminar informe',r.purchase,'remove'):''}</div>`).join('');
+ return card('Os meus créditos|My credits|Mis créditos',
+ desc('Um pagamento, um crédito, uma análise. Sem subscrição. Os créditos não utilizados não expiram.|One payment, one credit, one analysis. No subscription. Unused credits do not expire.|Un pago, un crédito, un análisis. Sin suscripción. Los créditos sin usar no caducan.')+
+ '<div class="list">'+options+'</div>'+
+ row(btn('walletSync','Atualizar créditos|Refresh credits|Actualizar créditos'))+
+ (w.records.length?fold('Histórico de compras e relatórios|Purchase and report history|Historial de compras e informes','<div class="list">'+rows+'</div>'):'')+
+ desc('Os relatórios feitos com créditos ficam cifrados na conta, até os apagar. O documento original não é guardado. Pode consultar e exportar o relatório sem gastar outro crédito.|Credit reports are encrypted in your account until deleted. The original document is not stored.|Los informes de créditos se guardan cifrados hasta que los elimine. No se guarda el documento original.'));
+}
 function signedIn(s,ctx){
  const a=s.account;
  return card(account,
@@ -142,7 +161,7 @@ function signedIn(s,ctx){
  fold('Segurança da conta|Account security|Seguridad de la cuenta',
  (a.method==='password'?form('password',pass('current',true)+grid(pass()+confirmPass()),'Alterar palavra-passe|Change password|Cambiar contraseña'):'')+
  row(btn('disconnect','Desligar outros dispositivos|Sign out other devices|Desconectar otros dispositivos')+btn('deleteAccount','Apagar conta online|Delete online account|Eliminar cuenta en línea','','remove'))))+
- cloudPanel(s,ctx)+plans(s)+card('Recomendar a um amigo|Refer a friend|Recomendar a un amigo',
+ wallet(s)+cloudPanel(s,ctx)+plans(s)+card('Recomendar a um amigo|Refer a friend|Recomendar a un amigo',
  desc('Partilhe a ligação. Quando a pessoa criar uma conta através dela e adicionar a primeira tarefa na equipa ou verificar a conta, ambos ganham espaço para mais 10 tarefas no próprio quadro. Limite de 100 tarefas adicionais.|Share the link. When a new account joins with it and adds a first team task or verifies the account, you both get 10 extra slots on your own boards. Limit of 100 additional tasks.|Comparta el enlace. Cuando alguien se registre con él y añada su primera tarea de equipo o verifique la cuenta, ambos ganarán 10 tareas en su propio tablero. Máximo de 100 adicionales.')+
  `<div class="split"><strong>+${a.bonus*10} ${t('tarefas|tasks|tareas')}</strong>${btn('refer','Copiar ligação|Copy link|Copiar enlace')}</div>`);
 }
@@ -210,6 +229,11 @@ export function mountPortal(el,ctx){
  const update=async()=>{
   state=await request();
   if(!el.isConnected)return;
+  const query=new URLSearchParams(location.search),creditSession=query.get('credit_session');
+  if(ctx.route==='conta'&&state.account&&creditSession){
+   try{state.account.wallet=await request('walletSync',{uid:state.account.uid,sessionId:creditSession});query.delete('credit_session');history.replaceState(null,'',location.pathname+(query.size?'?'+query.toString():'')+'#conta');sessionStorage.removeItem('tb-wallet-buy-standard');sessionStorage.removeItem('tb-wallet-buy-premium');}
+   catch(e){ctx.notify(err(e))}
+  }
   el.innerHTML=renderPortal(state,ctx);
   if(ctx.tier!=='premium'&&ctx.route==='equipa'){
    el.querySelectorAll('form,[data-online="teamInvite"],[data-online="teamDone"]').forEach(x=>x.remove());
@@ -227,6 +251,22 @@ export function mountPortal(el,ctx){
    delete x.repeat;
    if(['deleteAccount','teamLeave','teamRemove','teamErase','cloudDelete'].includes(a)&&deny())return;
    if(['login','register','reset','connect'].includes(a))x.ref=refCode();
+   if(a==='walletCheckout'||a==='walletResume'){
+    const existing=a==='walletResume'?u.wallet.records.find(r=>r.purchase===v&&r.state==='pending'):null;if(existing)v=existing.tier;
+    if(!['standard','premium'].includes(v))throw Error('invalid');
+    if(!confirm('Comprar 1 crédito '+walletTier(v)+' por '+(v==='premium'?'12,99 €':'6,99 €')+'? Pagamento único. Sem subscrição. Ao comprar, aceita as condições e a política de privacidade.'))return;
+    const k='tb-wallet-buy-'+v;let purchase;
+    try{purchase=existing?.purchase||sessionStorage.getItem(k);if(!/^[a-f0-9]{32}$/.test(purchase||'')){purchase=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(k,purchase)}}catch{throw Error('offline')}
+    let result;
+    try{result=await request(a,{uid,tier:v,purchase,accept:true},65000)}catch(e){if(e.message==='checkout_expired'||e.message==='conflict')sessionStorage.removeItem(k);throw e}
+    if(result.url){const url=new URL(result.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('provider');location.assign(url.href);return;}
+    if(result.confirmed){sessionStorage.removeItem(k);await update();ctx.notify('Crédito confirmado.');return}if(result.pending){sessionStorage.removeItem(k);await update();ctx.notify('Pagamento pendente de confirmação.');return}throw Error('pending');
+   }
+   if(a==='walletSync'){await request(a,{uid},65000);await update();ctx.notify('Créditos atualizados.');return}
+   if(a==='walletRelease'||a==='walletErase'){
+    if(!confirm(a==='walletRelease'?'Libertar o crédito reservado? Só é possível se nenhuma análise estiver a ser processada.':'Apagar definitivamente o relatório? O crédito já utilizado não será reposto.'))return;
+    await request(a,{uid,purchase:v});await update();ctx.notify('Atualizado.');return;
+   }
    if(a==='refer'){
     const url=location.origin+'/espaco.html?ref='+encodeURIComponent(u.ref)+'#conta';
     try{await navigator.clipboard.writeText(url);ctx.notify(t('Ligação copiada|Link copied|Enlace copiado'))}catch{display('Convite|Invite|Invitación',url)}

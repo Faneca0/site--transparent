@@ -1,3 +1,4 @@
+import {creditMetadata,settleCredit,failCredit} from '../lib/credit-wallet.js';
 import {recordOperation} from '../lib/operations.js';
 import {registerFiscalPayment} from '../lib/fiscal.js';
 import {sendPurchaseConfirmation} from '../lib/confirmation.js';
@@ -38,6 +39,16 @@ export default async function handler(req,res){const started=performance.now();t
  const raw=await rawBody(req);if(!verifyStripeSignature(raw,req.headers['stripe-signature'],secret))throw new HttpError(400,'invalid_signature');
  let event;try{event=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(400,'invalid_json');}
  const live=stripeMode()==='live',status=eventState(event,live);
+ const credit=event.livemode===live&&types.has(event.type)?creditMetadata(event.data?.object):null;
+ if(credit){
+  const session=event.data.object;
+  if(event.type==='checkout.session.async_payment_failed')await failCredit(session);
+  else if(event.type==='checkout.session.expired'||(session.status==='complete'&&session.payment_status==='paid')){
+   const record=await settleCredit(session.id,credit.uid);
+   if(record.paidAt&&record.state!=='reversed'){await sendPurchaseConfirmation(session,event.created);await registerFiscalPayment(session,live);}
+  }
+  await recordOperation('webhook',null,performance.now()-started);return res.status(200).json({received:true});
+ }
  if((process.env.TB_RECURRING||event?.data?.object?.metadata?.tb_product==='space61'||event?.data?.object?.parent?.subscription_details?.metadata?.tb_product==='space61')&&event.livemode===live)await (await import('../lib/space-billing.js')).spaceWebhook(event);
  if(status){
   // Paid is terminal for the checkout event stream; duplicate/out-of-order notifications cannot downgrade it.

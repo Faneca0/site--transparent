@@ -12,6 +12,7 @@ import {v3} from './upgrade.js';
 import {estimate,reminderFile} from './local.js';
 import {getLanguage,translate,SESSION_KEY,request} from './i18n.js';
 const $=id=>document.getElementById(id);
+const archivePurchase=new URLSearchParams(location.search).get('wallet_report');
 const beta=new URLSearchParams(location.search).get('beta')==='1';const draftKey=beta?BETA_KEY:SESSION_KEY;
 let draft,sessionId,lang=getLanguage(),running=false,delivered=false,leaving=false;
 try{draft=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(draft?.uiLanguage)lang=draft.uiLanguage;}catch{}
@@ -104,6 +105,14 @@ function save(next){sessionStorage.setItem(draftKey,JSON.stringify(next));draft=
 async function run(){
  if(running)return;running=true;$('failure').hidden=true;$('loading').hidden=false;let loader;
  try{
+  if(archivePurchase){
+   $('working').textContent='A recuperar o relatório';$('working-desc').textContent='A consultar a sua ficha de cliente.';
+   const response=await fetch('/api/status?workspace=account',{cache:'no-store',credentials:'same-origin'}),account=(await response.json()).account;
+   if(!account?.uid){location.replace('/espaco.html#conta');return;}
+   const data=await request('/api/status?workspace=account',{action:'walletReport',uid:account.uid,purchase:archivePurchase});
+   if(!data.report)throw Error('report_delivered');
+   draft=null;render(data.report,{...data,questions:0});delivered=true;$('save-warning').textContent='Relatório guardado na sua ficha de cliente. Pode exportá-lo em PDF.';return;
+  }
   if(beta){if(!draft?.beta||!draft.proof||!draft.texto||draft.consentAccepted!==true)throw Error('missingDraft');$('working').textContent=betaText(lang,'working');$('working-desc').textContent=betaText(lang,'workingDesc');loader=startAnalysisPresentation({host:$('loading'),lang,tier:draft.tier,beta:true});const data=await request('/api/analisar',{beta:true,proof:draft.proof,texto:draft.texto,tier:draft.tier,category:draft.category,jurisdiction:draft.jurisdiction,language:draft.language,consentAccepted:true});if(!data.report||data.beta!==true)throw Error('invalid_report');await loader.ready();loader.close();render(data.report,data);delivered=true;try{sessionStorage.removeItem(BETA_KEY);}catch{}return;}
   const query=new URLSearchParams(location.search);sessionId=query.get('session_id')||draft?.sessionId;
   if(!sessionId||!draft?.proof||!draft?.texto)throw Error('missingDraft');
@@ -116,6 +125,7 @@ async function run(){
   loader=startAnalysisPresentation({host:$('loading'),lang,tier:draft.tier});const data=await request('/api/analisar',{sessionId,proof:draft.proof,texto:draft.texto});
   if(!data.report)throw Error('invalid_report');
   await loader.ready();loader.close();render(data.report,data);
+  if(draft?.wallet)$('save-warning').textContent='Relatório guardado na sua ficha de cliente. Pode exportá-lo em PDF.';
   delivered=true;try{sessionStorage.removeItem(draftKey);localStorage.removeItem('contrato_texto');}catch{}
   if(data.receipt)void acknowledgeDelivery(request,{sessionId,proof:draft.proof,ack:data.receipt},{active:()=>delivered&&!leaving&&!!draft}).catch(()=>{});
  }catch(e){fail(e.message);}finally{loader?.close();running=false;}
@@ -125,8 +135,8 @@ $('print').addEventListener('click',()=>{if(delivered)printReport();});
 const pdfButton=$('download-pdf');pdfButton.textContent=pdfCopy[0];$('print').textContent=pdfCopy[1];pdfButton.addEventListener('click',()=>{if(delivered)printReport();});
 
 $('download').textContent=u('downloadHTML');$('download').addEventListener('click',async()=>{const doc=document.implementation.createHTMLDocument('Transparent — '+t('reportHeading'));doc.documentElement.lang=document.documentElement.lang;const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);const style=doc.createElement('style');style.textContent='body{font-family:system-ui,sans-serif;max-width:850px;margin:40px auto;padding:16px;line-height:1.55;color:#071c43}h1,h2,h3{line-height:1.2}.report-brand img{display:block;width:145px;height:auto;margin-bottom:16px}blockquote{border-left:3px solid #176ee7;padding:12px;background:#edf5ff}article.finding{border:1px solid #ddd;padding:16px;margin:12px 0;border-radius:10px;break-inside:avoid}a{color:#095bd5}p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}@media print{body{margin:0}h2,h3{break-after:avoid}}';doc.head.append(style);try{const css=await fetch('/assets/public-v561.css');if(css.ok){const visual=doc.createElement('style');visual.textContent=await css.text();doc.head.append(visual);style.textContent+='\nbody{max-width:1200px}.lux-report-grid{min-width:0}';}}catch{}const copy=$('report').cloneNode(true);for(const node of copy.querySelectorAll('.no-print'))node.remove();const brand=copy.querySelector('.report-brand img');if(brand){try{const response=await fetch('/assets/logo-v51.png');if(!response.ok)throw Error('logo');const blob=await response.blob();brand.src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});}catch{brand.replaceWith(document.createTextNode('Transparent.bond'));}}for(const img of copy.querySelectorAll('img:not(.brand-image)')){try{const r=await fetch(img.src);if(!r.ok)throw Error('image');const blob=await r.blob();img.src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});}catch{img.remove();}}for(const svg of copy.querySelectorAll('svg'))svg.remove();copy.classList.add('report-card');doc.body.append(copy);download('transparent-relatorio.html','<!doctype html>'+doc.documentElement.outerHTML,'text/html;charset=utf-8');});
-$('finish').addEventListener('click',()=>{if(confirm(u('leaveWarning'))){leaving=true;draft=null;document.getElementById('report-body').replaceChildren();document.getElementById('extra-tools').replaceChildren();try{sessionStorage.removeItem(draftKey);localStorage.removeItem('contrato_texto')}catch{}location.replace('/');}});
-window.addEventListener('beforeunload',e=>{if(delivered&&!leaving){e.preventDefault();e.returnValue='';}});
+$('finish').addEventListener('click',()=>{if(confirm(u('leaveWarning'))){leaving=true;draft=null;document.getElementById('report-body').replaceChildren();document.getElementById('extra-tools').replaceChildren();try{sessionStorage.removeItem(draftKey);localStorage.removeItem('contrato_texto')}catch{}location.replace(archivePurchase?'/espaco.html#conta':'/');}});
+window.addEventListener('beforeunload',e=>{if(delivered&&!leaving&&!archivePurchase){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{if(delivered){draft=null;$('report-body').replaceChildren();$('extra-tools').replaceChildren();$('report').hidden=true;}});
 window.addEventListener('pageshow',e=>{if(e.persisted&&delivered)fail('report_delivered');});
 
