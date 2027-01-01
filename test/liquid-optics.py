@@ -12,7 +12,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 assert (root/'assets/atlantic-lens.svg').stat().st_size<12000
 assert (root/'assets/transparent-glass-v1.css').stat().st_size<34000
-assert (root/'assets/transparent-identity.webp').stat().st_size<200000
+assert (root/'assets/transparent-lines.webp').stat().st_size<200000
 def snap(page, label):
  data=page.screenshot(type='jpeg',quality=48,scale='css',animations='disabled')
  print('VISUAL_'+label+'='+base64.b64encode(data).decode(),flush=True)
@@ -37,10 +37,12 @@ with sync_playwright() as p:
   r=page.evaluate("""() => {let e=document.querySelector('.glass-tabbar'),h=document.querySelector('.site-header'),c=document.querySelector('.tb-tool'),b=e.getBoundingClientRect(),hr=h.getBoundingClientRect(),s=getComputedStyle(e),cs=getComputedStyle(c),hs=getComputedStyle(h);return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,tab:{x:b.x,width:b.width,bottom:b.bottom,blur:s.backdropFilter||s.webkitBackdropFilter,radius:s.borderRadius},header:{x:hr.x,width:hr.width,radius:hs.borderRadius},card:{color:cs.color,blur:cs.backdropFilter||cs.webkitBackdropFilter},touch:[...e.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height),paint:performance.getEntriesByType('paint').map(v=>({name:v.name,ms:Math.round(v.startTime)}))}}""")
   heroStyle=page.locator('.tb-welcome').evaluate('(e)=>{const s=getComputedStyle(e);return {background:s.backgroundImage,blur:s.backdropFilter||s.webkitBackdropFilter||"none"}}')
   print(engine,'HERO',json.dumps(heroStyle),flush=True)
-  assert 'transparent-identity.webp' in heroStyle['background'] and heroStyle['blur']=='none',heroStyle
-  assert page.locator('.tb-message').evaluate('(e)=>parseFloat(getComputedStyle(e).paddingTop)>=200')
+  assert heroStyle['background']=='none' and 'blur(20px)' in heroStyle['blur'],heroStyle
+  assert page.locator('.tb-message').evaluate('(e)=>parseFloat(getComputedStyle(e).paddingTop)<70')
   page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   page.wait_for_timeout(250)
+  wallpaper=page.evaluate("""() => {let e=getComputedStyle(document.body,'::before');return {position:e.position,background:e.backgroundImage,top:e.top,left:e.left,width:e.width,height:e.height,body:getComputedStyle(document.body).backgroundImage,root:getComputedStyle(document.documentElement).backgroundImage}}""")
+  assert wallpaper['position']=='fixed' and 'transparent-lines.webp' in wallpaper['background'] and wallpaper['body']=='none' and wallpaper['root']=='none',wallpaper
   snap(page,engine+'_MOBILE_HOME')
   assert r['scrollWidth']<=r['width']+2, r
   assert r['header']['x']>=5 and r['tab']['x']>=5 and max(r['touch'])>=48 and min(r['touch'])>=44,r
@@ -52,12 +54,15 @@ with sync_playwright() as p:
   def lum(rgb):
    v=[x/255 for x in rgb]
    return sum(a*b for a,b in zip([.2126,.7152,.0722],[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in v]))
-  bg=[(255*.76+v*.24)*.36+c*.64 for v,c in zip([4,17,31],[13,25,40])]
-  ratio=(lum([216,230,244])+.05)/(lum(bg)+.05)
+  bg=[(255*.76+v*.24)*.45+c*.55 for v,c in zip([5,10,19],[20,23,26])]
+  ratio=(lum([246,249,255])+.05)/(lum(bg)+.05)
   assert ratio>=4.5,ratio
   print('CONTRAST matte card worst-case estimate',round(ratio,2),flush=True)
   page.evaluate('window.scrollTo(0,document.querySelector("#tb-tools").offsetTop-100)')
   page.wait_for_timeout(450)
+  scroll=page.evaluate("""() => {let e=getComputedStyle(document.body,'::before');return {scrollY:window.scrollY,position:e.position,background:e.backgroundImage,top:e.top,left:e.left,width:e.width,height:e.height}}""")
+  assert scroll['scrollY']>0 and all(scroll[k]==wallpaper[k] for k in ('position','background','top','left','width','height')),scroll
+  print(engine,'FIXED_WALLPAPER',json.dumps(scroll),flush=True)
   snap(page,engine+'_MOBILE_SCROLL')
   page.locator('.glass-tabbar a[href="/planos.html"]').click()
   page.wait_for_url('**/planos.html')
