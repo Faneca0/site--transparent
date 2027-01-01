@@ -12,9 +12,9 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 assert (root/'assets/atlantic-lens.svg').stat().st_size<12000
 assert (root/'assets/transparent-glass-v1.css').stat().st_size<34000
-# Detailed tattoo engraving uses one compressed raster within each SVG, plus the original logo.
-# Only one orientation loads; cap each self-contained artwork at 800 KiB.
-assert all((root/f'assets/transparent-services-{o}.svg').stat().st_size<800*1024 for o in ('portrait','landscape'))
+# One orientation-specific fine-line image loads, with original logo.
+# Limit the complete embedded image to 450 KiB per orientation.
+assert all((root/f'assets/transparent-services-{o}.svg').stat().st_size<450*1024 for o in ('portrait','landscape'))
 def snap(page, label):
  data=page.screenshot(type='jpeg',quality=48,scale='css',animations='disabled')
  print('VISUAL_'+label+'='+base64.b64encode(data).decode(),flush=True)
