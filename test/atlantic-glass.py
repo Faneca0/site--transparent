@@ -19,10 +19,13 @@ for orientation, dims in [('landscape',(1920,1080)),('portrait',(1080,2340))]:
     svg=ElementTree.parse(asset).getroot()
     ns={'s':'http://www.w3.org/2000/svg'}
     assert (int(svg.attrib['width']),int(svg.attrib['height']))==dims
-    assert len(svg.findall('.//s:text',ns))==24
-    logo=svg.find('.//s:image',ns)
+    art=svg.find(".//s:image[@id='tattoo-art']",ns)
+    assert art is not None and art.attrib['preserveAspectRatio']=='xMidYMid meet'
+    assert base64.b64decode(art.attrib['href'].split(',')[1]).startswith(b'\xff\xd8')
+    assert not svg.findall('.//s:text',ns)
+    logo=svg.find(".//s:image[@id='original-logo']",ns)
     assert base64.b64decode(logo.attrib['href'].split(',')[1])==(root/'assets/logo-v51.png').read_bytes()
-print('PASS: both complete 24-motif vector compositions embed the exact original logo')
+print('PASS: both responsive tattoo compositions embed the exact original logo')
 for path in urls+['/espaco.html']:
     html=(root/(path.lstrip('/') or 'index.html')).read_text()
     assert 'tb-photo-glass' in html and 'transparent-glass-v1.css' in html, path
