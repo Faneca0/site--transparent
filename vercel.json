@@ -51,7 +51,7 @@
       ]
     },
     {
-      "source": "/((?!(?:ajuda\\.html|como-funciona\\.html|contratos\\.html|contratos/arrendamento\\.html|contratos/compra-automovel\\.html|contratos/credito\\.html|contratos/empresarial\\.html|contratos/energia\\.html|contratos/ginasio\\.html|contratos/seguros\\.html|contratos/servicos\\.html|contratos/telecomunicacoes\\.html|contratos/trabalho\\.html|exemplo\\.html|index\\.html|planos\\.html|privacidade\\.html|termos\\.html)?$).*)",
+      "source": "/((?!(?:travel-live-frame\\.html|ajuda\\.html|como-funciona\\.html|contratos\\.html|contratos/arrendamento\\.html|contratos/compra-automovel\\.html|contratos/credito\\.html|contratos/empresarial\\.html|contratos/energia\\.html|contratos/ginasio\\.html|contratos/seguros\\.html|contratos/servicos\\.html|contratos/telecomunicacoes\\.html|contratos/trabalho\\.html|exemplo\\.html|index\\.html|planos\\.html|privacidade\\.html|termos\\.html)?$).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -338,6 +338,23 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/travel-live-frame.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src https://tpemd.com; style-src 'self' 'unsafe-inline' https://tpemd.com; img-src 'self' data: blob: https://tpemd.com; connect-src https://tpemd.com; font-src 'self' data: https://tpemd.com; frame-src https://tpemd.com; worker-src blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action https://tpemd.com; sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox;"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
