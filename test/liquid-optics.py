@@ -46,6 +46,8 @@ with sync_playwright() as p:
   wallpaper=page.evaluate("""() => {let e=getComputedStyle(document.body,'::before');return {position:e.position,background:e.backgroundImage,top:e.top,left:e.left,width:e.width,height:e.height,body:getComputedStyle(document.body).backgroundImage,root:getComputedStyle(document.documentElement).backgroundImage}}""")
   assert wallpaper['position']=='fixed' and 'transparent-services-portrait.svg' in wallpaper['background'] and wallpaper['body']=='none' and wallpaper['root']=='none',wallpaper
   assert page.evaluate("getComputedStyle(document.body,'::before').backgroundSize==='contain'")
+  for selector in ('.tb-tools-title h2','.lux-pricing-intro'):
+   assert page.locator(selector).evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(7, 21, 34, 0.86)',selector
   snap(page,engine+'_MOBILE_HOME')
   assert r['scrollWidth']<=r['width']+2, r
   assert r['header']['x']>=5 and r['tab']['x']>=5 and max(r['touch'])>=48 and min(r['touch'])>=44,r

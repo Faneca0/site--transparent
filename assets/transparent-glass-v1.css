@@ -3,8 +3,7 @@
 @media screen {
 html.tb-photo-glass {
  --atl-wallpaper:url('/assets/transparent-services-landscape.svg');
- background-color:#0b1c2d!important;background-image:var(--atl-wallpaper)!important;
- background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+ background:#0b1524!important;
  color-scheme:dark;min-height:100%;
 }
 html.tb-photo-glass.tb-photo-glass body:not(.report-print){
@@ -21,8 +20,7 @@ html.tb-photo-glass.tb-photo-glass body:not(.report-print){
  --bg:transparent;--note:var(--atl-note);--blue:var(--atl-accent);--panel:var(--atl-glass);
  --travel-card:#1c3851;--travel-edge:var(--atl-edge);--travel-accent:var(--atl-accent);--travel-green:#b0f3db;
  --surface54:var(--atl-solid);--quiet54:#213a50;--border54:var(--atl-edge);--accent54:var(--atl-accent);--lg-panel:var(--atl-thick);--lg-soft:#25445f;
- color:var(--atl-text)!important;background-color:transparent!important;background-image:var(--atl-wallpaper)!important;
- background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+ color:var(--atl-text)!important;background:transparent!important;
  position:relative;min-height:100vh;
 }
 /* The page itself is transparent. The backdrop has real optical variation, not a flat gradient. */
@@ -382,3 +380,11 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
  html.tb-photo-glass.tb-photo-glass body :is(.panel,.upload-card){background:rgba(20,23,26,.76)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 }
 @media screen and (prefers-reduced-transparency:reduce){html.tb-photo-glass.tb-photo-glass body :is(.tb-welcome,.tb-tool,.panel,.upload-card,.plan-card,.lux-price-tile){background:#152232!important;}}
+
+/* Keep uncovered homepage headings readable over the pale fine-line artwork. */
+@media screen{
+ html.tb-photo-glass body.home-page :is(.tb-tools-title h2,.lux-pricing-intro){
+  background:rgba(7,21,34,.86)!important;border-radius:12px;padding:8px 12px;
+ }
+ html.tb-photo-glass body.home-page .tb-tools-title h2{width:fit-content;max-width:100%}
+}
