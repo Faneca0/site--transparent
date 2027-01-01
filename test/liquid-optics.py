@@ -44,6 +44,9 @@ with sync_playwright() as p:
   for button in consent.get_by_role('button').all():
    hit=button.evaluate("""e=>{e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return {ok:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),top:r.top,bottom:r.bottom}}""")
    assert hit['ok'] and hit['top']>=0,hit
+  footer=page.locator('.page-footer .footer-brand').evaluate("""e=>{let s=getComputedStyle(e,'::before');return {bg:s.backgroundColor,mask:s.maskImage||s.webkitMaskImage,opacity:getComputedStyle(e.querySelector('img')).opacity}}""")
+  assert footer['bg']=='rgb(246, 249, 255)' and 'logo-v51.png' in footer['mask'] and footer['opacity']=='0',footer
+  print(engine,'FOOTER_MARK',json.dumps(footer),flush=True)
   print(engine,'CONSENT_GLASS',json.dumps(look),flush=True)
   snap(page,engine+'_CONSENT')
   consent.get_by_role('button',name='Continuar sem estatísticas').click()

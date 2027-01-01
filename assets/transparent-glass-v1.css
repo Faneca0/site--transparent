@@ -423,3 +423,10 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
   html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header){top:max(7px,env(safe-area-inset-top,0px))!important}
  }
 }
+
+/* Safari: paint the original PNG alpha as a bright signature without filter compositing. */
+@media screen{
+ html.tb-photo-glass body .page-footer .footer-brand:has(.brand-image){position:relative;display:inline-grid;place-items:center;min-width:88px}
+ html.tb-photo-glass body .page-footer .footer-brand:has(.brand-image)::before{content:"";position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);width:88px;height:46.64px;background:#f6f9ff;pointer-events:none;-webkit-mask:url('/assets/logo-v51.png') center top/100% auto no-repeat;mask:url('/assets/logo-v51.png') center top/100% auto no-repeat;mask-mode:alpha}
+ html.tb-photo-glass body .page-footer .footer-brand:has(.brand-image) .brand-image{opacity:0!important}
+}
