@@ -5,7 +5,7 @@ const initialSearch=location.search;
 const january=januaryContext(initialSearch);
 const source=()=>metricSource(initialSearch,document.referrer,location.origin);
 const optedOut=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
-export function metric(event){if(optedOut())return;fetch('/api/metrics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,page:path,source:source(),...(january?{january:january.topic}:{}),...(event==='page'&&relaunchTopic(initialSearch,path)?{campaign:relaunchTopic(location.search,path)}:{})}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});}
+export function metric(event){if(optedOut())return;fetch('/api/metrics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,page:path,source:source(),...(january?{january:january.topic}:{}),...(event==='page'&&relaunchTopic(initialSearch,path)?{campaign:relaunchTopic(location.search,path)}:{})}),credentials:location.hostname.endsWith('.vercel.app')?'same-origin':'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});}
 metric('page');
 document.addEventListener('transparent:metric',e=>{if(['free_analysis','checkout_open','resource_used'].includes(e.detail))metric(e.detail);});
 
