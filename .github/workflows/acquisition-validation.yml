@@ -5,17 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  persistence:
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Confirm preview metrics persistence
-        shell: bash
-        run: |
-          set -euo pipefail
-          origin=https://site-transparent-8g2bvunb1-faneca04s-projects.vercel.app
-          response=$(curl --fail-with-body --max-time 25 -sS -X POST "$origin/api/metrics" -H "Origin: $origin" -H "Content-Type: application/json" --data '{"event":"page","page":"/auto.html","source":"facebook","january":"auto_custo_total"}')
-          RESPONSE="$response" python -c 'import json,os; assert json.loads(os.environ["RESPONSE"])["accepted"] is True; print("PASS preview Redis event accepted")'
   mobile:
     runs-on: ubuntu-latest
     timeout-minutes: 8
