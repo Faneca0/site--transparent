@@ -185,3 +185,99 @@ html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.a
  html.tb-photo-glass.tb-photo-glass body:not(.report-print){--atl-glass:#142b40;--atl-thick:#142b40}
 }
 }
+
+/* Atlantic optics: content remains deliberately matte; navigation is the optical material.
+   CSS lens rims work without SVG or script. Refraction is progressive in supported engines. */
+@media screen {
+html.tb-photo-glass.tb-photo-glass body:not(.report-print){
+ --atl-glass:rgba(13,25,40,.48);--atl-edge:rgba(221,241,255,.30);
+ --atl-shadow:0 12px 32px #020e2440,inset 0 1px 0 #f4fbff8c,inset 1px 0 0 #c6e4ff24,inset 0 -1px 0 #b5d8f52e,inset 0 2px 6px #dcefff16;
+ --atl-optical:linear-gradient(145deg,rgba(136,190,228,.19) 0%,rgba(12,28,47,.34) 35%,rgba(8,21,34,.48) 72%,rgba(137,190,228,.19));
+ --atl-rim:inset 0 1px 1px #fffA,inset 1px 0 1px #deefff55,inset 0 -1px 1px #e1f4ff3d,inset 0 0 0 3px #c6e5ff12,0 8px 26px #020e2455;
+}
+/* Float the existing header, keeping every menu and navigation link intact. */
+html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header){
+ width:calc(100% - 32px)!important;max-width:1260px!important;margin:12px auto 16px!important;
+ top:10px!important;border-radius:26px!important;border:1px solid #d5ecff66!important;
+ border-top-color:#f6fcffb0!important;background:var(--atl-optical)!important;
+ backdrop-filter:blur(19px) saturate(170%)!important;-webkit-backdrop-filter:blur(19px) saturate(170%)!important;
+ box-shadow:var(--atl-rim)!important;
+}
+html.tb-photo-glass body .site-header.page-header>.nav{min-height:62px;padding:5px 12px!important;width:100%!important}
+html.tb-photo-glass body .tool-header{padding:10px 18px!important}
+html.tb-photo-glass body .travel-header>.travel-nav{width:100%;padding-inline:16px}
+html.tb-photo-glass body.home-page .home-hub>.tb-welcome{
+ background:linear-gradient(115deg,rgba(8,19,34,.61),rgba(12,27,47,.25))!important;
+ box-shadow:0 18px 60px #03142644,inset 0 1px 1px #ffffff90,inset 0 0 0 2px #e7f5ff10!important;
+}
+html.tb-photo-glass body.home-page #tb-tools.focus-home a.tb-tool{
+ background:linear-gradient(145deg,rgba(104,164,203,.13),rgba(11,28,45,.51) 35%,rgba(11,28,45,.41))!important;
+ border-top-color:#e8f7ff80!important;
+ box-shadow:var(--atl-shadow)!important;
+}
+html.tb-photo-glass body.home-page #tb-tools.focus-home a.tb-tool small{font-weight:550}
+html.tb-photo-glass body.home-page .tb-library h2{text-shadow:0 1px 6px #06192f,0 2px 12px #030e1e}
+html.tb-photo-glass body .glass-tabbar{
+ isolation:isolate;background:var(--atl-optical)!important;
+ border:1px solid #e6f4ff70!important;border-top-color:#f9fdffd0!important;
+ border-radius:33px!important;
+ -webkit-backdrop-filter:blur(17px) saturate(170%)!important;backdrop-filter:blur(17px) saturate(170%)!important;
+ box-shadow:var(--atl-rim)!important;
+}
+html.tb-photo-glass body .glass-tabbar a{border-radius:24px;min-height:48px;font-weight:700;text-shadow:0 1px 4px #00132b}
+html.tb-photo-glass body .glass-tabbar a[aria-current=page]{
+ color:#fff!important;background:linear-gradient(160deg,#d9efff55,#9ac7e735)!important;
+ box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #d7edff30,0 2px 8px #081c3440!important;
+}
+html.tb-photo-glass body .glass-tabbar:before{
+ content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:-1;
+ padding:3px;background:linear-gradient(153deg,#fff9 0%,#d1eaff0b 27%,transparent 50%,#d3edff47 88%,#fff5);
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+}
+/* Chromium can refract the sampled backdrop at the edge; WebKit keeps its native
+   backdrop blur and specular rim instead of using an unsupported SVG filter. */
+@supports (backdrop-filter:url("/assets/atlantic-lens.svg#lens")) {
+ @supports not (-webkit-touch-callout:none) {
+  html.tb-photo-glass body .glass-tabbar{backdrop-filter:url("/assets/atlantic-lens.svg#lens") blur(16px) saturate(170%)!important}
+ }
+}
+/* Distinguish tactile action from a frosted content card. */
+html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button:not(.secondary),.action,.primary,.checkout-button:not(:disabled)):not(.clear-link){
+ background:linear-gradient(163deg,#f3fbff 0%,#c9eaff 32%,#9dcbe9 88%,#c3e6fb)!important;
+ border-top-color:#fff!important;box-shadow:inset 0 1px 1px #fff,inset 0 -2px 3px #6c9cc34d,0 5px 15px #04182e45!important;
+}
+html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.primary,.checkout-button,.glass-tabbar a,.tb-tool,.lux-price-tile,.mobile-nav-toggle){
+ transition:transform 240ms cubic-bezier(.18,.8,.25,1.25),box-shadow 180ms ease,background-color 180ms ease;
+}
+html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.primary,.checkout-button,.glass-tabbar a,.mobile-nav-toggle):not(:disabled):active{
+ transform:scale(.958)!important;transition-duration:85ms;
+}
+@media (hover:hover) and (pointer:fine){
+ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.glass-tabbar a):not(:disabled):hover{
+  box-shadow:inset 0 1px 1px #fffD,inset 0 -1px 1px #e9f8ff66,0 6px 21px #8cd5fa35!important;
+ }
+}
+@media(max-width:720px){
+ html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header){width:calc(100% - 20px)!important;top:7px!important;margin:8px auto 12px!important;border-radius:25px!important}
+ html.tb-photo-glass body .site-header.page-header>.nav{padding:5px 9px!important;min-height:57px}
+ html.tb-photo-glass body .site-header .nav nav.mobile-open{background:#122c43f5!important;border:1px solid #ccecff60!important;border-radius:22px!important;box-shadow:0 14px 40px #020e2470!important;color:#fff!important}
+ html.tb-photo-glass body .glass-tabbar{left:12px!important;right:12px!important;width:auto!important;padding:7px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+ html.tb-photo-glass body .glass-tabbar a{min-height:49px}
+}
+@media(prefers-reduced-motion:reduce){
+ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.primary,.checkout-button,.glass-tabbar a,.tb-tool,.lux-price-tile,.mobile-nav-toggle){transition:none!important;transform:none!important}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ html.tb-photo-glass.tb-photo-glass body:not(.report-print){--atl-glass:#142b40;--atl-optical:#142b40;--atl-rim:none}
+ html.tb-photo-glass body :is(.glass-tabbar,.site-header,.travel-header,.tool-header,.tb-welcome,.tb-tool){background:#142b40!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html.tb-photo-glass body .glass-tabbar:before{display:none!important}
+}
+}
+@media screen {
+ @supports (-webkit-touch-callout:none){
+  html.tb-photo-glass body:not(.report-print)::before{display:block!important;position:fixed;inset:0;pointer-events:none;z-index:-1;background:var(--atl-wallpaper) 63% center/cover no-repeat!important}
+ }
+ @media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  html.tb-photo-glass body:not(.report-print)::before{display:none!important}
+ }
+}

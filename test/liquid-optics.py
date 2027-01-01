@@ -1,0 +1,64 @@
+from playwright.sync_api import sync_playwright
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from pathlib import Path
+from functools import partial
+import base64, json, statistics, subprocess
+root=Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*a): pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
+Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+assert (root/'assets/atlantic-lens.svg').stat().st_size<12000
+assert (root/'assets/transparent-glass-v1.css').stat().st_size<30000
+assert (root/'assets/transparent-atlantic.webp').stat().st_size<200000
+def snap(page, label):
+ data=page.screenshot(type='jpeg',quality=48,scale='css',animations='disabled')
+ print('VISUAL_'+label+'='+base64.b64encode(data).decode(),flush=True)
+with sync_playwright() as p:
+ for engine, browser_type in [('chromium',p.chromium),('webkit',p.webkit)]:
+  browser=browser_type.launch(headless=True)
+  device=p.devices['iPhone 13']
+  ctx=browser.new_context(**{**device,'locale':'pt-PT','color_scheme':'dark'})
+  def route(r):
+   if r.request.url.startswith(base+'/api/'):r.fulfill(status=200,content_type='application/json',body='{"paidAvailable":false}')
+   elif r.request.url.startswith(base):r.continue_()
+   else:r.abort()
+  ctx.route('**/*',route)
+  page=ctx.new_page()
+  page.goto(base+'/',wait_until='load')
+  page.wait_for_timeout(500)
+  consent=page.get_by_role('button',name='Continuar sem estatísticas')
+  if consent.is_visible(): consent.click()
+  page.locator('#ui-language').select_option('pt')
+  page.wait_for_timeout(350)
+  r=page.evaluate("""() => {let e=document.querySelector('.glass-tabbar'),h=document.querySelector('.site-header'),c=document.querySelector('.tb-welcome'),b=e.getBoundingClientRect(),hr=h.getBoundingClientRect(),s=getComputedStyle(e),cs=getComputedStyle(c),hs=getComputedStyle(h);return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,tab:{x:b.x,width:b.width,bottom:b.bottom,blur:s.backdropFilter||s.webkitBackdropFilter,radius:s.borderRadius},header:{x:hr.x,width:hr.width,radius:hs.borderRadius},card:{color:cs.color,blur:cs.backdropFilter||cs.webkitBackdropFilter},touch:[...e.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height),paint:performance.getEntriesByType('paint').map(v=>({name:v.name,ms:Math.round(v.startTime)}))}}""")
+  assert r['scrollWidth']<=r['width']+2, r
+  assert r['header']['x']>=5 and r['tab']['x']>=5 and max(r['touch'])>=48 and min(r['touch'])>=44,r
+  assert 'blur(' in r['tab']['blur'] and 'blur(' in r['card']['blur'],r
+  assert r['tab']['bottom']<=page.viewport_size['height'],r
+  print(engine,'MOBILE',json.dumps(r),flush=True)
+  # Contrast for small text: worst-case near white wallpaper darkened by veil (.45)
+  # and .48 dark card, using composited sRGB and WCAG luminance.
+  def lum(rgb):
+   v=[x/255 for x in rgb]
+   return sum(a*b for a,b in zip([.2126,.7152,.0722],[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in v]))
+  bg=[(255*.55+v*.45)*.52+c*.48 for v,c in zip([4,17,31],[13,25,40])]
+  ratio=(lum([216,230,244])+.05)/(lum(bg)+.05)
+  assert ratio>=4.5,ratio
+  print('CONTRAST matte card worst-case estimate',round(ratio,2),flush=True)
+  snap(page,engine+'_MOBILE_HOME')
+  page.evaluate('window.scrollTo(0,document.querySelector("#tb-tools").offsetTop-100)')
+  page.wait_for_timeout(450)
+  snap(page,engine+'_MOBILE_SCROLL')
+  page.get_by_role('link',name='Planos',exact=True).last.click()
+  page.wait_for_url('**/planos.html')
+  assert '6,99' in page.locator('body').inner_text() and '12,99' in page.locator('body').inner_text()
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+  page.emulate_media(reduced_motion='reduce')
+  assert page.locator('.glass-tabbar a').first.evaluate('(e)=>getComputedStyle(e).transitionDuration')=='0s'
+  # lightweight scroll profile from requestAnimationFrame, not physical-device benchmark
+  samples=page.evaluate("""() => new Promise(resolve=>{let ts=[],start=performance.now();function step(t){ts.push(t);window.scrollBy(0,3);if(t-start<800)requestAnimationFrame(step);else resolve(ts.slice(1).map((v,i)=>v-ts[i]))}requestAnimationFrame(step)})""")
+  print(engine,'SCROLL median frame ms',round(statistics.median(samples),1),'samples',len(samples),flush=True)
+  ctx.close();browser.close()
