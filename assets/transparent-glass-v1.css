@@ -2,7 +2,7 @@
    One image + one veil + one frosted surface; documents and editable controls remain legible. */
 @media screen {
 html.tb-photo-glass {
- --atl-wallpaper:linear-gradient(155deg,rgba(6,16,30,.49),rgba(4,17,31,.45) 50%,rgba(5,15,28,.60)),url('/assets/transparent-atlantic.webp');
+ --atl-wallpaper:linear-gradient(155deg,rgba(6,16,30,.19),rgba(4,17,31,.24) 50%,rgba(5,15,28,.40)),url('/assets/transparent-identity.webp');
  background-color:#0b1c2d!important;background-image:var(--atl-wallpaper)!important;
  background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
  color-scheme:dark;min-height:100%;
@@ -284,4 +284,48 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
 @media screen and (max-width:720px){
  html.tb-photo-glass body.home-page nav.glass-tabbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:20}
  html.tb-photo-glass body.home-page.has-glass-tabbar{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* Identity photograph: clearly visible, never blurred over the whole scene.
+   Local scrims protect reading areas, leaving photographic detail exposed. */
+@media screen {
+ html.tb-photo-glass {--atl-photo:url('/assets/transparent-identity.webp')}
+ html.tb-photo-glass.tb-photo-glass body:not(.report-print){
+  --atl-glass:rgba(13,25,40,.64);
+ }
+ html.tb-photo-glass body.home-page .shell.home-hub{gap:26px!important;padding-top:12px!important}
+ html.tb-photo-glass body.home-page .home-hub>.tb-welcome{
+  display:grid!important;grid-template-columns:52% 48%!important;min-height:440px;
+  background:linear-gradient(90deg,rgba(5,19,32,.96) 0%,rgba(5,19,32,.88) 27%,rgba(5,19,32,.68) 43%,rgba(5,19,32,.08) 69%,transparent 100%),var(--atl-photo) center 55%/cover no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  overflow:hidden!important;border-radius:32px!important;border:1px solid #e0f2ff80!important;
+ }
+ html.tb-photo-glass body.home-page .tb-welcome .ribbons{display:none!important}
+ html.tb-photo-glass body.home-page .tb-welcome .tb-message{padding:clamp(28px,4vw,60px)!important;max-width:100%;text-align:left}
+ html.tb-photo-glass body.home-page .tb-welcome .tb-message :is(p,small){color:#f2f7ff!important}
+ html.tb-photo-glass body.home-page .tb-welcome .tb-message h1{max-width:100%!important}
+ html.tb-photo-glass body.home-page .tb-welcome .tb-message .tb-start{gap:14px}
+ html.tb-photo-glass body.home-page #tb-tools.focus-home a.tb-tool{
+  background:linear-gradient(145deg,rgba(19,43,65,.57),rgba(8,23,39,.79))!important;
+ }
+ html.tb-photo-glass body .site-header select.language{background:#e8f4ff!important;color:#10273f!important;-webkit-text-fill-color:#10273f!important}
+ html.tb-photo-glass body :is(.tb-library h2,.tb-tools-title,.tb-plan-info,.page-footer){text-shadow:0 2px 6px #051524,0 1px 3px #051524}
+ /* Header and controls are the real glass; content remains a single matte layer. */
+ @media(max-width:720px){
+  html.tb-photo-glass,html.tb-photo-glass.tb-photo-glass body:not(.report-print){background-position:72% center!important}
+  html.tb-photo-glass body.home-page .home-hub>.tb-welcome{
+   display:block!important;min-height:0;
+   background:linear-gradient(180deg,transparent 0,transparent 112px,rgba(5,19,32,.18) 170px,rgba(5,19,32,.97) 228px,#051320 100%),var(--atl-photo) 72% top/auto 270px no-repeat!important;
+  }
+  html.tb-photo-glass body.home-page .tb-welcome .tb-message{padding:218px 20px 24px!important;text-align:left}
+  html.tb-photo-glass body.home-page .tb-welcome .tb-message h1#tb-title{font-size:clamp(32px,8.5vw,47px)!important;line-height:1.04}
+  html.tb-photo-glass body.home-page .tb-welcome .tb-message p{margin:14px 0 18px!important;font-size:15px!important}
+  html.tb-photo-glass body.home-page .tb-welcome .tb-message .tb-start{justify-content:flex-start;gap:12px}
+  html.tb-photo-glass body.home-page .tb-welcome .tb-message small{justify-content:flex-start}
+  html.tb-photo-glass body.home-page nav.glass-tabbar.dock-away:not(:focus-within){visibility:visible!important;pointer-events:auto!important;opacity:1!important}
+ }
+ @media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  html.tb-photo-glass body.home-page .home-hub>.tb-welcome{background:#142b40!important;min-height:0}
+  html.tb-photo-glass body.home-page .tb-welcome .tb-message{padding:32px 22px!important}
+ }
 }

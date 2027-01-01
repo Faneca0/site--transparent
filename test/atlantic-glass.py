@@ -27,14 +27,18 @@ with sync_playwright() as p:
             else:r.abort()
         ctx.route('**/*',route)
         page=ctx.new_page()
-        for path,card in [('/','.tb-welcome'),('/auto.html','.panel'),('/decisao.html','.panel'),('/comparar-fatura.html','.panel'),('/planos.html','.plan-card'),('/analisar.html','.upload-card')]:
+        for path,card in [('/','.tb-tool'),('/auto.html','.panel'),('/decisao.html','.panel'),('/comparar-fatura.html','.panel'),('/planos.html','.plan-card'),('/analisar.html','.upload-card')]:
             page.goto(base+path,wait_until='domcontentloaded')
             page.wait_for_timeout(300)
             vp,sw,bg=page.evaluate('[innerWidth,document.documentElement.scrollWidth,getComputedStyle(document.body).backgroundImage]')
             assert vp==width and sw<=width+2 and page.locator('h1').count()>0,(width,path,vp,sw)
-            assert 'transparent-atlantic.webp' in bg,(path,bg)
+            assert 'transparent-identity.webp' in bg,(path,bg)
+            if path=='/':
+                hero=page.locator('.tb-welcome')
+                assert hero.evaluate('(e)=>getComputedStyle(e).backgroundImage.includes("transparent-identity.webp") && getComputedStyle(e).backdropFilter=="none"')
+                assert hero.evaluate('(e)=>e.getBoundingClientRect().height>350')
             assert page.locator(card).first.evaluate('(e)=>getComputedStyle(e).backdropFilter.includes("blur")'),(width,path)
-            assert page.evaluate('''() => new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>1000);i.onerror=()=>resolve(false);i.src="/assets/transparent-atlantic.webp"})''')
+            assert page.evaluate('''() => new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>1000);i.onerror=()=>resolve(false);i.src="/assets/transparent-identity.webp"})''')
             print(f'PASS {width}px {path}: wallpaper loaded, frosted card, no horizontal overflow',flush=True)
         page.goto(base+'/auto.html?utm_source=facebook&utm_medium=organic&utm_campaign=janeiro_2027&utm_content=auto_custo_total')
         page.locator('#demo').click()
