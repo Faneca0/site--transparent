@@ -5,6 +5,7 @@ from pathlib import Path
 from functools import partial
 from urllib.parse import urlparse,parse_qs
 from xml.etree import ElementTree
+import base64
 root=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -13,6 +14,15 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 urls=[urlparse(n.text).path for n in ElementTree.parse(root/'sitemap.xml').iter() if n.tag.endswith('}loc')]
 assert len(urls)==59
+for orientation, dims in [('landscape',(1920,1080)),('portrait',(1080,2340))]:
+    asset=root/f'assets/transparent-services-{orientation}.svg'
+    svg=ElementTree.parse(asset).getroot()
+    ns={'s':'http://www.w3.org/2000/svg'}
+    assert (int(svg.attrib['width']),int(svg.attrib['height']))==dims
+    assert len(svg.findall('.//s:text',ns))==24
+    logo=svg.find('.//s:image',ns)
+    assert base64.b64decode(logo.attrib['href'].split(',')[1])==(root/'assets/logo-v51.png').read_bytes()
+print('PASS: both complete 24-motif vector compositions embed the exact original logo')
 for path in urls+['/espaco.html']:
     html=(root/(path.lstrip('/') or 'index.html')).read_text()
     assert 'tb-photo-glass' in html and 'transparent-glass-v1.css' in html, path
@@ -32,14 +42,18 @@ with sync_playwright() as p:
             page.wait_for_timeout(300)
             vp,sw,bg=page.evaluate("[innerWidth,document.documentElement.scrollWidth,getComputedStyle(document.body,'::before').backgroundImage]")
             assert vp==width and sw<=width+2 and page.locator('h1').count()>0,(width,path,vp,sw)
-            assert 'transparent-lines.webp' in bg,(path,bg)
+            art='transparent-services-portrait.svg' if width<500 else 'transparent-services-landscape.svg'
+            assert art in bg,(path,bg)
+            assert page.evaluate("getComputedStyle(document.body,'::before').backgroundSize==='contain'"),(width,path)
             if path=='/':
                 hero=page.locator('.tb-welcome')
-                assert hero.evaluate('(e)=>{const s=getComputedStyle(e);return (s.backdropFilter||s.webkitBackdropFilter||"none").includes("blur(20px)") && s.backgroundImage==="none"}')
+                assert hero.evaluate('(e)=>getComputedStyle(e).backgroundImage==="none"')
+                assert hero.evaluate('(e)=>getComputedStyle(e).backdropFilter')==('none' if width<500 else 'blur(20px) saturate(1.6)')
                 assert page.evaluate("getComputedStyle(document.body,'::before').position==='fixed' && getComputedStyle(document.body).backgroundImage==='none' && getComputedStyle(document.documentElement).backgroundImage==='none'")
-            assert page.locator(card).first.evaluate('(e)=>getComputedStyle(e).backdropFilter.includes("blur")'),(width,path)
-            assert page.evaluate('''() => new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>1000);i.onerror=()=>resolve(false);i.src="/assets/transparent-lines.webp"})''')
-            print(f'PASS {width}px {path}: wallpaper loaded, frosted card, no horizontal overflow',flush=True)
+            if width>=500:
+                assert page.locator(card).first.evaluate('(e)=>getComputedStyle(e).backdropFilter.includes("blur")'),(width,path)
+            assert page.evaluate('''art => new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>1000);i.onerror=()=>resolve(false);i.src="/assets/"+art})''',art)
+            print(f'PASS {width}px {path}: wallpaper loaded, contain, responsive surface, no horizontal overflow',flush=True)
         page.goto(base+'/auto.html?utm_source=facebook&utm_medium=organic&utm_campaign=janeiro_2027&utm_content=auto_custo_total')
         page.locator('#demo').click()
         assert '17' in page.locator('#summary').inner_text()

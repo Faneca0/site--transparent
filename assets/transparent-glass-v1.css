@@ -2,7 +2,7 @@
    One image + one veil + one frosted surface; documents and editable controls remain legible. */
 @media screen {
 html.tb-photo-glass {
- --atl-wallpaper:linear-gradient(rgba(5,10,19,.24),rgba(5,10,19,.24)),url('/assets/transparent-lines.webp');
+ --atl-wallpaper:url('/assets/transparent-services-landscape.svg');
  background-color:#0b1c2d!important;background-image:var(--atl-wallpaper)!important;
  background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
  color-scheme:dark;min-height:100%;
@@ -302,8 +302,8 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
  }
  html.tb-photo-glass body:not(.report-print)::before{
   content:""!important;display:block!important;position:fixed!important;inset:0!important;
-  width:100%!important;height:100%!important;transform:none!important;pointer-events:none!important;z-index:-1!important;
-  background:var(--atl-wallpaper) center center/cover no-repeat!important;
+  width:100%!important;height:100%!important;height:100svh!important;inset:0 auto auto 0!important;transform:none!important;pointer-events:none!important;z-index:-1!important;
+  background:var(--atl-wallpaper) center center/contain no-repeat!important;background-color:#0b1524!important;
  }
  html.tb-photo-glass body.home-page .shell.home-hub{gap:26px!important;padding-top:12px!important}
  html.tb-photo-glass body.home-page .home-hub>.tb-welcome{
@@ -369,3 +369,16 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
 @media screen {
  html.tb-photo-glass body #ui-language {color:#f3f8ff!important;-webkit-text-fill-color:#f3f8ff!important;background:rgba(20,23,26,.88)!important;border-color:rgba(255,255,255,.25)!important;border-radius:22px!important;color-scheme:dark;}
 }
+
+/* Orientation-specific artwork, stable through Safari browser chrome changes. */
+@media screen and (orientation:portrait){html.tb-photo-glass{--atl-wallpaper:url('/assets/transparent-services-portrait.svg')}}
+@media screen and (max-width:720px){
+ /* Keep optical glass on navigation; large scrolling surfaces use lightweight matte tint. */
+ html.tb-photo-glass.tb-photo-glass body.home-page .home-hub>.tb-welcome,
+ html.tb-photo-glass.tb-photo-glass body.home-page #tb-tools.focus-home a.tb-tool,
+ html.tb-photo-glass.tb-photo-glass body.home-page #tb-tools.focus-home a.auto-highlight,
+ html.tb-photo-glass.tb-photo-glass body.home-page .home-hub .lux-home-pricing a.lux-price-tile:is(.lux-premium,.lux-standard,.lux-free),
+ html.tb-photo-glass.tb-photo-glass body.topic-page #planos .plan-grid article.plan-card,
+ html.tb-photo-glass.tb-photo-glass body :is(.panel,.upload-card){background:rgba(20,23,26,.76)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+@media screen and (prefers-reduced-transparency:reduce){html.tb-photo-glass.tb-photo-glass body :is(.tb-welcome,.tb-tool,.panel,.upload-card,.plan-card,.lux-price-tile){background:#152232!important;}}
