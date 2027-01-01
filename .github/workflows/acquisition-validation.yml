@@ -1,0 +1,29 @@
+name: Acquisition preview validation
+on:
+  push:
+    branches: [acquisition-funnel-preview-2027-01]
+permissions:
+  contents: read
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm preview metrics persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin=https://site-transparent-8g2bvunb1-faneca04s-projects.vercel.app
+          response=$(curl --fail-with-body --max-time 25 -sS -X POST "$origin/api/metrics" -H "Origin: $origin" -H "Content-Type: application/json" --data '{"event":"page","page":"/auto.html","source":"facebook","january":"auto_custo_total"}')
+          RESPONSE="$response" python -c 'import json,os; assert json.loads(os.environ["RESPONSE"])["accepted"] is True; print("PASS preview Redis event accepted")'
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'playwright==1.51.0'
+      - run: python -m playwright install --with-deps chromium
+      - run: python test/acquisition-mobile.py
