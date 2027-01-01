@@ -1,10 +1,11 @@
 /* Transparent.bond — Atlantic glass. Presentation only; no new tracking or external assets.
    One image + one veil + one frosted surface; documents and editable controls remain legible. */
 @media screen {
-html.tb-photo-glass {background:#0b1c2d;color-scheme:dark;min-height:100%}
-html.tb-photo-glass::before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
- background:linear-gradient(155deg,rgba(6,16,30,.53),rgba(4,17,31,.45) 50%,rgba(5,15,28,.65)),url('/assets/transparent-atlantic.webp') center center / cover no-repeat;
+html.tb-photo-glass {
+ --atl-wallpaper:linear-gradient(155deg,rgba(6,16,30,.53),rgba(4,17,31,.45) 50%,rgba(5,15,28,.65)),url('/assets/transparent-atlantic.webp');
+ background-color:#0b1c2d!important;background-image:var(--atl-wallpaper)!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+ color-scheme:dark;min-height:100%;
 }
 html.tb-photo-glass body{
  --atl-text:#f6f9ff;--atl-note:#d8e6f4;--atl-accent:#a8ddff;--atl-edge:rgba(222,239,255,.25);
@@ -20,7 +21,9 @@ html.tb-photo-glass body{
  --bg:transparent;--note:var(--atl-note);--blue:var(--atl-accent);--panel:var(--atl-glass);
  --travel-card:#1c3851;--travel-edge:var(--atl-edge);--travel-accent:var(--atl-accent);--travel-green:#b0f3db;
  --surface54:var(--atl-solid);--quiet54:#213a50;--border54:var(--atl-edge);--accent54:var(--atl-accent);--lg-panel:var(--atl-thick);--lg-soft:#25445f;
- color:var(--atl-text)!important;background:transparent!important;position:relative;z-index:1;min-height:100vh;
+ color:var(--atl-text)!important;background-color:transparent!important;background-image:var(--atl-wallpaper)!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+ position:relative;min-height:100vh;
 }
 /* The page itself is transparent. The backdrop has real optical variation, not a flat gradient. */
 html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.top:not(.site-header)){
@@ -32,6 +35,7 @@ html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.top:not(.
 html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.top) :is(nav a,.language,.tool-brand,.brand,.mobile-nav-toggle){
  color:var(--atl-text)!important;
 }
+html.tb-photo-glass body .site-header select.language{color:#10273f!important;background:#f1f7fd!important}
 html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header) .brand-image,
 html.tb-photo-glass body .tool-brand img{
  background:#f5f9ff!important;border-radius:12px;padding:3px;box-shadow:inset 0 1px 0 white,0 4px 12px #020f2a40;
@@ -147,10 +151,17 @@ html.tb-photo-glass body .home-page .leaf.paper{background:#f4f8fc!important}
 html.tb-photo-glass body .folio :is(.folio-sheet,.folio-topics){color:#142c44!important}
 html.tb-photo-glass body :is(.metricool-consent,.feature-dialog) button{color:#17304e!important;background:#e3eff8!important;border:1px solid #a3bdd4!important}
 html.tb-photo-glass body .travel-check:has(input:checked) label{color:#142c44!important}
-/* The fixed image stays still; brief touch feedback respects motion preferences. */
+/* iOS Safari often treats fixed CSS backgrounds as scroll. A fixed sibling layer
+   belongs behind the transparent body content rather than being scrolled with it. */
+@supports (-webkit-touch-callout:none){
+ html.tb-photo-glass body{background:none!important;isolation:isolate}
+ html.tb-photo-glass body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--atl-wallpaper) 63% center/cover no-repeat;}
+}
+html.tb-photo-glass body :is(.winter-snowfall,.winter-cap,.festive-lights,.winter-hat,.menu-holly,.snow-ledge,.holly-sprig,.christmas-greeting){display:none!important}
+ /* The fixed image stays still; brief touch feedback respects motion preferences. */
 html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.action){transition:transform .16s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
 @media (max-width:720px){
- html.tb-photo-glass::before{background-position:63% center}
+ html.tb-photo-glass,html.tb-photo-glass body{background-position:63% center!important}
  html.tb-photo-glass body.home-page #tb-tools.focus-home a.tb-tool{border-radius:22px}
  html.tb-photo-glass body.home-page .home-hub>.tb-welcome{border-radius:24px!important}
  html.tb-photo-glass body :is(.panel,.focus-category,.travel-intro,.plan-card,.upload-card){border-radius:22px}
@@ -158,7 +169,7 @@ html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.a
 }
 @media (prefers-reduced-motion:reduce){html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.action){transition:none!important}}
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){
- html.tb-photo-glass::before{background:#0b1c2d}
+ html.tb-photo-glass,html.tb-photo-glass body{background:#0b1c2d!important}
  html.tb-photo-glass body {--atl-glass:#142b40;--atl-thick:#142b40}
  html.tb-photo-glass body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.glass-tabbar,.tb-welcome,.tb-tool,.plan-card,.lux-price-tile){background:#142b40!important}

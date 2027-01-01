@@ -4,7 +4,7 @@ export const WINTER_ENABLED=true;
 export const WINTER_START=Date.UTC(2026,11,1),WINTER_END=Date.UTC(2027,0,7);
 export function winterSeason(now=Date.now()){return WINTER_ENABLED&&Number.isFinite(now)&&now>=WINTER_START&&now<WINTER_END;}
 export function mountWinter(doc=document){
- if(!winterSeason()||doc.documentElement.dataset.winterMounted==='true'||!doc.body)return;
+ if(doc.documentElement.classList.contains('tb-photo-glass')||!winterSeason()||doc.documentElement.dataset.winterMounted==='true'||!doc.body)return;
  const root=doc.documentElement;
  root.dataset.winterMounted='true';
  root.classList.add('winter-2026');
