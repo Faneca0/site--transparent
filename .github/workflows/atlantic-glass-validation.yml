@@ -7,13 +7,10 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright/python:v1.51.0-noble
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - run: pip install 'playwright==1.51.0'
-      - run: python -m playwright install --with-deps chromium webkit
       - run: python test/atlantic-glass.py
       - run: python test/liquid-optics.py
