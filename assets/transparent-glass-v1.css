@@ -365,3 +365,7 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
   html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.glass-tabbar,.tb-welcome,.tb-tool,.plan-card,.lux-price-tile){background:#152232!important}
  }
 }
+
+@media screen {
+ html.tb-photo-glass body #ui-language {color:#f3f8ff!important;-webkit-text-fill-color:#f3f8ff!important;background:rgba(20,23,26,.88)!important;border-color:rgba(255,255,255,.25)!important;border-radius:22px!important;color-scheme:dark;}
+}

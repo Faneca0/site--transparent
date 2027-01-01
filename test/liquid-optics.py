@@ -58,7 +58,9 @@ with sync_playwright() as p:
   ratio=(lum([246,249,255])+.05)/(lum(bg)+.05)
   assert ratio>=4.5,ratio
   print('CONTRAST matte card worst-case estimate',round(ratio,2),flush=True)
-  page.evaluate('window.scrollTo(0,document.querySelector("#tb-tools").offsetTop-100)')
+  page.locator('#tb-tools').scroll_into_view_if_needed()
+  page.evaluate('window.scrollTo({top:Math.max(300,document.querySelector("#tb-tools").getBoundingClientRect().top + window.scrollY-100),behavior:"instant"})')
+  page.wait_for_function('window.scrollY>0',timeout=8000)
   page.wait_for_timeout(450)
   scroll=page.evaluate("""() => {let e=getComputedStyle(document.body,'::before');return {scrollY:window.scrollY,position:e.position,background:e.backgroundImage,top:e.top,left:e.left,width:e.width,height:e.height}}""")
   assert scroll['scrollY']>0 and all(scroll[k]==wallpaper[k] for k in ('position','background','top','left','width','height')),scroll
