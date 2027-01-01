@@ -159,7 +159,13 @@ html.tb-photo-glass body .travel-check:has(input:checked) label{color:#142c44!im
  html.tb-photo-glass body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--atl-wallpaper) 63% center/cover no-repeat;}
 }
 html.tb-photo-glass body :is(.winter-snowfall,.winter-cap,.festive-lights,.winter-hat,.menu-holly,.snow-ledge,.holly-sprig,.christmas-greeting){display:none!important}
- /* The fixed image stays still; brief touch feedback respects motion preferences. */
+ /* Structural wrappers are clear: each card samples the photograph directly. */
+html.tb-photo-glass body #importar{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
+html.tb-photo-glass body #importar>.intro{padding:clamp(18px,2.4vw,27px)!important}
+html.tb-photo-glass body :is(.panel,.travel-intro,.focus-category,.upload-card,.plan-card) :is(.intro,.panel,.tile):not(.result *){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.tb-photo-glass body :is(footer,.site-footer){text-shadow:0 1px 5px #071522;background:rgba(8,21,34,.72)!important}
+html.tb-photo-glass body :is(footer,.site-footer) a{color:var(--atl-text)!important}
+/* The fixed image stays still; brief touch feedback respects motion preferences. */
 html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.action){transition:transform .16s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
 @media (max-width:720px){
  html.tb-photo-glass,html.tb-photo-glass.tb-photo-glass body:not(.report-print){background-position:63% center!important}
