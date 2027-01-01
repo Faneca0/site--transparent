@@ -32,11 +32,15 @@ with sync_playwright() as p:
   consent=page.get_by_role('button',name='Continuar sem estatísticas')
   if consent.is_visible(): consent.click()
   page.locator('#ui-language').select_option('pt')
-  page.evaluate('document.activeElement?.blur();window.scrollTo(0,0)')
+  page.evaluate('document.activeElement?.blur();window.scrollTo({top:0,behavior:"instant"})')
   page.wait_for_timeout(350)
   r=page.evaluate("""() => {let e=document.querySelector('.glass-tabbar'),h=document.querySelector('.site-header'),c=document.querySelector('.tb-tool'),b=e.getBoundingClientRect(),hr=h.getBoundingClientRect(),s=getComputedStyle(e),cs=getComputedStyle(c),hs=getComputedStyle(h);return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,tab:{x:b.x,width:b.width,bottom:b.bottom,blur:s.backdropFilter||s.webkitBackdropFilter,radius:s.borderRadius},header:{x:hr.x,width:hr.width,radius:hs.borderRadius},card:{color:cs.color,blur:cs.backdropFilter||cs.webkitBackdropFilter},touch:[...e.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height),paint:performance.getEntriesByType('paint').map(v=>({name:v.name,ms:Math.round(v.startTime)}))}}""")
-  assert page.locator('.tb-welcome').evaluate('(e)=>getComputedStyle(e).backgroundImage.includes("transparent-identity.webp") && getComputedStyle(e).backdropFilter==="none"')
+  heroStyle=page.locator('.tb-welcome').evaluate('(e)=>{const s=getComputedStyle(e);return {background:s.backgroundImage,blur:s.backdropFilter||s.webkitBackdropFilter||"none"}}')
+  print(engine,'HERO',json.dumps(heroStyle),flush=True)
+  assert 'transparent-identity.webp' in heroStyle['background'] and heroStyle['blur']=='none',heroStyle
   assert page.locator('.tb-message').evaluate('(e)=>parseFloat(getComputedStyle(e).paddingTop)>=200')
+  page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+  page.wait_for_timeout(250)
   snap(page,engine+'_MOBILE_HOME')
   assert r['scrollWidth']<=r['width']+2, r
   assert r['header']['x']>=5 and r['tab']['x']>=5 and max(r['touch'])>=48 and min(r['touch'])>=44,r

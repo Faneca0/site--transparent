@@ -35,7 +35,7 @@ with sync_playwright() as p:
             assert 'transparent-identity.webp' in bg,(path,bg)
             if path=='/':
                 hero=page.locator('.tb-welcome')
-                assert hero.evaluate('(e)=>getComputedStyle(e).backgroundImage.includes("transparent-identity.webp") && getComputedStyle(e).backdropFilter=="none"')
+                assert hero.evaluate('(e)=>{const s=getComputedStyle(e);return (s.backdropFilter||s.webkitBackdropFilter||"none")==="none" && (innerWidth>720 || s.backgroundImage.includes("transparent-identity.webp"))}')
                 assert hero.evaluate('(e)=>e.getBoundingClientRect().height>350')
             assert page.locator(card).first.evaluate('(e)=>getComputedStyle(e).backdropFilter.includes("blur")'),(width,path)
             assert page.evaluate('''() => new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>1000);i.onerror=()=>resolve(false);i.src="/assets/transparent-identity.webp"})''')
