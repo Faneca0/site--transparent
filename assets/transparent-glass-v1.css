@@ -34,10 +34,15 @@ html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.top) :is(
  color:var(--atl-text)!important;
 }
 html.tb-photo-glass body .site-header select.language{color:#10273f!important;background:#f1f7fd!important}
+/* Original transparent PNG, cropped to its TB signature (the name remains accessible). */
 html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header) .brand-image,
 html.tb-photo-glass body .tool-brand img{
- background:#f5f9ff!important;border-radius:12px;padding:3px;box-shadow:inset 0 1px 0 white,0 4px 12px #020f2a40;
+ background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;
+ width:88px!important;height:46.64px!important;aspect-ratio:600/318!important;
+ object-fit:cover!important;object-position:center top!important;filter:brightness(0) invert(1)!important;
 }
+html.tb-photo-glass body .tool-brand{font-size:0!important}
+html.tb-photo-glass body .tool-brand img{content:url('/assets/logo-v51.png')}
 html.tb-photo-glass body .tool-header{border-radius:0 0 20px 20px;padding-inline:12px}
 html.tb-photo-glass body .glass-tabbar{
  background:rgba(15,29,43,.66)!important;border:1px solid #d5ecff54!important;border-top-color:#f5fbff9c!important;
@@ -170,7 +175,6 @@ html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.a
  html.tb-photo-glass body.home-page #tb-tools.focus-home a.tb-tool{border-radius:22px}
  html.tb-photo-glass body.home-page .home-hub>.tb-welcome{border-radius:24px!important}
  html.tb-photo-glass body :is(.panel,.focus-category,.travel-intro,.plan-card,.upload-card){border-radius:22px}
- html.tb-photo-glass body .site-header .brand-image{padding:2px;border-radius:9px}
 }
 @media (prefers-reduced-motion:reduce){html.tb-photo-glass body :is(.tb-tool,.lux-price-tile,.glass-tabbar a,.button,.action){transition:none!important}}
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){

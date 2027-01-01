@@ -48,6 +48,10 @@ with sync_playwright() as p:
   assert page.evaluate("getComputedStyle(document.body,'::before').backgroundSize==='contain'")
   for selector in ('.tb-tools-title h2','.lux-pricing-intro'):
    assert page.locator(selector).evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(7, 21, 34, 0.86)',selector
+  logo=page.locator('.site-header .brand-image').evaluate("""e=>{let s=getComputedStyle(e),b=e.getBoundingClientRect();return {src:e.getAttribute('src'),width:b.width,height:b.height,background:s.backgroundColor,filter:s.filter,fit:s.objectFit,position:s.objectPosition,border:s.borderRadius}}""")
+  assert logo['src']=='/assets/logo-v51.png' and logo['background']=='rgba(0, 0, 0, 0)' and logo['fit']=='cover' and logo['border']=='0px',logo
+  assert abs(logo['width']/logo['height']-600/318)<.03 and 'invert(1)' in logo['filter'],logo
+  print(engine,'TRANSPARENT_MARK',json.dumps(logo),flush=True)
   snap(page,engine+'_MOBILE_HOME')
   assert r['scrollWidth']<=r['width']+2, r
   assert r['header']['x']>=5 and r['tab']['x']>=5 and max(r['touch'])>=48 and min(r['touch'])>=44,r
