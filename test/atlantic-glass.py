@@ -49,10 +49,23 @@ with sync_playwright() as p:
             assert art in bg,(path,bg)
             assert page.evaluate("getComputedStyle(document.body,'::before').backgroundSize==='contain'"),(width,path)
             if path=='/':
+                notice=page.locator('section.metricool-consent')
+                notice.wait_for(state='visible')
+                result=notice.evaluate("""e=>{let s=getComputedStyle(e),b=e.getBoundingClientRect(),a=[...e.querySelectorAll('button')].map(x=>{let t=getComputedStyle(x),r=x.getBoundingClientRect();return [t.color,t.backgroundColor,t.borderColor,r.width,r.height]});return {bg:s.backgroundColor,width:b.width,buttons:a}}""")
+                assert result['bg']=='rgba(20, 23, 26, 0.88)' and result['width']<=width and result['buttons'][0]==result['buttons'][1] and result['buttons'][0][-1]>=48,result
+                for button in notice.get_by_role('button').all():
+                    assert button.evaluate("""e=>{e.scrollIntoView({block:'center',behavior:'instant'});let r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}""")
+                print(f'PASS {width}px balanced cookie consent, usable buttons',flush=True)
+                notice.get_by_role('button').last.click()
+                assert page.evaluate("JSON.parse(localStorage.getItem('transparent:metricool:consent:v1')).value")=='no'
+                assert page.locator('.page-footer .brand-image').evaluate('(e)=>getComputedStyle(e).backgroundColor==="rgba(0, 0, 0, 0)" && getComputedStyle(e).filter.includes("invert(1)")')
                 hero=page.locator('.tb-welcome')
                 assert hero.evaluate('(e)=>getComputedStyle(e).backgroundImage==="none"')
                 assert hero.evaluate('(e)=>getComputedStyle(e).backdropFilter')==('none' if width<500 else 'blur(20px) saturate(1.6)')
                 assert page.evaluate("getComputedStyle(document.body,'::before').position==='fixed' && getComputedStyle(document.body).backgroundImage==='none' && getComputedStyle(document.documentElement).backgroundImage==='none'")
+            if path=='/analisar.html':
+                field=page.locator('#plan-select')
+                assert field.evaluate('(e)=>getComputedStyle(e).backgroundColor==="rgb(24, 43, 61)" && getComputedStyle(e).color==="rgb(246, 249, 255)"')
             if width>=500:
                 assert page.locator(card).first.evaluate('(e)=>getComputedStyle(e).backdropFilter.includes("blur")'),(width,path)
             assert page.evaluate('''art => new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>1000);i.onerror=()=>resolve(false);i.src="/assets/"+art})''',art)

@@ -11,7 +11,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 assert (root/'assets/atlantic-lens.svg').stat().st_size<12000
-assert (root/'assets/transparent-glass-v1.css').stat().st_size<34000
+assert (root/'assets/transparent-glass-v1.css').stat().st_size<38000
 # One orientation-specific fine-line image loads, with original logo.
 # Limit the complete embedded image to 450 KiB per orientation.
 assert all((root/f'assets/transparent-services-{o}.svg').stat().st_size<450*1024 for o in ('portrait','landscape'))
@@ -31,8 +31,25 @@ with sync_playwright() as p:
   page=ctx.new_page()
   page.goto(base+'/',wait_until='load')
   page.wait_for_timeout(500)
-  consent=page.get_by_role('button',name='Continuar sem estatísticas')
-  if consent.is_visible(): consent.click()
+  page.locator('#ui-language').select_option('pt')
+  consent=page.locator('section.metricool-consent')
+  consent.wait_for(state='visible')
+  assert page.evaluate("""localStorage.getItem('transparent:metricool:consent:v1')===null && !document.querySelector('script[src*="tracker.metricool.com"]')"""), 'consent unexpectedly saved or external tracker loaded'
+  look=consent.evaluate("""e=>{let s=getComputedStyle(e),b=e.getBoundingClientRect(),buttons=[...e.querySelectorAll('button')].map(x=>{let c=getComputedStyle(x),r=x.getBoundingClientRect();return {text:c.color,bg:c.backgroundColor,border:c.borderColor,w:r.width,h:r.height}});return {background:s.backgroundColor,color:s.color,radius:s.borderRadius,width:b.width,buttons}}""")
+  assert look['background']=='rgba(20, 23, 26, 0.88)' and look['color']=='rgb(246, 249, 255)' and look['radius']=='26px',look
+  assert len(look['buttons'])==2 and look['buttons'][0]==look['buttons'][1] and look['buttons'][0]['h']>=48,look
+  consent.locator('summary').click()
+  assert consent.locator('.metricool-detail').is_visible()
+  consent.locator('summary').click()
+  for button in consent.get_by_role('button').all():
+   hit=button.evaluate("""e=>{e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return {ok:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),top:r.top,bottom:r.bottom}}""")
+   assert hit['ok'] and hit['top']>=0,hit
+  print(engine,'CONSENT_GLASS',json.dumps(look),flush=True)
+  snap(page,engine+'_CONSENT')
+  consent.get_by_role('button',name='Continuar sem estatísticas').click()
+  assert page.evaluate("JSON.parse(localStorage.getItem('transparent:metricool:consent:v1')).value")== 'no'
+  page.reload(wait_until='load')
+  assert not page.locator('section.metricool-consent').count()
   page.locator('#ui-language').select_option('pt')
   page.evaluate('document.activeElement?.blur();window.scrollTo({top:0,behavior:"instant"})')
   page.wait_for_timeout(350)
@@ -79,9 +96,21 @@ with sync_playwright() as p:
   page.wait_for_url('**/planos.html')
   assert '6,99' in page.locator('body').inner_text() and '12,99' in page.locator('body').inner_text()
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+  page.locator('button[data-help]').first.click()
+  dialog=page.locator('#feature-dialog')
+  assert dialog.evaluate('(e)=>e.open && getComputedStyle(e).backgroundColor==="rgb(25, 45, 62)"')
+  dialog.locator('#feature-dialog-close').click()
+  assert not dialog.evaluate('(e)=>e.open')
   page.emulate_media(reduced_motion='reduce')
   assert page.locator('.glass-tabbar a').first.evaluate('(e)=>getComputedStyle(e).transitionDuration')=='0s'
   # lightweight scroll profile from requestAnimationFrame, not physical-device benchmark
   samples=page.evaluate("""() => new Promise(resolve=>{let ts=[],start=performance.now();function step(t){ts.push(t);window.scrollBy(0,3);if(t-start<800)requestAnimationFrame(step);else resolve(ts.slice(1).map((v,i)=>v-ts[i]))}requestAnimationFrame(step)})""")
   print(engine,'SCROLL median frame ms',round(statistics.median(samples),1) if samples else 'unavailable','samples',len(samples),flush=True)
+  page.goto(base+'/privacidade.html',wait_until='load')
+  pref=page.locator('#metricool-preferences')
+  pref.get_by_role('button',name='Aceitar estatísticas').click()
+  assert page.evaluate("JSON.parse(localStorage.getItem('transparent:metricool:consent:v1')).value")=='yes'
+  pref.get_by_role('button',name='Retirar autorização').click()
+  assert page.evaluate("JSON.parse(localStorage.getItem('transparent:metricool:consent:v1')).value")=='no'
+  print(engine,'CONSENT_PERSISTENCE yes/no and withdrawal',flush=True)
   ctx.close();browser.close()

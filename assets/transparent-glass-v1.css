@@ -35,7 +35,7 @@ html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.top) :is(
 }
 html.tb-photo-glass body .site-header select.language{color:#10273f!important;background:#f1f7fd!important}
 /* Original transparent PNG, cropped to its TB signature (the name remains accessible). */
-html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header) .brand-image,
+html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header,.page-footer,.footer,.travel-footer) .brand-image,
 html.tb-photo-glass body .tool-brand img{
  background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;
  width:88px!important;height:46.64px!important;aspect-ratio:600/318!important;
@@ -115,18 +115,24 @@ html.tb-photo-glass body .plan-card .premium-value{background:#c9e8ff19!importan
 html.tb-photo-glass body .home-hub .lux-home-pricing a.lux-price-tile:is(.lux-premium,.lux-standard,.lux-free) :is(b,strong){color:#fff!important}
 html.tb-photo-glass body :is(.page-footer,.footer-info,footer:not(.travel-footer)){background:transparent!important;border-color:var(--atl-edge)!important}
 html.tb-photo-glass body :is(.footer,.page-footer,footer) :is(a,p,small,summary,.trust-item,.footer-resources,.footer-payment){color:var(--atl-note)!important}
-html.tb-photo-glass body :is(.page-footer,.footer) .brand-image{background:#f5f9ff;border-radius:8px;padding:3px}
+
 html.tb-photo-glass body :is(.panel,.sources,.intro,.legal-topic,.faq-list,.focus-category,.tile) a:not(.action,.button){color:var(--atl-accent)!important}
 html.tb-photo-glass body :is(.tile,.topic-links a,.focus-category .focus-links .tile){color:var(--atl-text)!important}
 html.tb-photo-glass body :is(.tile,.topic-links a):not(.focus-links .tile){background:var(--atl-glass)!important;border-color:var(--atl-edge)!important;border-radius:20px;box-shadow:var(--atl-shadow);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
 html.tb-photo-glass body .focus-category .focus-links .tile{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.tb-photo-glass body :is(.tile small,.focus-heading p,.group h3,.focus-heading h2,.travel-feature-copy h2,.travel-feature-copy>span){color:var(--atl-note)!important}
-/* Dense controls and documents have their own opaque material, not more blurred glass. */
+/* Form controls use one legible matte material; paper/report areas retain their light surface. */
 html.tb-photo-glass body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select){
  background:#f1f7fd!important;color:#10273f!important;border-color:#abc1d3!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 html.tb-photo-glass body :is(input,textarea)::placeholder{color:#536b83!important;opacity:1}
+html.tb-photo-glass body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select):not(:is(.result,#report,.box,.decision,.report-card,.folio-sheet,.reader-text,.finding,.pricing-table-wrap,.service-table) *){
+ color:#f6f9ff!important;background:#182b3d!important;border-color:#8ba3b7!important;
+ border-radius:12px;color-scheme:dark;caret-color:#bfe7ff;
+}
+html.tb-photo-glass body :is(input,textarea):not(:is(.result,#report,.box,.decision,.report-card,.folio-sheet,.reader-text,.finding) *)::placeholder{color:#b7c9d8!important}
+
 html.tb-photo-glass body :is(.panel,.upload-card,.analysis-intro,.plan-card,.focus-category,.travel-intro,.tb-welcome) :is(.tb-plan-info,.workflow54 li,.price-card,.auto-paywall,.modes,.travel-check,.travel-tip,.service-unlock,.exp-related,.exp-result,.check,.hint,.v3-consent){
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
@@ -138,13 +144,13 @@ html.tb-photo-glass body .modes button[aria-pressed=true]{background:#c3e5ff!imp
 html.tb-photo-glass body :is(.panel,.upload-card,.analysis-intro) :is(.price-card,.tb-plan-info,.check-list,.workflow54,.drop,.card-heading,.consent,.auto-paywall) :is(p,label,li,small,span):not(.error,.message,.risk-symbol){color:var(--atl-note)!important}
 /* The simulator's existing decision summaries, report text, and paper illustration retain
    semantic colors and dark text on a stable opaque background. */
-html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.folio-sheet,.leaf.paper,.reader-text,.finding,.pricing-table-wrap,.service-table,.travel-scores,.travel-check:has(input:checked),.message,.feature-dialog,.metricool-consent,dialog:not(.folio)){
+html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.folio-sheet,.leaf.paper,.reader-text,.finding,.pricing-table-wrap,.service-table,.travel-scores,.travel-check:has(input:checked)){
  --ink:#142c44;--muted:#465e74;--note:#465e74;--green:#145b55;--green2:#145b55;--blue:#174e94;--tb-text:#142c44;--tb-note:#465e74;--tb-card:#f4f8fc;--tb-accent:#174e94;--tb-soft:#e3eef8;--tb-good:#14634f;--tb-danger:#9b392b;--panel:#f4f8fc;--soft:#e6eff9;--line:#c4d4e4;--travel-card:#f4f8fc;--travel-green:#14634f;--travel-accent:#174e94;--folio-card:#f4f8fc;--folio-ink:#142c44;--folio-muted:#465e74;--folio-accent:#174e94;--folio-soft:#e3eef8;
  color:#142c44!important;background:#f4f8fceF!important;border-color:#bcd1e4!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.folio-sheet,.pricing-table-wrap,.service-table,.message,.feature-dialog,.metricool-consent) :is(h1,h2,h3,h4,p,label,li,small,.muted,.note,.hint,.text-link,.price-label){color:#142c44!important}
-html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.folio-sheet,.pricing-table-wrap,.service-table,.message,.feature-dialog,.metricool-consent) a:not(.button,.action){color:#174e94!important}
+html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.folio-sheet,.pricing-table-wrap,.service-table) :is(h1,h2,h3,h4,p,label,li,small,.muted,.note,.hint,.text-link,.price-label){color:#142c44!important}
+html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.folio-sheet,.pricing-table-wrap,.service-table) a:not(.button,.action){color:#174e94!important}
 html.tb-photo-glass body :is(.result,#report,.box,.decision,.report-card,.pricing-table-wrap,.service-table) :is(.panel,.card,.result,.box,.decision){background:#e8f1f9!important;color:#142c44!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.tb-photo-glass body :is(.message.error,[role=alert]):not(:empty){color:#ffd4ce;background:#542f36;border-color:#ffc3b5}
 html.tb-photo-glass body .report-card{background:#f8fbff!important;box-shadow:0 15px 40px #020e2430!important}
@@ -153,7 +159,7 @@ html.tb-photo-glass body .pricing-table-wrap .pricing-table :is(th,td){color:#17
 html.tb-photo-glass body .pricing-table-wrap .pricing-table :is(th,.price-row>*){background:#e1edf8;color:#17304e}
 html.tb-photo-glass body .home-page .leaf.paper{background:#f4f8fc!important}
 html.tb-photo-glass body .folio :is(.folio-sheet,.folio-topics){color:#142c44!important}
-html.tb-photo-glass body :is(.metricool-consent,.feature-dialog) button{color:#17304e!important;background:#e3eff8!important;border:1px solid #a3bdd4!important}
+
 html.tb-photo-glass body .travel-check:has(input:checked) label{color:#142c44!important}
 /* iOS Safari often treats fixed CSS backgrounds as scroll. A fixed sibling layer
    belongs behind the transparent body content rather than being scrolled with it. */
@@ -391,4 +397,29 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
   background:rgba(7,21,34,.86)!important;border-radius:12px;padding:8px 12px;
  }
  html.tb-photo-glass body.home-page .tb-tools-title h2{width:fit-content;max-width:100%}
+}
+
+/* Consistent interaction surfaces. Result documents and print styles remain untouched. */
+@media screen{
+ html.tb-photo-glass body :is(.message,dialog:not(.folio),.feature-dialog){
+  color:#f6f9ff!important;background:#192d3e!important;border:1px solid #a5bbce66!important;
+  border-top-color:#e6f4ff77!important;border-radius:22px;box-shadow:var(--atl-shadow);
+ }
+ html.tb-photo-glass body .message:empty{border:0!important;padding:0!important;box-shadow:none;background:transparent!important}
+ html.tb-photo-glass body .message.error:not(:empty){background:#542f36!important;color:#ffd4ce!important;border-color:#ffc3b5!important}
+ html.tb-photo-glass body .message:not(:empty){overflow-wrap:anywhere}
+ html.tb-photo-glass body :is(.message,dialog:not(.folio),.feature-dialog) :is(h1,h2,h3,h4,p,label,li,small,summary){color:inherit!important}
+ html.tb-photo-glass body :is(.message,dialog:not(.folio),.feature-dialog) a:not(.button,.action){color:#bfe7ff!important}
+ html.tb-photo-glass body dialog:not(.folio){max-width:calc(100% - 24px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+ html.tb-photo-glass body dialog:not(.folio)::backdrop{background:#071522ac}
+ html.tb-photo-glass body .feature-dialog button{color:#f6f9ff!important;background:#294357!important;border:1px solid #b0c9df80!important;min-height:44px}
+ html.tb-photo-glass body .feature-dialog .feature-help{min-width:44px}
+ html.tb-photo-glass body .mobile-nav-toggle{background:#192d3ee6!important;color:#f6f9ff!important;border:1px solid #b0c9df66!important;border-radius:18px!important;min-height:44px}
+ html.tb-photo-glass body .site-header .nav nav.mobile-open{max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain}
+ html.tb-photo-glass body .loader-brand .opening-logo{filter:brightness(0) invert(1)!important;background:transparent!important;box-shadow:none!important}
+ @media(max-width:720px){
+  html.tb-photo-glass{scroll-padding-top:84px;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  html.tb-photo-glass body.has-glass-tabbar{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  html.tb-photo-glass body :is(.site-header,.travel-header,.tool-header){top:max(7px,env(safe-area-inset-top,0px))!important}
+ }
 }

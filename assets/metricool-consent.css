@@ -16,3 +16,49 @@ section.metricool-consent .metricool-buttons{width:230px}
 #metricool-preferences .metricool-buttons{margin-top:.7rem}
 @media(max-width:480px){.metricool-consent{padding:24px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);border-radius:18px}.metricool-consent .metricool-button{flex-basis:100%}}
 @media(prefers-color-scheme:dark){html body section.metricool-consent{background:#101f36;color:#edf5ff;border-color:#486380}.metricool-button{background:#d6e8ff;color:#10243e;border-color:#d6e8ff}.metricool-button:hover{background:#b8d8ff;border-color:#b8d8ff}}
+
+/* Site-wide consent panel: inline, non-blocking, and equally weighted choices. */
+@media screen{
+ html.tb-photo-glass.tb-photo-glass body section.metricool-consent{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,390px);
+  align-items:center;gap:18px 26px;box-sizing:border-box;
+  background:rgba(20,23,26,.88)!important;color:#f6f9ff!important;
+  border:1px solid rgba(255,255,255,.25)!important;border-top-color:rgba(255,255,255,.48)!important;
+  border-radius:28px!important;padding:clamp(20px,3vw,30px)!important;
+  box-shadow:0 12px 32px #02091355,inset 0 1px 0 #ffffff35!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;backdrop-filter:blur(20px) saturate(160%)!important;
+  min-width:0;max-width:100%;overflow-wrap:anywhere;scroll-margin-block:14px;
+ }
+ html.tb-photo-glass body .metricool-consent h2{
+  color:#fff!important;font:650 clamp(18px,2vw,21px)/1.3 system-ui!important;margin:0 0 8px!important;
+ }
+ html.tb-photo-glass body .metricool-consent :is(p,summary){
+  color:#e4edf5!important;font:400 15px/1.5 system-ui!important;margin:0!important;
+ }
+ html.tb-photo-glass body .metricool-consent details{margin-top:8px;min-width:0}
+ html.tb-photo-glass body .metricool-consent summary{display:list-item;cursor:pointer;padding:9px 0;min-height:44px;color:#c5e8ff!important;text-decoration:underline;text-underline-offset:3px}
+ html.tb-photo-glass body .metricool-consent .metricool-detail{margin-top:6px!important}
+ html.tb-photo-glass body .metricool-consent .metricool-policy{display:inline-block;color:#c5e8ff!important;margin:10px 0 0;min-height:44px;padding:8px 0;text-underline-offset:3px}
+ html.tb-photo-glass body :is(.metricool-consent,#metricool-preferences) .metricool-buttons{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%!important;
+ }
+ html.tb-photo-glass body :is(.metricool-consent,#metricool-preferences) .metricool-button{
+  box-sizing:border-box;min-width:0;min-height:48px!important;padding:12px 14px!important;
+  background:#294357!important;color:#f6f9ff!important;border:1px solid #afc8da99!important;border-top-color:#e4f2ffb3!important;
+  border-radius:18px!important;box-shadow:inset 0 1px 0 #ffffff22!important;
+  font:650 15px/1.35 system-ui!important;white-space:normal;text-align:center;overflow-wrap:anywhere;cursor:pointer;
+ }
+ html.tb-photo-glass body :is(.metricool-consent,#metricool-preferences) .metricool-button:hover{background:#36536a!important}
+ html.tb-photo-glass body :is(.metricool-consent,#metricool-preferences) .metricool-button:active{background:#203a50!important}
+ html.tb-photo-glass body :is(.metricool-consent,#metricool-preferences) :is(.metricool-button,summary,.metricool-policy):focus-visible{outline:2px solid #bce7ff!important;outline-offset:3px}
+ @media(max-width:740px){
+  html.tb-photo-glass.tb-photo-glass body section.metricool-consent{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px!important;border-radius:26px!important;max-height:none;scroll-margin-block:12px}
+  html.tb-photo-glass body :is(.metricool-consent,#metricool-preferences) .metricool-buttons{grid-template-columns:minmax(0,1fr)}
+ }
+ @media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  html.tb-photo-glass.tb-photo-glass body section.metricool-consent{background:#152232!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ }
+ @supports not ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
+  html.tb-photo-glass.tb-photo-glass body section.metricool-consent{background:#152232!important}
+ }
+}
