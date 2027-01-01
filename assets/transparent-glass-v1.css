@@ -281,3 +281,7 @@ html.tb-photo-glass body :is(.nav-cta,.tb-start a:first-child,.button,.action,.p
   html.tb-photo-glass body:not(.report-print)::before{display:none!important}
  }
 }
+@media screen and (max-width:720px){
+ html.tb-photo-glass body.home-page nav.glass-tabbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:20}
+ html.tb-photo-glass body.home-page.has-glass-tabbar{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+}

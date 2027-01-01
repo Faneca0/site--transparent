@@ -34,6 +34,7 @@ with sync_playwright() as p:
   page.locator('#ui-language').select_option('pt')
   page.wait_for_timeout(350)
   r=page.evaluate("""() => {let e=document.querySelector('.glass-tabbar'),h=document.querySelector('.site-header'),c=document.querySelector('.tb-welcome'),b=e.getBoundingClientRect(),hr=h.getBoundingClientRect(),s=getComputedStyle(e),cs=getComputedStyle(c),hs=getComputedStyle(h);return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,tab:{x:b.x,width:b.width,bottom:b.bottom,blur:s.backdropFilter||s.webkitBackdropFilter,radius:s.borderRadius},header:{x:hr.x,width:hr.width,radius:hs.borderRadius},card:{color:cs.color,blur:cs.backdropFilter||cs.webkitBackdropFilter},touch:[...e.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height),paint:performance.getEntriesByType('paint').map(v=>({name:v.name,ms:Math.round(v.startTime)}))}}""")
+  snap(page,engine+'_MOBILE_HOME')
   assert r['scrollWidth']<=r['width']+2, r
   assert r['header']['x']>=5 and r['tab']['x']>=5 and max(r['touch'])>=48 and min(r['touch'])>=44,r
   assert 'blur(' in r['tab']['blur'] and 'blur(' in r['card']['blur'],r
@@ -48,11 +49,10 @@ with sync_playwright() as p:
   ratio=(lum([216,230,244])+.05)/(lum(bg)+.05)
   assert ratio>=4.5,ratio
   print('CONTRAST matte card worst-case estimate',round(ratio,2),flush=True)
-  snap(page,engine+'_MOBILE_HOME')
   page.evaluate('window.scrollTo(0,document.querySelector("#tb-tools").offsetTop-100)')
   page.wait_for_timeout(450)
   snap(page,engine+'_MOBILE_SCROLL')
-  page.get_by_role('link',name='Planos',exact=True).last.click()
+  page.locator('.glass-tabbar a[href="/planos.html"]').click()
   page.wait_for_url('**/planos.html')
   assert '6,99' in page.locator('body').inner_text() and '12,99' in page.locator('body').inner_text()
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
