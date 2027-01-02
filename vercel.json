@@ -7,6 +7,86 @@
   ],
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "consumer.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "consumer.transparent.bond"
+        }
+      ],
+      "destination": "/consumer-portal.html"
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "contracts.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "contracts.transparent.bond"
+        }
+      ],
+      "destination": "/contracts-portal.html"
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "auto.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "auto.transparent.bond"
+        }
+      ],
+      "destination": "/auto-portal.html"
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "travel.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "travel.transparent.bond"
+        }
+      ],
+      "destination": "/travel.html"
+    },
+    {
       "source": "/api/avisos",
       "destination": "/api/status?workspace=cron"
     }
@@ -340,9 +420,113 @@
           "value": "public, max-age=300, stale-while-revalidate=60"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "travel.transparent.bond"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "auto.transparent.bond"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "contracts.transparent.bond"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "consumer.transparent.bond"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
+    {
+      "source": "/:path((?!assets/|api/|robots\\.txt$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "consumer.transparent.bond"
+        }
+      ],
+      "destination": "https://transparent.bond/:path",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!assets/|api/|robots\\.txt$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "contracts.transparent.bond"
+        }
+      ],
+      "destination": "https://transparent.bond/:path",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!assets/|api/|robots\\.txt$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "auto.transparent.bond"
+        }
+      ],
+      "destination": "https://transparent.bond/:path",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!assets/|api/|robots\\.txt$|voos\\.html$|explorar-viagens\\.html$|ferramentas-viagem\\.html$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "travel.transparent.bond"
+        }
+      ],
+      "destination": "https://transparent.bond/:path",
+      "permanent": false
+    },
     {
       "source": "/auto",
       "destination": "/auto.html",
