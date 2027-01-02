@@ -1,7 +1,7 @@
 name: Homepage department menu validation
 on:
   push:
-    branches: [transparent-homepage-release-2027-01-02]
+    branches: [transparent-homepage-release-2027-01-02, transparent-production-unified-2027-01-02]
 permissions:
   contents: read
 jobs:

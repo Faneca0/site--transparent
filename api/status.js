@@ -37,6 +37,13 @@ async function sendLetters(req,res){
  }catch(e){return respondError(res,e)}
 }
 export default function handler(req,res){setup(res);
+ if(process.env.VERCEL_ENV==='preview'){
+  if(req.query?.workspace==='travel-esim')return import('../lib/travel-esim.js').then(m=>m.default(req,res));
+  if(req.query?.workspace==='travel-checkout')return import('../lib/travel-checkout.js').then(m=>m.default(req,res));
+  if(req.query?.workspace==='travel-planner')return import('../lib/travel-planner-api.js').then(m=>m.default(req,res));
+  if(req.query?.workspace==='travel-fares')return import('../lib/travel-fares.js').then(m=>m.default(req,res));
+ }
+ if(typeof req.query?.workspace==='string' && ['travel-esim','travel-checkout','travel-planner','travel-fares'].includes(req.query.workspace))return res.status(503).json({error:'configuration_missing',message:'Travel service not yet activated.'});
  if(req.query?.workspace==='service-review'){
   return (async()=>{try{checkOrigin(req);const body=post(req,res);await protectApi(req,'payment');const review=await verifiedReview(req);return res.status(200).json(serviceReview(review.tier,body.service,body.data))}catch(e){return respondError(res,e)}})();
  }

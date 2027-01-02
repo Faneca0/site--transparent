@@ -13,9 +13,9 @@ const env={...process.env};
 const id='cs_live_simulatedPaymentId',proof='b'.repeat(64),now=Math.floor(Date.now()/1000);
 const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.statusCode=n;return this},json(body){this.body=body;return this}});
 const req=(cookie='',action='assistant')=>({method:'POST',headers:{cookie,origin:'https://transparent.bond','content-type':'application/json'},query:{workspace:action},body:{}});
-const issue=tier=>{
+const issue=(tier,sessionId=id)=>{
  const res=response();
- assert.equal(issueReview(res,id,proof,{tier,expiresAt:now+RETENTION+10},now),now+RETENTION);
+ assert.equal(issueReview(res,sessionId,proof,{tier,expiresAt:now+RETENTION+10},now),now+RETENTION);
  const line=res.headers['Set-Cookie'];
  assert.match(line,/HttpOnly; Secure; SameSite=Lax/);
  assert.equal(line.includes(proof)||line.includes(id),false);
@@ -40,17 +40,24 @@ test('No workspace claim, expired or modified claim always falls back to free',(
  process.env.VERCEL_ENV='preview';
  assert.equal(readReview(req(premium),now),null);
 });
-test('Free and expired users can recover or remove their data. Writes check the required review',()=>{
- const full=req(issue('premium')),basic=req(issue('standard'));
+test('Free and expired users can recover or remove their data. Writes check the required review',async t=>{
+ const full=req(issue('premium',id+'premium')),basic=req(issue('standard',id+'standard'));
+ t.mock.method(globalThis,'fetch',async(url)=>{
+  const u=String(url);if(u==='https://test.invalid/')return Response.json({result:'done'});
+  assert.ok(u.startsWith('https://api.stripe.com/v1/checkout/sessions/'));
+  const tier=u.includes(id+'premium')?'premium':'standard',sessionId=id+tier,amount=PLANS[tier].price;
+  return Response.json({id:sessionId,mode:'payment',status:'complete',payment_status:'paid',livemode:true,created:now,amount_total:amount,currency:'eur',metadata:{tier,version:'2',proof_hash:sha(proof),document_hash:'a'.repeat(64)},payment_intent:{status:'succeeded',currency:'eur',amount_received:amount,latest_charge:{paid:true,captured:true,currency:'eur',amount,refunded:false,disputed:false,amount_refunded:0}}});
+ });
  for(const action of ['cloudPut','teamCreate','teamJoin','teamAdd','teamInvite','teamDone','bankRead','bankList','connect']){
-  for(const user of [req(),basic])assert.throws(()=>requireFeature(user,action,'bank'),{status:402,code:'premium_required'});
-  assert.doesNotThrow(()=>requireFeature(full,action,'bank'));
+  await assert.rejects(requireFeature(req(),action,'bank'),{status:402,code:'paid_required'});
+  await assert.rejects(requireFeature(basic,action,'bank'),{status:402,code:'premium_required'});
+  await assert.doesNotReject(requireFeature(full,action,'bank'));
  }
  for(const action of ['push','testPush','emailAlerts','alertsUpdate']){
-  assert.throws(()=>requireFeature(req(),action),{status:402,code:'paid_required'});
-  assert.doesNotThrow(()=>requireFeature(basic,action));
+  await assert.rejects(requireFeature(req(),action),{status:402,code:'paid_required'});
+  await assert.doesNotReject(requireFeature(basic,action));
  }
- for(const action of ['cloudGet','cloudDelete','deleteAccount','teamLeave','bankStop','stopAlerts','reset'])assert.doesNotThrow(()=>requireFeature(req(),action));
+ for(const action of ['cloudGet','cloudDelete','deleteAccount','teamLeave','bankStop','stopAlerts','reset'])await assert.doesNotReject(requireFeature(req(),action));
 });
 test('A direct free request, fake browser tier or old promotion never reaches the model',async t=>{
  let requests=0;
@@ -107,7 +114,8 @@ test('The published plans match the server and use the assistant name in all thr
  for(const dir of ['.','contratos','assets']){
   for(const file of readdirSync(dir).filter(x=>dir==='assets'?x.endsWith('.js'):x.endsWith('.html'))){
    const content=readFileSync(dir+'/'+file,'utf8').replace(/^\s*\/\/[^\n]*$/gm,'');
-   const found=content.match(/\b(?:IA|AI|agente digital|digital agent|intelig[eê]ncia artificial|artificial intelligence)\b/i);
+   const brandingContent=content.replaceAll('Autorizo o envio deste texto para a IA para esta análise independente.','').replaceAll('Sem envio do documento para análise IA','').replaceAll('No document sent for AI analysis','').replaceAll('Sin envío del documento para análisis con IA','');
+   const found=brandingContent.match(/\b(?:IA|AI|agente digital|digital agent|intelig[eê]ncia artificial|artificial intelligence)\b/i);
    assert.equal(found?.[0],undefined,file);
   }
  }

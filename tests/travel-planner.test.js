@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cities} from '../lib/travel-catalog.js';
+import {createPlan,publicCatalog,distance} from '../lib/travel-planner.js';
+const input={city:'rome',days:2,date:'2027-01-03',pace:'balanced',mode:'walking'};
+test('126 curated places, seven city catalogs, unique IDs per city',()=>{let list=publicCatalog();assert.equal(list.length,7);assert.equal(list.flatMap(c=>c.points).length,126);for(const c of list)assert.equal(new Set(c.points.map(p=>p.id)).size,c.points.length)});
+for(const city of Object.keys(cities))for(const mode of ['walking','mixed'])test(city+' '+mode+' 2 days no duplicates or excess time',()=>{const p=createPlan({...input,city,mode});assert.equal(p.days.length,2);let ids=[];for(const d of p.days){assert.ok(d.stops.length>=8&&d.stops.length<=9);assert.ok(d.stops.at(-1).departure<='18:30');let prev='09:00';for(const s of d.stops){ids.push(s.id);assert.ok(s.arrival>=prev);assert.ok(s.departure>s.arrival);assert.ok(s.map.startsWith('https://www.google.com/maps/'));prev=s.departure}}assert.equal(new Set(ids).size,ids.length)});
+test('premium choices cannot be executed on complete',()=>{for(const x of [{reverse:true},{outdoor:true},{exclude:['vatican']}])assert.throws(()=>createPlan({...input,...x},'standard'),/premium_required/)});
+test('premium outdoor and excluded points, reversed district',()=>{let p=createPlan({...input,reverse:true,outdoor:true,exclude:['square']},'premium');assert.ok(p.days[0].en.startsWith('Vatican'));assert.ok(p.days.every(d=>d.stops.every(s=>s.type==='outside'&&s.id!=='square')))});
+test('reject bad dates and unrecognized cities, excessive days',()=>{for(const x of [{date:'2027-02-31'},{date:'xxx'},{city:'__proto__'},{days:3},{days:'2'},{mode:'drive'}])assert.throws(()=>createPlan({...input,...x}),/invalid_input/)});
+test('reject free tier',()=>assert.throws(()=>createPlan(input,'free'),/paid_required/));
+test('distance symmetry',()=>{const [a,b]=cities.lisbon.days[0].points;assert.equal(distance(a,a),0);assert.ok(Math.abs(distance(a,b)-distance(b,a))<1e-8)});
