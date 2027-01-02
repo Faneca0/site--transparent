@@ -1,0 +1,18 @@
+name: Homepage department menu validation
+on:
+  push:
+    branches: [transparent-homepage-release-2027-01-02]
+permissions:
+  contents: read
+jobs:
+  responsive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'playwright==1.51.0'
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python test/homepage-menu.py
