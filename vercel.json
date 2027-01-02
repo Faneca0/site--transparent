@@ -484,7 +484,51 @@
   ],
   "redirects": [
     {
-      "source": "/:path((?!assets/|api/|robots\\.txt$).+)",
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "travel.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html",
+      "permanent": false
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "auto.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html",
+      "permanent": false
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "contracts.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html",
+      "permanent": false
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "consumer.transparent.bond"
+        }
+      ],
+      "destination": "/portal-api-unavailable.html",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!assets/|api/|portal-api-unavailable\\.html$|robots\\.txt$).+)",
       "has": [
         {
           "type": "host",
@@ -495,7 +539,7 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!assets/|api/|robots\\.txt$).+)",
+      "source": "/:path((?!assets/|api/|portal-api-unavailable\\.html$|robots\\.txt$).+)",
       "has": [
         {
           "type": "host",
@@ -506,7 +550,7 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!assets/|api/|robots\\.txt$).+)",
+      "source": "/:path((?!assets/|api/|portal-api-unavailable\\.html$|robots\\.txt$).+)",
       "has": [
         {
           "type": "host",
@@ -517,7 +561,7 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!assets/|api/|robots\\.txt$|voos\\.html$|explorar-viagens\\.html$|ferramentas-viagem\\.html$).+)",
+      "source": "/:path((?!assets/|api/|portal-api-unavailable\\.html$|robots\\.txt$|voos\\.html$|explorar-viagens\\.html$|ferramentas-viagem\\.html$).+)",
       "has": [
         {
           "type": "host",
