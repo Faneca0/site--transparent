@@ -37,6 +37,7 @@ async function sendLetters(req,res){
  }catch(e){return respondError(res,e)}
 }
 export default function handler(req,res){setup(res);
+ if(req.query?.workspace==='travel-checkout')return import('../lib/travel-checkout.js').then(m=>m.default(req,res));
  if(req.query?.workspace==='travel-planner')return import('../lib/travel-planner-api.js').then(m=>m.default(req,res));
  if(req.query?.workspace==='travel-fares')return import('../lib/travel-fares.js').then(m=>m.default(req,res));
  if(req.query?.workspace==='service-review'){
