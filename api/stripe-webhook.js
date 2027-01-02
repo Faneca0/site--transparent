@@ -39,6 +39,7 @@ export default async function handler(req,res){const started=performance.now();t
  const raw=await rawBody(req);if(!verifyStripeSignature(raw,req.headers['stripe-signature'],secret))throw new HttpError(400,'invalid_signature');
  let event;try{event=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(400,'invalid_json');}
  const live=stripeMode()==='live',status=eventState(event,live);
+ if(!live&&event?.data?.object?.metadata?.version==='travel-test-v1'){await (await import('../lib/travel-checkout.js')).travelWebhook(event);return res.status(200).json({received:true});}
  const credit=event.livemode===live&&types.has(event.type)?creditMetadata(event.data?.object):null;
  if(credit){
   const session=event.data.object;

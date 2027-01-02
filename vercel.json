@@ -30,7 +30,7 @@
   },
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!travel-tickets\\.html$).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "source": "/((?!(?:ajuda\\.html|como-funciona\\.html|contratos\\.html|contratos/arrendamento\\.html|contratos/compra-automovel\\.html|contratos/credito\\.html|contratos/empresarial\\.html|contratos/energia\\.html|contratos/ginasio\\.html|contratos/seguros\\.html|contratos/servicos\\.html|contratos/telecomunicacoes\\.html|contratos/trabalho\\.html|exemplo\\.html|index\\.html|planos\\.html|privacidade\\.html|termos\\.html)?$).*)",
+      "source": "/((?!(?:travel-tickets\\.html|ajuda\\.html|como-funciona\\.html|contratos\\.html|contratos/arrendamento\\.html|contratos/compra-automovel\\.html|contratos/credito\\.html|contratos/empresarial\\.html|contratos/energia\\.html|contratos/ginasio\\.html|contratos/seguros\\.html|contratos/servicos\\.html|contratos/telecomunicacoes\\.html|contratos/trabalho\\.html|exemplo\\.html|index\\.html|planos\\.html|privacidade\\.html|termos\\.html)?$).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -338,6 +338,39 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/travel-tickets.html",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' https://tpemd.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.tiqets.com https://*.tpemd.com https://*.travelpayouts.com; connect-src https://tpemd.com https://*.tiqets.com https://*.travelpayouts.com; frame-src 'self' https://tpemd.com https://*.tpemd.com https://*.tiqets.com https://*.travelpayouts.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox"
         }
       ]
     }
