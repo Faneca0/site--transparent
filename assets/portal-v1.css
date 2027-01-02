@@ -61,3 +61,9 @@
 @media(prefers-reduced-motion:reduce){.portal-page *{transition:none!important;animation:none!important}}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){.portal-tabs,.portal-choice{background:#142b40!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 @media print{.portal-area-intro,.portal-tabs,.portal-subtabs,.portal-header,.portal-footer,.portal-plan-prices,.portal-budget-details,#testcheckout,.portal-links,.portal-skip{display:none!important}.portal-view{width:100%}.portal-page .portal-view:not(#plan){display:none!important}}
+
+/* Keep the original central tattoo visible: no frosted panel behind hero copy. */
+.portal-hub .portal-hero{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:flex-start;padding-top:clamp(34px,6vh,64px)}
+.portal-hub .portal-hero h1{font-size:clamp(34px,4vw,55px)}
+.portal-hub .portal-hero p{margin-top:9px;font-size:clamp(16px,1.8vw,20px)}
+.portal-hub .portal-hero-copy{padding:10px 12px;border-radius:20px;background:radial-gradient(ellipse at center,#091524b3,transparent 76%)}
