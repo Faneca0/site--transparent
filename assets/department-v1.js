@@ -1,3 +1,4 @@
+import {preferredLanguage,rememberLanguage} from './language-preference.js';
 const host=location.hostname.toLowerCase(), area=document.body.dataset.area;
 const apex='https://transparent.bond';
 const hosts={travel:'travel.transparent.bond',auto:'auto.transparent.bond',contracts:'contracts.transparent.bond',consumer:'consumer.transparent.bond'};
@@ -7,7 +8,7 @@ const real=onApex||customHost;
 const qs=new URLSearchParams(location.search);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const languageKey='transparent:v2:language';
-function initialLanguage(){let stored;try{stored=localStorage.getItem(languageKey)}catch{}return ['en','pt'].includes(qs.get('lang'))?qs.get('lang'):['en','pt'].includes(stored)?stored:'en'}
+function initialLanguage(){return preferredLanguage(['pt','en'])}
 let lang=initialLanguage();
 const tabs=$$('[data-portal-tab]'), views=$$('[data-portal-view]'), subs=$$('[data-portal-subtab]'), subviews=$$('[data-portal-subview]');
 const travelHashes={planner:'plan',budget:'plan',tickets:'explore',esim:'explore',partners:'explore',testcheckout:'plan'};
@@ -15,7 +16,7 @@ const defaultTab=tabs[0]?.dataset.portalTab;
 function linkURL(u,language,carry=false){const url=new URL(u,location.href);url.searchParams.set('lang',language);if(carry){for(const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id']){const v=qs.get(k);if(v&&v.length<=120&&!/[\r\n]/.test(v))url.searchParams.set(k,v)}}return url.href}
 function languageLinks(){for(const a of $$('[data-platform]')){const k=a.dataset.platform;if(!Object.hasOwn(hosts,k))continue;if(!a.dataset.original)a.dataset.original=a.getAttribute('href');a.href=linkURL(real?'https://'+hosts[k]+'/':a.dataset.original,lang,true)}for(const a of $$('[data-root]'))a.href=linkURL(real?apex+'/':'/',lang,true);for(const a of $$('[data-apex]')){if(!a.dataset.original)a.dataset.original=a.getAttribute('href');if(customHost){const path=a.dataset.original;if(area==='travel'&&['/voos.html','/explorar-viagens.html','/ferramentas-viagem.html'].includes(path)){a.href=linkURL(path,lang,true);continue;}if(!path.startsWith('/')||path.startsWith('//'))continue;a.href=linkURL(new URL(path,apex).href,lang,true)}else a.href=a.dataset.original}}
 function renderLanguage(value){lang=value==='pt'?'pt':'en';document.documentElement.lang=lang==='pt'?'pt-PT':'en';try{localStorage.setItem(languageKey,lang)}catch{}for(const n of $$('[data-en][data-pt]'))n.textContent=n.dataset[lang];const b=$('#lang');if(b){b.textContent=lang==='pt'?'EN':'PT';b.setAttribute('aria-label',lang==='pt'?'English':'Português')}languageLinks()}
-if(area!=='travel'){$('#lang')?.addEventListener('click',()=>renderLanguage(lang==='en'?'pt':'en'));renderLanguage(lang)}
+if(area!=='travel'){$('#lang')?.addEventListener('click',()=>{const next=lang==='en'?'pt':'en';rememberLanguage(next);renderLanguage(next)});renderLanguage(lang)}
 else{renderLanguage(lang);document.addEventListener('transparent:travel-language',e=>renderLanguage(e.detail))}
 function selectFromHash(){
  const raw=location.hash.slice(1).toLowerCase();const hash=raw.replace(/[^a-z]/g,'');const target=views.some(x=>x.dataset.portalView===hash)?hash:(area==='travel'?travelHashes[hash]:null)||defaultTab;if(!target)return;

@@ -1,3 +1,4 @@
+import {rememberLanguage} from './language-preference.js';
 import {photoQueue} from './photos.js';
 import {BETA_KEY,BETA_MAX_TEXT,betaText} from './free-beta.js';
 import {renderWorkflow} from './workflow-v540.js';
@@ -71,7 +72,7 @@ for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.pr
 for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('drag');});
 drop.addEventListener('drop',e=>extract(e.dataTransfer.files[0]));
 text.addEventListener('input',()=>{updateCount(true);clearError();$('consent').checked=false;$('start-now').checked=false;$('beta-consent').checked=false;state();});
-$('ui-language').addEventListener('change',e=>{setLang(e.target.value);state();});
+$('ui-language').addEventListener('change',e=>{rememberLanguage(e.target.value);setLang(e.target.value);state();});
 $('clear-draft').addEventListener('click',()=>{try{if(sessionStorage.getItem(SESSION_KEY)&&!confirm(t('clear_checkout_warning')))return;}catch{}primary.reset();secondary.reset();text.value='';$('second-contract').value='';text.dispatchEvent(new Event('input',{bubbles:true}));$('free-result').hidden=true;input.value='';status.textContent='';$('second-file-status').textContent='';$('second-file-status').hidden=true;$('consent').checked=false;$('start-now').checked=false;$('beta-consent').checked=false;clearError();updateCount();try{sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(BETA_KEY);localStorage.removeItem('contrato_texto')}catch{}promo=null;$('promotion-code').value='';$('promotion-status').textContent='';updateUpgrade(lang);state();});
 async function digest(s){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
 function randomProof(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');}

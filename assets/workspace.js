@@ -1,3 +1,4 @@
+import {rememberLanguage} from './language-preference.js';
 import {photoQueue} from './photos.js';
 import {mountPortal,afterSave,dayList,fetchLinked} from './portal.js?v=658';
 import {translate,supported,pairs,summarySupported,deviceSummary} from './workspace-translate.js';
@@ -934,6 +935,7 @@ document.addEventListener('change',e=>{
  if(el.id==='reader')readFile(el.files[0]);
  if(el.id==='lang'){
   lang=el.value;
+  rememberLanguage(lang);
   try{localStorage.setItem('transparent:v2:language',lang)}catch{}
   const fields=[...view.querySelectorAll('input:not([type=file]):not([type=password]):not(#portal *),textarea:not(#portal *),select:not(#portal *)')].filter(x=>x.name).map(x=>[x.name,x.value,x.checked]);
   render(false);

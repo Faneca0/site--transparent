@@ -1,3 +1,5 @@
+import {preferredLanguage,rememberLanguage} from './language-preference.js';
+export {rememberLanguage};
 export const copy={
 en:{
 promotion_invalid:"Invalid, expired or unapplied code. Confirm the discount before continuing.",
@@ -27,7 +29,7 @@ reading:"A extrair o texto…",ocr:"A reconhecer texto digitalizado…",ready:"D
 reportHeading:"Análise contratual",reportWorking:"A verificar o pagamento e a preparar o relatório",reportWorkingDesc:"A análise é realizada apenas após confirmação do pagamento.",reportError:"Não foi possível abrir o relatório",retry:"Tentar novamente",home:"Voltar ao Transparent",print:"Imprimir / Guardar PDF",finish:"Terminar e limpar sessão",finishConfirm:"Limpar a chave e o documento? Guarde primeiro o relatório. Deixará de poder recuperá-lo nesta sessão.",overall:"Risco global",qualitative:"Classificação qualitativa, não uma probabilidade nem garantia jurídica.",low:"Baixo",medium:"Médio",high:"Elevado",critical:"Crítico",indeterminate:"Indeterminado",summary:"Resumo",findings:"Pontos de atenção",evidence:"Excerto verificado no texto fornecido",noEvidence:"Sem excerto correspondente verificado — confirme no documento original.",action:"Ação sugerida",obligations:"Obrigações",costs:"Custos e encargos",deadlines:"Prazos",questions:"Perguntas a colocar",limitations:"Limitações",conclusion:"Conclusão",notFound:"Não foram identificados elementos no texto fornecido.",reportDisclaimer:"Análise informativa automatizada, sujeita a erros e omissões. Não é aconselhamento jurídico. Confirme o documento original e consulte um profissional qualificado quando necessário. Guarde uma cópia antes de fechar esta sessão."
 }};
 export const SESSION_KEY='transparent:v2:draft';
-export function getLanguage(){let stored;try{stored=localStorage.getItem('transparent:v2:language')}catch{}const browser=(navigator.language||'pt').slice(0,2);return Object.hasOwn(copy,stored)?stored:Object.hasOwn(copy,browser)?browser:'en';}
+export function getLanguage(){return preferredLanguage(Object.keys(copy));}
 export const translate=(lang,key)=>copy[lang]?.[key]||copy.pt[key]||key;
 export async function request(path,data){
  const timeout=path==='/api/analisar'?(data?.ack?30000:135000):(path==='/api/checkout'||data?.action==='walletCheckout')?65000:path==='/api/chat'?70000:path==='/api/admin'?75000:45000;
